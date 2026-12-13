@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Интерактивное превью задачника · ALSAT</title>
+<meta name="description" content="Попробуйте рабочие кабинеты, поручения и проверку исполнения на вымышленных данных.">
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#080f1b;color:#f2f6fd;--accent:#ffcd8e}*{box-sizing:border-box}body{margin:0}a{color:#b9e4fc}button,select,input,textarea{font:inherit}button,select{cursor:pointer}button{border:1px solid #8799aa;background:#132337;color:#fff;border-radius:.65rem;padding:.55rem .8rem}button:hover{border-color:var(--accent)}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}[aria-pressed=true],.primary{background:var(--accent);color:#20160a;border-color:var(--accent)}main,header{width:min(1200px,96%);margin:auto}header{display:flex;justify-content:space-between;padding:1rem 0;gap:.6rem;flex-wrap:wrap}.tag{color:#ffdba9;font-weight:700;font-size:.83rem;letter-spacing:.08em}h1{font-size:clamp(1.8rem,4.7vw,3.7rem);margin:.15em 0;line-height:1.11}p{margin:.5em 0 .9em}.intro{max-width:850px}.rooms,.actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.85rem 0}.scene{min-height:clamp(380px,62vw,620px);position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:space-between;border:1px solid #576a81;border-radius:1rem;padding:clamp(12px,3vw,30px);background:#243549}.scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#08111be0 0%,#08111b1a 47%,#08111bef 100%);z-index:-1}.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.scene[data-side=right] .photo{object-position:88% center;transform:scale(1.22);transform-origin:right center}.photo{transition:transform .55s,object-position .55s}.cabinet{background:#121b26e8;border:1px solid #d1b38d;border-radius:.8rem;padding:.6rem;width:min(100%,360px);box-shadow:0 10px 30px #000a}.cabinet strong{display:block;margin:0 .2rem .4rem}.drawer{display:block;width:100%;text-align:left;margin-top:.35rem;background:linear-gradient(#493a2e,#2e241a);border-color:#b28d68}.sectors{display:flex;flex-wrap:wrap;align-items:end;gap:.8rem;justify-content:space-between}.scene h2{font-size:clamp(1.55rem,4vw,3rem);margin:.15em 0}.panel{margin:1.1rem 0 2rem;padding:1rem;border:1px solid #536782;border-radius:1rem;background:#111e30;scroll-margin-top:.7rem}.panel h2{margin:.1em 0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.65rem}.card{border:1px solid #4f6177;border-radius:.65rem;padding:.8rem;background:#182840}.card b,.card span{display:block}.muted{color:#c5d2e2}.line{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}.status{font-weight:700;color:#ffcfa1}label{display:grid;gap:.25rem;margin:.6rem 0}input,select,textarea{width:100%;padding:.55rem;border:1px solid #72869d;border-radius:.45rem;background:#0e1928;color:#fff}textarea{min-height:64px}button:disabled{cursor:not-allowed;opacity:.65}.flash{min-height:1.6em;color:#a8f4ce}.sidebuttons{display:flex;flex-wrap:wrap;gap:.45rem}.panel:focus{outline:none}@media(max-width:520px){.rooms button,.sidebuttons button{font-size:.875rem}.scene{min-height:430px}header{font-size:.87rem}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head><body>
+<header><a href="/">← На главную ALSAT</a><span class="tag">ПУБЛИЧНОЕ ПРЕВЬЮ · ВЫМЫШЛЕННЫЕ ДАННЫЕ</span></header>
+<main>
+<div class="intro"><h1>Попробуйте задачник в работе</h1><p>Откройте кабинет, повернитесь к другому шкафу или войдите в соседнюю комнату. Начните с «Моих задач»: создайте поручение и проведите его от работы до приёмки.</p><p class="muted">Это демонстрация интерфейса. Изменения видны только в этом браузере. Подключений к рабочим файлам и сервисам нет.</p></div>
+<nav class="rooms" id="rooms" aria-label="Кабинеты"></nav>
+<section class="scene" id="scene" data-side="front" aria-labelledby="roomName"><img class="photo" id="photo" src="/taskbook/templates/office.webp" alt=""><div><span class="tag">РАБОЧЕЕ МЕСТО</span><h2 id="roomName">Кабинет задач</h2><div class="sidebuttons" id="angles"><button type="button" id="turn">Повернуться к правому шкафу →</button><button type="button" id="door">Перейти в соседний кабинет →</button></div></div><div class="sectors"><div class="cabinet" id="cabinet"></div><button type="button" class="primary" id="goal">Монитор · Цель</button></div></section>
+<section id="panel" class="panel" tabindex="-1" aria-label="Рабочая панель"><h2 id="panelTitle">Мои задачи</h2><p id="panelIntro" class="muted"></p><div id="body"></div><p id="flash" class="flash" role="status"></p><button type="button" id="reset">Сбросить демоданные</button></section>
+</main>
+<script>
+'use strict';
+const rooms=[
+ ['Кабинет задач','office','Мои задачи','Срочные','Все задачи','Журнал изменений'],
+ ['Кабинет руководителя','analytics','На проверке','Просроченные','Поручения подразделения','Журнал изменений'],
+ ['Отчёты','dispatch','Сводка','Журнал изменений','План выполнения','На проверке'],
+ ['Охрана труда','workshop','Замечания','Инструктаж','На проверке','План выполнения'],
+ ['Закупки','warehouse','Заявки','Этапы закупки','Срочные','Сводка'],
+ ['Персонал','reception','Роли','Учебный график','План выполнения','Журнал изменений'],
+ ['Учебный класс','library','Инструктаж','Учебный график','Роли','Мои задачи']
+];
+const roles=['Мастер смены','Специалист по охране труда','Кладовщик','Руководитель'];
+const stages=['В работе','На проверке','Принято'];
+const initial=[{id:1,title:'Восстановить разметку прохода',role:roles[0],days:-1,stage:0,evidence:''},{id:2,title:'Проверить освещение в учебной зоне',role:roles[1],days:0,stage:1,evidence:'В учебном акте зафиксирован результат проверки.'},{id:3,title:'Сверить остаток защитных перчаток',role:roles[2],days:3,stage:0,evidence:''}];
+const key='alsat.task.preview.v1'; const $=id=>document.getElementById(id);
+let tasks=initial.map(t=>({...t})),journal=[], room=0,right=false, view='Мои задачи';
+try{const local=JSON.parse(localStorage.getItem(key)||'null');if(local&&Array.isArray(local.tasks)&&Array.isArray(local.journal)){tasks=local.tasks;journal=local.journal}}catch{}
+const el=(tag,value,cls)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(cls)e.className=cls;return e};
+const button=(title,fn,cls)=>{const b=el('button',title,cls);b.type='button';b.addEventListener('click',fn);return b};
+function save(message){journal.unshift(message);journal=journal.slice(0,30);try{localStorage.setItem(key,JSON.stringify({tasks,journal}))}catch{}renderPanel();$('flash').textContent=message}
+function openView(tab,move=true){view=tab;renderPanel();if(move){$('panel').focus({preventScroll:true});$('panel').scrollIntoView({block:'nearest'})}}
+function renderScene(){const r=rooms[room];$('roomName').textContent=r[0];$('photo').src='/taskbook/templates/'+r[1]+'.webp';$('scene').dataset.side=right?'right':'front';$('turn').textContent=right?'← К левому шкафу':'Повернуться к правому шкафу →';$('door').textContent='Дверь → '+rooms[(room+1)%rooms.length][0];$('rooms').replaceChildren(...rooms.map((g,i)=>{const b=button(g[0],()=>switchRoom(i));b.setAttribute('aria-pressed',String(i===room));return b}));const labels=r.slice(right?4:2,right?6:4);$('cabinet').replaceChildren(el('strong',right?'Правый шкаф':'Левый шкаф'),...labels.map(x=>button(x,()=>openView(x),'drawer')))}
+function switchRoom(i){room=i;right=false;renderScene();openView(rooms[i][2],false)}
+function listData(g,rows){const box=el('div',undefined,'cards');for(const [title,detail] of rows){const c=el('article',undefined,'card');c.append(el('b',title),el('span',detail,'muted'));box.append(c)}g.append(box)}
+function due(days){const today=new Date();today.setDate(today.getDate()+days);return today.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}
+function field(caption,input){const label=el('label');label.append(el('span',caption),input);return label}
+function addForm(g){const form=el('form');const title=el('input');title.required=true;title.maxLength=100;title.placeholder='Например: проверить аварийный выход';const role=el('select');roles.forEach(x=>role.append(el('option',x)));const days=el('select');[['0','Сегодня'],['1','Завтра'],['7','Через неделю']].forEach(([v,t])=>{const o=el('option',t);o.value=v;days.append(o)});const submit=el('button','Создать задачу','primary');form.append(field('Поручение',title),field('Ответственная роль',role),field('Срок',days),submit);form.addEventListener('submit',e=>{e.preventDefault();const value=title.value.trim();if(!value)return;tasks.push({id:Date.now(),title:value,role:role.value,days:Number(days.value),stage:0,evidence:''});view='Все задачи';save('Создано поручение: '+value)});g.replaceChildren(form);title.focus()}
+function taskCard(t){const c=el('article',undefined,'card');c.append(el('b',t.title),el('span',t.role+' · '+due(t.days),'muted'),el('span',stages[t.stage],'status'));if(t.evidence)c.append(el('p',t.evidence));if(t.stage===0){const proof=el('textarea');proof.placeholder='Опишите, что сделано';proof.maxLength=240;const submit=button('Отправить на проверку',()=>{const value=proof.value.trim();if(!value){proof.setCustomValidity('Добавьте описание результата.');proof.reportValidity();return}t.evidence=value;t.stage=1;save('На проверке: '+t.title)});proof.addEventListener('input',()=>proof.setCustomValidity(''));c.append(field('Подтверждение результата',proof),submit)}else if(t.stage===1){const a=el('div',undefined,'actions');a.append(button('Принять результат',()=>{t.stage=2;save('Принято: '+t.title)},'primary'),button('Вернуть в работу',()=>{t.stage=0;save('Возвращено: '+t.title)}));c.append(a)}return c}
+function renderPanel(){const g=$('body');g.replaceChildren();$('flash').textContent='';$('panelTitle').textContent=view;$('panelIntro').textContent='';
+const filters={'На проверке':t=>t.stage===1,'Просроченные':t=>t.days<0&&t.stage!==2,'Срочные':t=>t.days<=0&&t.stage!==2};
+if(['Мои задачи','Все задачи','На проверке','Просроченные','Поручения подразделения','Срочные'].includes(view)){
+ const f=filters[view]||(()=>true);const a=el('div',undefined,'actions');a.append(button('Создать задачу',()=>addForm(g),'primary'),button('Все задачи',()=>openView('Все задачи',false)));g.append(a);const box=el('div',undefined,'cards');const filtered=tasks.filter(f);box.append(...filtered.map(taskCard));g.append(box);if(!filtered.length)g.append(el('p','В этой выборке пока нет поручений.','muted'));return;
+}
+if(view==='Журнал изменений'){listData(g,(journal.length?journal:['Пока нет изменений. Создайте или обновите задачу.']).map((x,i)=>['Запись '+(i+1),x]));return}
+if(view==='Сводка'){listData(g,stages.map((x,i)=>[x,String(tasks.filter(t=>t.stage===i).length)+' поруч.']));return}
+const data={
+'Цель':[['Безопасный проход в учебной зоне','Проверить зону, устранить замечание и подтвердить результат. Закупка сама по себе не закрывает замечание.']],
+'План выполнения':[['1. Зафиксировать замечание',roles[1]+' · сегодня'],['2. Восстановить разметку',roles[0]+' · до конца смены'],['3. Принять результат',roles[3]+' · после проверки']],
+'Замечания':[['Проход требует разметки','Проверьте поручение в кабинете задач. Статус берётся из списка задач.']],
+'Инструктаж':[['Перед началом смены','Сверить проходы, обозначения и доступность выходов.'],['После устранения','Указать результат в карточке поручения.']],
+'Заявки':[['Материалы для разметки','Учебная заявка на расходные материалы. Отправка поставщикам отключена.']],
+'Этапы закупки':[['Подготовка → Согласование → Поставка','Поставка материалов и приёмка выполненной работы учитываются отдельно.']],
+'Роли':roles.map(x=>[x,'Демонстрационная роль, не реальный сотрудник.']),
+'Учебный график':[['Вводный инструктаж','Мастер смены · '+due(1)],['Проверка знаний','Специалист по охране труда · '+due(7)]]
+};listData(g,data[view]||[]);if(view==='Цель')g.append(button('Открыть план выполнения',()=>openView('План выполнения')));
+}
+$('turn').onclick=()=>{right=!right;renderScene()};$('door').onclick=()=>switchRoom((room+1)%rooms.length);$('goal').onclick=()=>openView('Цель');
+$('reset').onclick=()=>{tasks=initial.map(t=>({...t}));journal=[];try{localStorage.removeItem(key)}catch{}renderPanel();$('flash').textContent='Исходные демоданные восстановлены.'};
+renderScene();renderPanel();
+</script></body></html>
