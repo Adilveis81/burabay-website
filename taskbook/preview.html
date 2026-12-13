@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta name="alsat-release" content="journal-20261213-v4">
+<meta name="alsat-release" content="entrance-20261213-v5">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Интерактивное превью задачника · ALSAT</title>
 <meta name="description" content="Попробуйте рабочие кабинеты, поручения и проверку исполнения на вымышленных данных.">
@@ -113,11 +113,61 @@
 @media(max-width:510px){.mag-desk{padding:9px}.mag-book{grid-template-columns:1fr}.mag-page:first-child{background:linear-gradient(180deg,#fff9ed 92%,#e4d9c0);border-radius:5px 5px 0 0}.mag-page:last-child{background:#fff9ed;border-radius:0 0 5px 5px}.mag-files{grid-template-columns:1fr 1fr}.mag-page img{height:135px}.mag-reader{max-height:86dvh}}
 @media(prefers-reduced-motion:reduce){.mag-arrive{animation:none}.mag-folder{transform:none!important}}
 
+[hidden]{display:none!important}
+.entry-stage{aspect-ratio:1672/941;position:relative;overflow:hidden;isolation:isolate;border:1px solid #7b7263;border-radius:18px;background:#172331;perspective:1100px}
+.entry-img,.entry-door-leaf{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
+.entry-stage .entry-img{transition:transform .7s ease,opacity .6s}
+.entry-stage[data-state=approach] .entry-img{transform:scale(1.055);transform-origin:72% 51%}
+.entry-portal{position:absolute;left:var(--door-x);top:var(--door-y);width:var(--door-w);height:var(--door-h);background:#1a1511 url('/taskbook/rooms/entry-corridor.webp') center/cover;opacity:0;pointer-events:none}
+.entry-door-leaf{clip-path:polygon(var(--door-shape));transform-origin:var(--door-x) 50%;opacity:0;transition:transform .65s cubic-bezier(.2,.6,.28,1)}
+.entry-stage[data-state=open] .entry-portal,.entry-stage[data-state=open] .entry-door-leaf{opacity:1}.entry-stage[data-state=open] .entry-door-leaf{transform:rotateY(-61deg)}.entry-stage[data-state=open] .entry-img{transform:scale(1.08)}
+.entry-brand{position:absolute;left:var(--brand-x);top:var(--brand-y);width:var(--brand-w);height:var(--brand-h);display:grid;align-content:center;justify-items:center;font-size:clamp(7px,1.15vw,18px);line-height:1.1;color:#f9db9b;text-shadow:0 1px 3px #000;letter-spacing:.12em;pointer-events:none;background:linear-gradient(110deg,#211b16ad,#2c211496);border:1px solid #b48b5860;border-radius:2px}
+.entry-brand small{font-size:.64em;letter-spacing:.08em;margin-top:2px}
+.entry-intercom{position:absolute;left:var(--screen-x);top:var(--screen-y);width:var(--screen-w);height:var(--screen-h);padding:0;min-width:28px;min-height:29px;background:#0d282d88;border:1px solid #a5e8d988;border-radius:4px;color:#dbfff7;box-shadow:0 0 10px #73ffe557;font-size:clamp(8px,1vw,14px)}
+.entry-intercom:hover{background:#123f47;color:#fff}
+.entry-control{margin:.85rem 0;display:flex;gap:.65rem;align-items:stretch;flex-wrap:wrap}
+.entry-control button{min-height:44px}
+.entry-screen{align-self:center;position:absolute;right:1.7%;bottom:3%;width:min(36%,390px);min-width:210px;z-index:3;padding:clamp(10px,2vw,20px);background:linear-gradient(145deg,#0b2430f5,#071019fa);border:1px solid #6dbaa9;border-radius:13px;color:#ecfff9;box-shadow:0 12px 30px #000b,inset 0 0 8px #8df4d51c}
+.entry-screen h2{font-size:clamp(16px,2.6vw,30px);margin:.35rem 0}.entry-screen small{color:#a4ddce}.entry-screen button{margin:.4rem 0 0}
+.entry-signal{border:1px solid #70eac4;border-radius:50%;width:8px;height:8px;display:inline-block;background:#9cfbdd;box-shadow:0 0 10px #8affda;margin-right:6px}
+.hall-door{position:absolute;display:grid;align-content:start;justify-items:center;padding:0;background:#0000;border:0;border-radius:3px;color:#fff;text-shadow:0 1px 3px #000;transition:background .2s,box-shadow .2s}
+.hall-door:hover,.hall-door:focus-visible{background:#aef2f326;box-shadow:inset 0 0 0 2px #a0d3c1}
+.hall-door span{margin-top:var(--plaque-y,20%);padding:.17em .38em;background:linear-gradient(115deg,#23262a,#141619);border:1px solid #c7a577a6;color:#ffe1a4;font-size:clamp(7px,1.2vw,15px);line-height:1.08;max-width:100%;overflow-wrap:break-word;letter-spacing:.04em}
+#entryGate h1{margin:.3em 0}.entry-help{color:#c2d0e0;max-width:66ch}
+.hall-alternatives{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}
+.hall-alternatives button{min-height:42px}
+@media(max-width:570px){.entry-stage{border-radius:12px}.entry-screen{position:relative;right:auto;bottom:auto;width:100%;min-width:0;margin:.65rem 0}.entry-screen h2{font-size:1.15rem}.hall-door span{max-width:115%;font-size:7px}}
+@media(prefers-reduced-motion:reduce){.entry-img,.entry-door-leaf,.hall-door{transition:none!important}}
+.entry-stage[data-state=approach] .entry-intercom{box-shadow:0 0 12px 3px #8dffe294;background:#3f867b9c;border-color:#c6fff0}.hall-door span{white-space:nowrap;max-width:none}.hall-door:nth-of-type(2) span,.hall-door:nth-of-type(4) span{font-size:clamp(6px,.77vw,11px)}
+#entryFacade{position:relative}.entry-screen{right:1.7%;bottom:4.4rem;min-width:190px}
+.intercom-wake{display:none;font-size:clamp(5px,.65vw,10px);font-weight:800;letter-spacing:-.02em;line-height:1.1}.entry-stage[data-state=approach] .intercom-ready{display:none}.entry-stage[data-state=approach] .intercom-wake{display:inline}
+@media(max-width:570px){.entry-screen{right:auto;bottom:auto;min-width:0}.entry-intercom{font-size:8px}}
 </style>
 </head><body>
 <header><a href="/">← На главную ALSAT</a><span class="tag">ПУБЛИЧНОЕ ПРЕВЬЮ · ВЫМЫШЛЕННЫЕ ДАННЫЕ</span></header>
-<main>
-<div class="intro"><h1>Рабочие кабинеты</h1><p>Нажмите на ящик, монитор или дверь. Выключатель меняет свет, окно — вид. Изменения сохраняются только в этом браузере.</p></div>
+<main><section id="entryGate" aria-labelledby="entryTitle">
+<p class="tag">ALSAT / КОНТРОЛЬ · ИНТЕРАКТИВНОЕ ДЕМО</p>
+<h1 id="entryTitle">Вход в здание</h1>
+<div id="entryFacade">
+<p class="entry-help">Подойдите к домофону у двери. Вход демонстрационный: камера и распознавание лиц не используются.</p>
+<div id="entryStage" class="entry-stage" data-state="outside" style="--door-x:38.9%;--door-y:10%;--door-w:24.2%;--door-h:76.7%;--door-shape:38.9% 10%,63.1% 10%,63.1% 86.7%,38.9% 86.7%;--brand-x:70.3%;--brand-y:19%;--brand-w:18.2%;--brand-h:13.8%;--screen-x:77%;--screen-y:40.7%;--screen-w:5.2%;--screen-h:10.7%">
+<img class="entry-img" src="/taskbook/rooms/entry-winter.webp" alt="Металлическая дверь в здание, ёлка с огнями и снеговик у входа">
+<div class="entry-portal"></div><img src="/taskbook/rooms/entry-winter.webp" class="entry-door-leaf" alt="">
+<span class="entry-brand"><b>◈ ALSAT</b><small>КОНТРОЛЬ</small></span>
+<button class="entry-intercom" id="entryIntercom" type="button" aria-label="Подойти к домофону" aria-controls="entryScreen" aria-expanded="false"><span class="intercom-ready" aria-hidden="true">◉</span><span class="intercom-wake" aria-hidden="true">ДОБРО<br>ПОЖАЛОВАТЬ</span></button>
+</div>
+<div class="entry-control"><button type="button" id="entryApproach">Подойти к домофону</button><button type="button" id="entrySkip">Пропустить анимацию</button></div>
+<div class="entry-screen" id="entryScreen" hidden><small><i class="entry-signal"></i> ДОМОФОН · ДЕМОРЕЖИМ</small><h2>Добро пожаловать, Арман Серикович!</h2><button class="primary" id="entryProceed" type="button">Войти в задачник</button></div>
+</div>
+<div id="entryHall" hidden>
+<p class="entry-help" id="hallTitle" tabindex="-1">Нажмите на дверь или выберите кабинет из списка под сценой.</p>
+<div id="hallStage" class="entry-stage"><img class="entry-img" src="/taskbook/rooms/entry-corridor.webp" alt="Коридор с дверями в кабинеты"></div>
+<nav class="hall-alternatives" id="hallAlternatives" aria-label="Все кабинеты"></nav>
+<button type="button" id="hallOutside">← К входной двери</button>
+</div>
+</section>
+<div id="workArea" hidden><div class="entry-control"><button id="goHall" type="button">← В коридор</button><button id="replayEntry" type="button">Показать вход заново</button></div>
+<div class="intro"><h1 id="workTitle" tabindex="-1">Рабочие кабинеты</h1><p>Нажмите на ящик, монитор или дверь. Выключатель меняет свет, окно — вид. Изменения сохраняются только в этом браузере.</p></div>
 <nav class="rooms" id="rooms" aria-label="Кабинеты"></nav>
 <section id="live" aria-label="Интерактивный кабинет">
 <div id="viewport"><div id="space"></div></div>
@@ -135,7 +185,7 @@
 <div class="room-bar"><div><span class="tag">РАБОЧЕЕ МЕСТО / <span id="viewName">ЛЕВЫЙ ШКАФ</span></span><h2 id="roomName">Кабинет задач</h2></div><div class="sidebuttons" id="angles"><button type="button" id="turn" aria-controls="roomSpace">К правому шкафу →</button><button type="button" id="door">В соседний кабинет →</button></div></div>
 <p class="room-cue">Нажмите на ручку ящика</p></section>
 <section id="panel" class="panel" tabindex="-1" aria-label="Рабочая панель"><button id="back" style="float:right">↑ В кабинет</button><h2 id="panelTitle">Мои задачи</h2><p id="panelIntro" class="muted"></p><div id="body"></div><p id="flash" class="flash" role="status"></p><button type="button" id="reset">Сбросить демоданные</button></section>
-<dialog id="magReader" class="mag-reader" aria-label="Страница крупным планом"><button type="button" id="magClose" class="mag-reader-close">Закрыть крупный план</button><div id="magReaderBody" class="mag-reader-scroll"></div></dialog></main>
+<dialog id="magReader" class="mag-reader" aria-label="Страница крупным планом"><button type="button" id="magClose" class="mag-reader-close">Закрыть крупный план</button><div id="magReaderBody" class="mag-reader-scroll"></div></dialog></div></main>
 <script>
 'use strict';
 const rooms=[
@@ -327,5 +377,44 @@ $('magClose').onclick=()=>$('magReader').close();
 $('magReader').addEventListener('click',e=>{if(e.target===$('magReader'))$('magReader').close()});
 
 renderScene();renderPanel();
+const entranceDayKey='alsat.preview.entered.day.v5';
+const kzDay=(d=new Date())=>new Intl.DateTimeFormat('fr-CA',{timeZone:'Asia/Almaty',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+const enteredToday=()=>{try{return localStorage.getItem(entranceDayKey)===kzDay()}catch{return false}};
+const markToday=()=>{try{localStorage.setItem(entranceDayKey,kzDay())}catch{}};
+const gate=$('entryGate'),workspace=$('workArea'),facade=$('entryFacade'),hall=$('entryHall'),intercom=$('entryScreen'),faceStage=$('entryStage');
+let enterTimer=null;
+const reducedEntry=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function showGate(which){
+ if(enterTimer){clearTimeout(enterTimer);enterTimer=null}
+ gate.hidden=false;workspace.hidden=true;facade.hidden=which!=='outside';hall.hidden=which!=='hall';
+ if(which==='outside'){faceStage.dataset.state='outside';intercom.hidden=true;$('entryIntercom').setAttribute('aria-expanded','false');$('entryTitle').textContent='Вход в здание'}
+ else{$('entryTitle').textContent='Выберите кабинет';$('hallTitle').focus({preventScroll:true})}
+ window.scrollTo({top:0,behavior:'instant'});
+}
+function approach(){
+ if(enterTimer)return;
+ faceStage.dataset.state='approach';intercom.hidden=false;$('entryIntercom').setAttribute('aria-expanded','true');$('entryProceed').focus({preventScroll:true})
+}
+function enterBuilding(){
+ if(enterTimer)return;
+ faceStage.dataset.state='open';$('entryProceed').disabled=true;
+ enterTimer=setTimeout(()=>{enterTimer=null;$('entryProceed').disabled=false;markToday();showGate('hall')},reducedEntry()?0:720)
+}
+function enterCabinet(i){
+ gate.hidden=true;workspace.hidden=false;switchRoom(i);$('workTitle').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});
+}
+$('entryApproach').onclick=approach;
+$('entryIntercom').onclick=approach;
+$('entryProceed').onclick=enterBuilding;
+$('entrySkip').onclick=()=>{markToday();showGate('hall')};
+$('replayEntry').onclick=()=>showGate('outside');
+$('goHall').onclick=()=>showGate('hall');
+$('hallOutside').onclick=()=>showGate('outside');
+const hallPlan=[[0, 5.9, 3.4, 12.5, 96, 118], [2, 29.1, 28.3, 3.4, 49.0, 204], [1, 45.4, 36.3, 8.4, 32.4, 53], [4, 68.3, 28.7, 3.5, 49.0, 193], [3, 82.8, 3.0, 12.2, 97, 118]];
+hallPlan.forEach(([i,x,y,w,h,plaque])=>{const b=button('',()=>enterCabinet(i),'hall-door');b.setAttribute('aria-label','Открыть дверь: '+rooms[i][0]);Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});b.style.setProperty('--plaque-y',plaque+'%');const plaqueTitle={0:'Кабинет задач',1:'Руководитель',2:'Отчёты',3:'Охрана труда',4:'Закупки'};b.append(el('span',plaqueTitle[i]||rooms[i][0]));$('hallStage').append(b)});
+rooms.forEach((r,i)=>$('hallAlternatives').append(button(r[0],()=>enterCabinet(i))));
+showGate(enteredToday()?'hall':'outside');
+
 </script></body></html>
+
 
