@@ -6,13 +6,57 @@
 <meta name="description" content="Попробуйте рабочие кабинеты, поручения и проверку исполнения на вымышленных данных.">
 <style>
 :root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#080f1b;color:#f2f6fd;--accent:#ffcd8e}*{box-sizing:border-box}body{margin:0}a{color:#b9e4fc}button,select,input,textarea{font:inherit}button,select{cursor:pointer}button{border:1px solid #8799aa;background:#132337;color:#fff;border-radius:.65rem;padding:.55rem .8rem}button:hover{border-color:var(--accent)}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}[aria-pressed=true],.primary{background:var(--accent);color:#20160a;border-color:var(--accent)}main,header{width:min(1200px,96%);margin:auto}header{display:flex;justify-content:space-between;padding:1rem 0;gap:.6rem;flex-wrap:wrap}.tag{color:#ffdba9;font-weight:700;font-size:.83rem;letter-spacing:.08em}h1{font-size:clamp(1.8rem,4.7vw,3.7rem);margin:.15em 0;line-height:1.11}p{margin:.5em 0 .9em}.intro{max-width:850px}.rooms,.actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.85rem 0}.scene{min-height:clamp(380px,62vw,620px);position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:space-between;border:1px solid #576a81;border-radius:1rem;padding:clamp(12px,3vw,30px);background:#243549}.scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#08111be0 0%,#08111b1a 47%,#08111bef 100%);z-index:-1}.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.scene[data-side=right] .photo{object-position:88% center;transform:scale(1.22);transform-origin:right center}.photo{transition:transform .55s,object-position .55s}.cabinet{background:#121b26e8;border:1px solid #d1b38d;border-radius:.8rem;padding:.6rem;width:min(100%,360px);box-shadow:0 10px 30px #000a}.cabinet strong{display:block;margin:0 .2rem .4rem}.drawer{display:block;width:100%;text-align:left;margin-top:.35rem;background:linear-gradient(#493a2e,#2e241a);border-color:#b28d68}.sectors{display:flex;flex-wrap:wrap;align-items:end;gap:.8rem;justify-content:space-between}.scene h2{font-size:clamp(1.55rem,4vw,3rem);margin:.15em 0}.panel{margin:1.1rem 0 2rem;padding:1rem;border:1px solid #536782;border-radius:1rem;background:#111e30;scroll-margin-top:.7rem}.panel h2{margin:.1em 0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.65rem}.card{border:1px solid #4f6177;border-radius:.65rem;padding:.8rem;background:#182840}.card b,.card span{display:block}.muted{color:#c5d2e2}.line{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}.status{font-weight:700;color:#ffcfa1}label{display:grid;gap:.25rem;margin:.6rem 0}input,select,textarea{width:100%;padding:.55rem;border:1px solid #72869d;border-radius:.45rem;background:#0e1928;color:#fff}textarea{min-height:64px}button:disabled{cursor:not-allowed;opacity:.65}.flash{min-height:1.6em;color:#a8f4ce}.sidebuttons{display:flex;flex-wrap:wrap;gap:.45rem}.panel:focus{outline:none}@media(max-width:520px){.rooms button,.sidebuttons button{font-size:.875rem}.scene{min-height:430px}header{font-size:.87rem}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* The front and side faces travel together with the photograph. */
+.room-v2{min-height:0;padding:0;display:block;aspect-ratio:2.26/1;background:#100c0a;--wood:#533825;--trim:#967451;--metal:#c9a782}
+.room-v2::after{display:none}
+.room-space{position:absolute;inset:0;perspective:1100px;overflow:hidden;background:#15100e;touch-action:pan-y}
+.room-world{position:absolute;inset:0;isolation:isolate;transform-origin:50% 54%;transform:scale(1.01);transition:transform .66s cubic-bezier(.18,.74,.24,1);transform-style:preserve-3d}
+.room-world .photo{z-index:-4;object-fit:cover;object-position:center;transition:none;transform:none!important}
+.room-v2[data-side=right] .room-world{transform:scale(1.18) translateX(-6%) rotateY(-6deg)}
+.room-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0a0f19ae,transparent 28%,transparent 77%,#07080da0);z-index:-3}
+.room-bar{position:relative;display:flex;justify-content:space-between;align-items:start;padding:clamp(9px,2vw,19px);gap:.6rem;pointer-events:none;text-shadow:0 2px 10px #000;z-index:3}
+.room-bar h2{font-size:clamp(18px,3vw,36px);line-height:1.04}
+.room-bar .sidebuttons{justify-content:flex-end;pointer-events:auto}
+.room-bar button{background:#111b27ed;border-color:#e3d5be99;padding:.4rem .65rem;font-size:.83rem}
+.room-cue{position:absolute;right:.8rem;bottom:.25rem;margin:.3rem;color:#f4eeea;text-shadow:0 1px 7px #000;font-size:.76rem;pointer-events:none}
+.built-in{position:absolute;display:grid;grid-template-rows:1fr 1fr;gap:5%;padding:7px 8px 9px;width:clamp(130px,23%,275px);height:31%;min-height:103px;border:2px solid var(--trim);border-bottom:7px solid #2b1b12;border-radius:3px 5px 2px 2px;transform-style:preserve-3d;box-shadow:1px 14px 19px #070402b5,inset 0 0 0 2px #412815;background:repeating-linear-gradient(88deg,#fff1 0 1px,#0001 2px 3px,transparent 5px 11px),linear-gradient(96deg,#392616,var(--wood) 49%,#301b0d)}
+.built-in::before{position:absolute;content:"";left:-2px;right:-2px;height:13px;bottom:100%;border:1px solid #a08053;border-radius:3px 3px 0 0;background:linear-gradient(#a27c53,#4d3020);transform:skewX(-29deg);transform-origin:bottom;box-shadow:0 -1px 9px #1b100877}
+.built-in::after{position:absolute;content:"";top:0;bottom:-7px;left:100%;width:14px;background:linear-gradient(100deg,#573a25,#261912);transform:skewY(-25deg);transform-origin:left;border-right:1px solid #9d754d;pointer-events:none}
+.built-in-left{left:4.3%;bottom:20%;transform:rotateY(16deg) rotateZ(-2deg);transform-origin:left bottom}
+.built-in-right{right:8%;bottom:17%;transform:rotateY(-14deg) rotateZ(1deg);transform-origin:right bottom}
+.built-in .face-drawer{width:100%;min-height:39px;border:1px solid #ad8058;border-bottom-color:#321c11;border-radius:2px;padding:3px 4px;display:grid;place-content:center;justify-items:center;line-height:1.15;color:#fff1d0;text-shadow:0 1px 2px #000;font-size:clamp(11px,1.2vw,16px);background:repeating-linear-gradient(91deg,transparent 0 6px,#f3c38c10 8px 10px,#1b0f091f 16px 19px),linear-gradient(#765436,#51351f 70%,#392418);box-shadow:inset 0 1px 1px #efc8994d,inset 0 -3px 5px #170b04a0,0 2px 3px #0009;transform:translateZ(0);transform-style:preserve-3d;transition:transform .29s,border-color .19s;position:relative}
+.face-drawer::before{content:"";position:absolute;left:0;right:0;height:25px;bottom:100%;transform:rotateX(62deg) scaleY(.1);transform-origin:bottom;opacity:0;background:linear-gradient(#754629,#332010 31%,#130a05 34%,#725039);border:1px solid #b1895c;transition:transform .27s,opacity .24s;pointer-events:none}
+.face-drawer .handle{display:block;width:clamp(24px,7vw,74px);height:6px;margin-top:5px;border-radius:5px;box-shadow:0 2px 2px #180b03;background:linear-gradient(#f3d6b2,var(--metal) 45%,#624122 90%);border:1px solid #e8c9a479}
+.built-in .face-drawer:hover,.built-in .face-drawer:focus-visible{transform:translateY(2px) translateZ(12px);border-color:#ffdfa8}
+.built-in .face-drawer[aria-expanded=true]{transform:translateY(16px) translateX(3px) translateZ(55px);border-color:#ffdb9e;z-index:2;box-shadow:0 11px 16px #160b04e0}
+.face-drawer[aria-expanded=true]::before{opacity:1;transform:rotateX(22deg) scaleY(1)}
+.goal-desk{position:absolute;left:53%;top:40%;transform:translate(-50%,-30%) rotateY(-8deg);display:grid;justify-items:center}
+.goal-desk button{font-size:clamp(10px,1.2vw,15px);font-weight:750;border-radius:3px;border:4px solid #292d2b;padding:.24em .6em;background:linear-gradient(#15374b,#061820);color:#c9f4fb;box-shadow:0 3px 7px #000b;min-height:30px}
+.goal-desk i{display:block;background:#30302d;width:45%;height:5px;box-shadow:0 2px 2px #17100d}
+.goal-desk span{color:#a2f1e4}
+@media(max-width:580px){
+.room-v2{aspect-ratio:auto;min-height:365px}.room-bar{display:grid;gap:.5rem}.room-bar .sidebuttons{justify-content:flex-start}.room-bar button{font-size:.76rem}
+.room-world{width:162%;left:-5%;transform:translateX(-1%)}.room-v2[data-side=right] .room-world{transform:translateX(-31%) scale(1.04) rotateY(-4deg)}.room-world .photo{object-position:center center}
+.built-in{width:29%;min-width:128px;height:29%}.built-in-left{left:8%;bottom:18%}.built-in-right{right:11%;bottom:18%}.goal-desk{top:51%}.room-v2[data-side=right] .goal-desk{left:55%}.room-cue{font-size:.69rem}
+}
+@media(prefers-reduced-motion:reduce){.room-world,.built-in .face-drawer,.face-drawer::before{transition:none!important}}
 </style>
 </head><body>
 <header><a href="/">← На главную ALSAT</a><span class="tag">ПУБЛИЧНОЕ ПРЕВЬЮ · ВЫМЫШЛЕННЫЕ ДАННЫЕ</span></header>
 <main>
 <div class="intro"><h1>Попробуйте задачник в работе</h1><p>Откройте кабинет, повернитесь к другому шкафу или войдите в соседнюю комнату. Начните с «Моих задач»: создайте поручение и проведите его от работы до приёмки.</p><p class="muted">Это демонстрация интерфейса. Изменения видны только в этом браузере. Подключений к рабочим файлам и сервисам нет.</p></div>
 <nav class="rooms" id="rooms" aria-label="Кабинеты"></nav>
-<section class="scene" id="scene" data-side="front" aria-labelledby="roomName"><img class="photo" id="photo" src="/taskbook/templates/office.webp" alt=""><div><span class="tag">РАБОЧЕЕ МЕСТО</span><h2 id="roomName">Кабинет задач</h2><div class="sidebuttons" id="angles"><button type="button" id="turn">Повернуться к правому шкафу →</button><button type="button" id="door">Перейти в соседний кабинет →</button></div></div><div class="sectors"><div class="cabinet" id="cabinet"></div><button type="button" class="primary" id="goal">Монитор · Цель</button></div></section>
+<section class="scene room-v2" id="scene" data-side="front" aria-labelledby="roomName">
+<div class="room-space" id="roomSpace"><div class="room-world" id="roomWorld">
+<img class="photo" id="photo" src="/taskbook/templates/office.webp" alt="" draggable="false">
+<div class="room-shade" aria-hidden="true"></div>
+<div class="built-in built-in-left" id="cabinetLeft" aria-label="Левый шкаф"></div>
+<div class="built-in built-in-right" id="cabinetRight" aria-label="Правый шкаф"></div>
+<div class="goal-desk"><button type="button" id="goal" aria-label="Монитор: открыть цель"><span aria-hidden="true">◉</span> ЦЕЛЬ</button><i aria-hidden="true"></i></div>
+</div></div>
+<div class="room-bar"><div><span class="tag">РАБОЧЕЕ МЕСТО / <span id="viewName">ЛЕВЫЙ ШКАФ</span></span><h2 id="roomName">Кабинет задач</h2></div><div class="sidebuttons" id="angles"><button type="button" id="turn" aria-controls="roomSpace">К правому шкафу →</button><button type="button" id="door">В соседний кабинет →</button></div></div>
+<p class="room-cue">Нажмите на ручку ящика</p></section>
 <section id="panel" class="panel" tabindex="-1" aria-label="Рабочая панель"><h2 id="panelTitle">Мои задачи</h2><p id="panelIntro" class="muted"></p><div id="body"></div><p id="flash" class="flash" role="status"></p><button type="button" id="reset">Сбросить демоданные</button></section>
 </main>
 <script>
@@ -36,7 +80,11 @@ const el=(tag,value,cls)=>{const e=document.createElement(tag);if(value!==undefi
 const button=(title,fn,cls)=>{const b=el('button',title,cls);b.type='button';b.addEventListener('click',fn);return b};
 function save(message){journal.unshift(message);journal=journal.slice(0,30);try{localStorage.setItem(key,JSON.stringify({tasks,journal}))}catch{}renderPanel();$('flash').textContent=message}
 function openView(tab,move=true){view=tab;renderPanel();if(move){$('panel').focus({preventScroll:true});$('panel').scrollIntoView({block:'nearest'})}}
-function renderScene(){const r=rooms[room];$('roomName').textContent=r[0];$('photo').src='/taskbook/templates/'+r[1]+'.webp';$('scene').dataset.side=right?'right':'front';$('turn').textContent=right?'← К левому шкафу':'Повернуться к правому шкафу →';$('door').textContent='Дверь → '+rooms[(room+1)%rooms.length][0];$('rooms').replaceChildren(...rooms.map((g,i)=>{const b=button(g[0],()=>switchRoom(i));b.setAttribute('aria-pressed',String(i===room));return b}));const labels=r.slice(right?4:2,right?6:4);$('cabinet').replaceChildren(el('strong',right?'Правый шкаф':'Левый шкаф'),...labels.map(x=>button(x,()=>openView(x),'drawer')))}
+let drawerTimer=null;
+function closeDrawers(){clearTimeout(drawerTimer);document.querySelectorAll('.face-drawer[aria-expanded=true]').forEach(x=>x.setAttribute('aria-expanded','false'))}
+function openDrawer(b,label){closeDrawers();b.setAttribute('aria-expanded','true');const calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;drawerTimer=setTimeout(()=>openView(label),calm?0:265)}
+function installCabinet(root,labels){const buttons=labels.map(label=>{const b=button(label,()=>openDrawer(b,label),'face-drawer');b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','panel');const h=el('i',undefined,'handle');h.setAttribute('aria-hidden','true');b.append(h);return b});root.replaceChildren(...buttons)}
+function renderScene(){const r=rooms[room];closeDrawers();$('roomName').textContent=r[0];$('photo').src='/taskbook/templates/'+r[1]+'.webp';$('scene').dataset.side=right?'right':'front';$('viewName').textContent=right?'ПРАВЫЙ ШКАФ':'ЛЕВЫЙ ШКАФ';$('turn').textContent=right?'← К левому шкафу':'К правому шкафу →';$('door').textContent='Дверь → '+rooms[(room+1)%rooms.length][0];$('rooms').replaceChildren(...rooms.map((g,i)=>{const b=button(g[0],()=>switchRoom(i));b.setAttribute('aria-pressed',String(i===room));return b}));installCabinet($('cabinetLeft'),r.slice(2,4));installCabinet($('cabinetRight'),r.slice(4,6));const mobile=window.matchMedia('(max-width: 580px)').matches;$('cabinetLeft').inert=mobile&&right;$('cabinetRight').inert=mobile&&!right}
 function switchRoom(i){room=i;right=false;renderScene();openView(rooms[i][2],false)}
 function listData(g,rows){const box=el('div',undefined,'cards');for(const [title,detail] of rows){const c=el('article',undefined,'card');c.append(el('b',title),el('span',detail,'muted'));box.append(c)}g.append(box)}
 function due(days){const today=new Date();today.setDate(today.getDate()+days);return today.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}
@@ -61,7 +109,13 @@ const data={
 'Учебный график':[['Вводный инструктаж','Мастер смены · '+due(1)],['Проверка знаний','Специалист по охране труда · '+due(7)]]
 };listData(g,data[view]||[]);if(view==='Цель')g.append(button('Открыть план выполнения',()=>openView('План выполнения')));
 }
-$('turn').onclick=()=>{right=!right;renderScene()};$('door').onclick=()=>switchRoom((room+1)%rooms.length);$('goal').onclick=()=>openView('Цель');
+$('turn').onclick=()=>{right=!right;renderScene()};$('door').onclick=()=>switchRoom((room+1)%rooms.length);$('goal').onclick=()=>{closeDrawers();openView('Цель')};
+window.matchMedia('(max-width: 580px)').addEventListener('change',renderScene);
+let dragStart=null;
+$('roomSpace').addEventListener('pointerdown',e=>{if(!e.target.closest('button'))dragStart=[e.pointerId,e.clientX,e.clientY]});
+$('roomSpace').addEventListener('pointerup',e=>{if(!dragStart||dragStart[0]!==e.pointerId)return;const dx=e.clientX-dragStart[1],dy=e.clientY-dragStart[2];dragStart=null;if(Math.abs(dx)>44&&Math.abs(dx)>1.3*Math.abs(dy)){right=dx<0;renderScene()}});
+$('roomSpace').addEventListener('pointercancel',()=>{dragStart=null});
+
 $('reset').onclick=()=>{tasks=initial.map(t=>({...t}));journal=[];try{localStorage.removeItem(key)}catch{}renderPanel();$('flash').textContent='Исходные демоданные восстановлены.'};
 renderScene();renderPanel();
 </script></body></html>
