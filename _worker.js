@@ -770,7 +770,7 @@ async function handleAmir(request, env) {
   if (!premium && count >= DEMO_QUESTION_LIMIT) {
     return json({
       error: 'consultation_required',
-      message: taskbookSales ? 'Лимит ответов на сегодня исчерпан. Вы можете обсудить внедрение с командой Alsat через кнопку под чатом.' : 'Пять бесплатных вопросов использованы. Для глубокого персонального разбора активируйте платную консультацию Alsat.',
+      message: taskbookSales ? 'Лимит ответов в чате исчерпан. Вы можете обсудить внедрение с командой Alsat через кнопку под чатом.' : 'Пять бесплатных вопросов использованы. Для глубокого персонального разбора активируйте платную консультацию Alsat.',
       limit: DEMO_QUESTION_LIMIT,
       remaining: 0,
     }, 402);
@@ -886,7 +886,7 @@ async function handleAmir(request, env) {
     }
   }
 
-  return new Response(createPublicAiStream(aiResponse, !premium), {
+  return new Response(createPublicAiStream(aiResponse, !premium && !taskbookSales), {
     headers: {
       'content-type': 'text/event-stream',
       'cache-control': 'no-cache',
