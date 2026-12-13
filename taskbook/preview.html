@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta name="alsat-release" content="interior-20261213-v3">
+<meta name="alsat-release" content="journal-20261213-v4">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Интерактивное превью задачника · ALSAT</title>
 <meta name="description" content="Попробуйте рабочие кабинеты, поручения и проверку исполнения на вымышленных данных.">
@@ -84,6 +84,35 @@
 @media(min-width:766px){#pan{display:none}}
 @media(max-width:765px){.rooms{flex-wrap:nowrap;overflow-x:auto}.rooms button{white-space:nowrap}#strip button,.rooms button{font-size:13px;padding:.5rem}.intro p{font-size:13px}header{padding:.6rem 0}}
 @media(prefers-reduced-motion:reduce){#space,#space *{transition:none!important}}
+.mag-desk{--ink:#172941;--stamp:#9a392d;display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,225px);gap:clamp(15px,3vw,35px);align-items:start;padding:clamp(9px,2.6vw,28px);border-radius:17px;background:repeating-linear-gradient(94deg,#0000 0 11px,#d5a26a0b 12px 13px,#0000 15px 32px),radial-gradient(ellipse at 45% 20%,#94694c,#503223 74%);box-shadow:inset 0 3px 18px #392115a1}
+.mag-book{min-width:0;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 14px 20px #241309bc,0 6px 0 -1px #d4c8ad,0 10px 0 -2px #332019;border-radius:5px;isolation:isolate;position:relative}
+.mag-page{position:relative;min-width:0;color:var(--ink);padding:clamp(12px,2.6vw,30px);border:none;background:#fbf5e9;text-align:left}
+.mag-page:first-child{border-radius:5px 0 0 5px;background:linear-gradient(90deg,#fffbef 91%,#eadfc6 98%,#cfc0a3)}
+.mag-page:last-child{border-radius:0 5px 5px 0;background:linear-gradient(90deg,#dbcdb1,#f8f0dc 4%,#fffaf0 10%)}
+.mag-page .folio{color:#735542;font:700 .71rem system-ui;letter-spacing:.12em;text-transform:uppercase}
+.mag-page h3{font:700 clamp(1.25rem,3vw,2.8rem)/1.04 Georgia,serif;letter-spacing:-.035em;margin:.45em 0;color:#172941;overflow-wrap:anywhere}
+.mag-page h4{font:700 clamp(1.05rem,2vw,1.45rem)/1.15 Georgia,serif;margin:.7rem 0 .3rem}
+.mag-page p,.mag-page span,.mag-reader p{color:#263d4e}
+.mag-page img{width:100%;height:clamp(100px,17vw,215px);object-fit:cover;display:block;margin:.75rem 0;border-radius:2px}
+.mag-page .mag-zoom{padding:.3rem .55rem;min-height:36px;margin:.3rem 0 .6rem;background:#fff9e9;color:#203448;border-color:#7c795f;font-size:.8rem;text-shadow:none}
+.mag-page[data-click]{cursor:zoom-in}
+.mag-page .cards{display:grid;grid-template-columns:1fr;gap:.55rem}
+.mag-page .card{background:transparent;color:var(--ink);border:0;border-top:1px solid #bda78a;padding:.6rem 0;border-radius:0}
+.mag-page .status{color:#87362a}.mag-page .actions{margin:.45rem 0}.mag-page .muted{color:#3b4b5c}
+.mag-page textarea,.mag-page input,.mag-page select{color:#182c40;background:#fffdf3;border-color:#908877;color-scheme:light}
+.mag-page button:not(.mag-zoom){min-height:38px;font-size:.84rem}
+.mag-files{display:grid;gap:.7rem;min-width:0;align-content:start;padding:.4rem 0}
+.mag-files h3{font:700 1rem Georgia,serif;color:#fffaec;margin:.2rem 0 .4rem;text-shadow:0 1px 4px #24140b}
+.mag-folder{--p:#f4d192;position:relative;display:grid;gap:3px;text-align:left;padding:.8rem .65rem .55rem;background:linear-gradient(155deg,#fff0c4,var(--p));color:#281b15;border:1px solid #ac8659;border-radius:2px 7px 4px 4px;box-shadow:2px 3px 0 #a67a52,2px 8px 9px #1e110c85;overflow-wrap:anywhere;isolation:isolate}
+.mag-folder::before{position:absolute;content:"";z-index:-1;width:46%;left:0;top:0;height:9px;border-radius:0 0 6px 0;background:#73503345}.mag-folder:nth-of-type(2){--p:#bbe0da}.mag-folder:nth-of-type(3){--p:#dfb6af}.mag-folder span{font-weight:750}.mag-folder small{color:#513d36;font-size:.71rem;text-transform:uppercase;letter-spacing:.11em}.mag-folder:hover{transform:translateY(-2px);border-color:#2f2015}
+.mag-intro{border-top:3px solid var(--stamp);padding-top:.6rem}.mag-caption{font-size:.78rem;color:#5e5146}.mag-section{font:700 .74rem system-ui;letter-spacing:.12em;color:#862e23;text-transform:uppercase}
+.mag-reader{color:#172941;color-scheme:light;background:#fff9ed;width:min(710px,calc(100% - 22px));max-height:90dvh;padding:clamp(14px,4vw,34px);border:1px solid #d9c3a2;border-radius:12px;box-shadow:0 18px 100px #000b}
+.mag-reader::backdrop{background:#08101cba}.mag-reader .mag-page{padding:0;background:transparent;cursor:auto}.mag-reader .mag-page h3{font-size:clamp(27px,6vw,46px)}.mag-reader .mag-page p,.mag-reader .mag-page .card{font-size:clamp(16px,3.6vw,21px)}.mag-reader .mag-page img{height:clamp(150px,32vw,250px)}.mag-reader .mag-reader-close{float:right;font-size:.82rem;margin:0 0 .4rem .8rem}
+.mag-reader-scroll{clear:both}.mag-arrive{animation:mag-arrive .48s cubic-bezier(.15,.82,.32,1) both;transform-origin:30% 0}@keyframes mag-arrive{0%{opacity:.3;transform:translateY(-22px) rotate(-3deg) scale(.96)}100%{opacity:1;transform:none}}
+@media(max-width:810px){.mag-desk{grid-template-columns:minmax(0,1fr)}.mag-files{grid-template-columns:repeat(3,minmax(0,1fr))}.mag-files h3{grid-column:1/-1}.mag-folder{font-size:.83rem}}
+@media(max-width:510px){.mag-desk{padding:9px}.mag-book{grid-template-columns:1fr}.mag-page:first-child{background:linear-gradient(180deg,#fff9ed 92%,#e4d9c0);border-radius:5px 5px 0 0}.mag-page:last-child{background:#fff9ed;border-radius:0 0 5px 5px}.mag-files{grid-template-columns:1fr 1fr}.mag-page img{height:135px}.mag-reader{max-height:86dvh}}
+@media(prefers-reduced-motion:reduce){.mag-arrive{animation:none}.mag-folder{transform:none!important}}
+
 </style>
 </head><body>
 <header><a href="/">← На главную ALSAT</a><span class="tag">ПУБЛИЧНОЕ ПРЕВЬЮ · ВЫМЫШЛЕННЫЕ ДАННЫЕ</span></header>
@@ -106,7 +135,7 @@
 <div class="room-bar"><div><span class="tag">РАБОЧЕЕ МЕСТО / <span id="viewName">ЛЕВЫЙ ШКАФ</span></span><h2 id="roomName">Кабинет задач</h2></div><div class="sidebuttons" id="angles"><button type="button" id="turn" aria-controls="roomSpace">К правому шкафу →</button><button type="button" id="door">В соседний кабинет →</button></div></div>
 <p class="room-cue">Нажмите на ручку ящика</p></section>
 <section id="panel" class="panel" tabindex="-1" aria-label="Рабочая панель"><button id="back" style="float:right">↑ В кабинет</button><h2 id="panelTitle">Мои задачи</h2><p id="panelIntro" class="muted"></p><div id="body"></div><p id="flash" class="flash" role="status"></p><button type="button" id="reset">Сбросить демоданные</button></section>
-</main>
+<dialog id="magReader" class="mag-reader" aria-label="Страница крупным планом"><button type="button" id="magClose" class="mag-reader-close">Закрыть крупный план</button><div id="magReaderBody" class="mag-reader-scroll"></div></dialog></main>
 <script>
 'use strict';
 const rooms=[
@@ -127,7 +156,7 @@ try{const local=JSON.parse(localStorage.getItem(key)||'null');if(local&&Array.is
 const el=(tag,value,cls)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(cls)e.className=cls;return e};
 const button=(title,fn,cls)=>{const b=el('button',title,cls);b.type='button';b.addEventListener('click',fn);return b};
 function save(message){journal.unshift(message);journal=journal.slice(0,30);try{localStorage.setItem(key,JSON.stringify({tasks,journal}))}catch{}renderPanel();$('flash').textContent=message}
-function openView(tab,move=true){view=tab;renderPanel();if(move){$('panel').focus({preventScroll:true});$('panel').scrollIntoView({block:'nearest'})}}
+function openView(tab,move=true){if(move)magFresh=true;view=tab;renderPanel();if(move){$('panel').focus({preventScroll:true});$('panel').scrollIntoView({block:'nearest'})}}
 let drawerTimer=null;
 function closeDrawers(){clearTimeout(drawerTimer);document.querySelectorAll('.face-drawer[aria-expanded=true]').forEach(x=>x.setAttribute('aria-expanded','false'))}
 function openDrawer(b,label){closeDrawers();b.setAttribute('aria-expanded','true');const calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;drawerTimer=setTimeout(()=>openView(label),calm?0:265)}
@@ -216,10 +245,11 @@ function due(days){const today=new Date();today.setDate(today.getDate()+days);re
 function field(caption,input){const label=el('label');label.append(el('span',caption),input);return label}
 function addForm(g){const form=el('form');const title=el('input');title.required=true;title.maxLength=100;title.placeholder='Например: проверить аварийный выход';const role=el('select');roles.forEach(x=>role.append(el('option',x)));const days=el('select');[['0','Сегодня'],['1','Завтра'],['7','Через неделю']].forEach(([v,t])=>{const o=el('option',t);o.value=v;days.append(o)});const submit=el('button','Создать задачу','primary');form.append(field('Поручение',title),field('Ответственная роль',role),field('Срок',days),submit);form.addEventListener('submit',e=>{e.preventDefault();const value=title.value.trim();if(!value)return;tasks.push({id:Date.now(),title:value,role:role.value,days:Number(days.value),stage:0,evidence:''});view='Все задачи';save('Создано поручение: '+value)});g.replaceChildren(form);title.focus()}
 function taskCard(t){const c=el('article',undefined,'card');c.append(el('b',t.title),el('span',t.role+' · '+due(t.days),'muted'),el('span',stages[t.stage],'status'));if(t.evidence)c.append(el('p',t.evidence));if(t.stage===0){const proof=el('textarea');proof.placeholder='Опишите, что сделано';proof.maxLength=240;const submit=button('Отправить на проверку',()=>{const value=proof.value.trim();if(!value){proof.setCustomValidity('Добавьте описание результата.');proof.reportValidity();return}t.evidence=value;t.stage=1;save('На проверке: '+t.title)});proof.addEventListener('input',()=>proof.setCustomValidity(''));c.append(field('Подтверждение результата',proof),submit)}else if(t.stage===1){const a=el('div',undefined,'actions');a.append(button('Принять результат',()=>{t.stage=2;save('Принято: '+t.title)},'primary'),button('Вернуть в работу',()=>{t.stage=0;save('Возвращено: '+t.title)}));c.append(a)}return c}
-function renderPanel(){const g=$('body');g.replaceChildren();$('flash').textContent='';$('panelTitle').textContent=view;$('panelIntro').textContent='';
+function renderPanel(){ renderPanelContent(); magBuild(); }
+function renderPanelContent(){const g=$('body');g.replaceChildren();$('flash').textContent='';$('panelTitle').textContent=view;$('panelIntro').textContent='';
 const filters={'На проверке':t=>t.stage===1,'Просроченные':t=>t.days<0&&t.stage!==2,'Срочные':t=>t.days<=0&&t.stage!==2};
 if(['Мои задачи','Все задачи','На проверке','Просроченные','Поручения подразделения','Срочные'].includes(view)){
- const f=filters[view]||(()=>true);const a=el('div',undefined,'actions');a.append(button('Создать задачу',()=>addForm(g),'primary'),button('Все задачи',()=>openView('Все задачи',false)));g.append(a);const box=el('div',undefined,'cards');const filtered=tasks.filter(f);box.append(...filtered.map(taskCard));g.append(box);if(!filtered.length)g.append(el('p','В этой выборке пока нет поручений.','muted'));return;
+ const f=filters[view]||(()=>true);const a=el('div',undefined,'actions');a.append(button('Создать задачу',()=>{if ($('magReader').open)$('magReader').close();addForm(g);magBuild();g.querySelector('input')?.focus()},'primary'),button('Все задачи',()=>openView('Все задачи',false)));g.append(a);const box=el('div',undefined,'cards');const filtered=tasks.filter(f);box.append(...filtered.map(taskCard));g.append(box);if(!filtered.length)g.append(el('p','В этой выборке пока нет поручений.','muted'));return;
 }
 if(view==='Журнал изменений'){listData(g,(journal.length?journal:['Пока нет изменений. Создайте или обновите задачу.']).map((x,i)=>['Запись '+(i+1),x]));return}
 if(view==='Сводка'){listData(g,stages.map((x,i)=>[x,String(tasks.filter(t=>t.stage===i).length)+' поруч.']));return}
@@ -243,5 +273,59 @@ $('roomSpace').addEventListener('pointerup',e=>{if(!dragStart||dragStart[0]!==e.
 $('roomSpace').addEventListener('pointercancel',()=>{dragStart=null});
 
 $('reset').onclick=()=>{tasks=initial.map(t=>({...t}));journal=[];try{localStorage.removeItem(key)}catch{}renderPanel();$('flash').textContent='Исходные демоданные восстановлены.'};
+let magFresh=false, magFocus=null, magPageNumber=null;
+const magTopics={
+ 'Мои задачи':['Поручения выпуска','Что нужно сделать, кто отвечает и когда сдавать результат. К каждому поручению можно приложить учебное подтверждение и отправить его на проверку.','Сроки на смену','Журнал изменений','План выполнения'],
+ 'Все задачи':['Поручения подразделения','Сверьте открытые поручения, ответственные роли и принятые результаты. Принятие фиксируется только после проверки.','На проверке','Просроченные','Журнал изменений'],
+ 'Срочные':['Сроки на смену','Здесь поручения, срок которых наступил или уже прошёл. Сначала проверьте, что мешает закрыть работу.','Все задачи','На проверке','Журнал изменений'],
+ 'На проверке':['Лист приёмки','Сопоставьте описание результата с поручением. Примите его только после проверки или верните в работу с уточнением.','Все задачи','Просроченные','Журнал изменений'],
+ 'Просроченные':['Журнал просрочек','Открытые поручения за пределами срока. Сверьте причину задержки с ответственной ролью и определите следующий шаг.','На проверке','Все задачи','Сводка'],
+ 'Поручения подразделения':['Работы подразделения','Учебный срез по ролям, срокам и состоянию поручений.','Просроченные','На проверке','Журнал изменений'],
+ 'Инструктаж':['Учебное занятие','Проверьте средства защиты и пройдите по схеме эвакуации. После занятия зафиксируйте тему и результат проверки знаний.','Средства защиты','Учебный график','Замечания'],
+ 'Замечания':['Журнал замечаний','Зафиксируйте место, проблему, ответственного и срок. Для закрытия нужна проверка устранения, а не только заявка на материалы.','Инструктаж','На проверке','План выполнения'],
+ 'Средства защиты':['Атлас средств защиты','Сверьте назначение и состояние экипировки перед началом учебного задания; дефекты отмечайте в журнале.','Инструктаж','Замечания','Учебный график'],
+ 'Учебный график':['Календарь обучения','Дата, тема, ответственная роль и контроль знаний. Документы здесь учебные.','Инструктаж','Средства защиты','Роли'],
+ 'Заявки':['Журнал снабжения','Проверьте, что нужно заказать, кому передана заявка и какой шаг ожидается.','Этапы закупки','Срочные','Сводка'],
+ 'Этапы закупки':['Движение заявки','Подготовка, согласование и поставка не заменяют подтверждения выполненной работы.','Заявки','План выполнения','Журнал изменений'],
+ 'Журнал изменений':['Хроника решений','Записи появляются при создании, сдаче и приёмке поручений в этом браузере.','Все задачи','На проверке','Сводка'],
+ 'Сводка':['Состояние работ','Сводка обновляется по мере перевода поручений из работы в проверку и приёмку.','Все задачи','Просроченные','Журнал изменений'],
+ 'Цель':['Паспорт цели','Что требуется получить и по каким шагам проверяется результат.','План выполнения','Мои задачи','Журнал изменений'],
+ 'План выполнения':['Маршрут выполнения','Последовательность работ, роли и сроки. Закрывает поручение принятый результат.','Цель','На проверке','Сводка'],
+ 'Роли':['Роли и ответственность','Здесь только демонстрационные должности. Имена и данные сотрудников не используются.','Учебный график','Мои задачи','Сводка']
+};
+const magAliases={'Сроки на смену':'Срочные'};
+function getMagViewing(){return $('magReader').open}
+function magZoom(i,trigger){
+ const d=$('magReader'); magFocus=trigger;magPageNumber=i;
+ const zoomPage=$('magBook').children[i]; const holder=$('magReaderBody');
+ // Move the original page: controls, unsaved input and handlers stay intact.
+ const anchor=el('div',undefined,'mag-page');anchor.setAttribute('aria-hidden','true');anchor.textContent='Страница открыта крупным планом.';
+ zoomPage.replaceWith(anchor);holder.replaceChildren(zoomPage);
+ d.addEventListener('close',()=>{if(anchor.parentNode)anchor.replaceWith(zoomPage);holder.replaceChildren();magPageNumber=null;if(trigger.isConnected)trigger.focus()},{once:true});
+ d.showModal();$('magClose').focus();
+}
+function magBuild(){
+ const panel=$('body'), content=Array.from(panel.children);
+ const d=$('magReader');if(d.open){d.close();magPageNumber=null}
+ const spec=magTopics[view]||[view,'Рабочий документ с вымышленными данными.','Мои задачи','Сводка','Журнал изменений'];
+ const desk=el('div',undefined,'mag-desk'+(magFresh?' mag-arrive':''));magFresh=false;
+ const book=el('div',undefined,'mag-book');book.id='magBook';
+ const intro=el('article',undefined,'mag-page'), page=el('article',undefined,'mag-page');intro.dataset.click='1';page.dataset.click='1';
+ const makeZoom=(to)=>{const z=button('Увеличить страницу',()=>magZoom(to,z),'mag-zoom');z.setAttribute('aria-label','Увеличить '+(to===0?'левую':'правую')+' страницу');return z};
+ const z0=makeZoom(0),z1=makeZoom(1);
+ const pic=el('img');pic.loading='lazy';pic.alt=['Инструктаж','Замечания','Средства защиты','Учебный график'].includes(view)?'Учебный класс с витриной средств защиты':'Рабочее пространство кабинета';
+ pic.src=['Инструктаж','Замечания','Средства защиты','Учебный график'].includes(view)?'/taskbook/rooms/safety-live.webp?v=3':room===0?'/taskbook/rooms/office-live.webp?v=3':'/taskbook/templates/'+rooms[room][1]+'.webp';
+ intro.append(el('div','ALSAT · РАБОЧИЙ ЖУРНАЛ / 01','folio'),el('h3',spec[0]),pic,el('p','Демонстрационный выпуск · '+rooms[room][0],'mag-caption'),el('p',spec[1],'mag-intro'),z0);
+ page.append(el('div','ДОКУМЕНТ / 02','folio'),el('h3',view),z1,...content);
+ [intro,page].forEach((p,i)=>p.addEventListener('click',ev=>{if(getMagViewing()||ev.target.closest('button,input,select,textarea,label,a,form')||String(window.getSelection()).trim())return;magZoom(i,i===0?z0:z1)}));
+ book.append(intro,page);
+ const files=el('aside',undefined,'mag-files'); files.setAttribute('aria-label','Документы рядом');files.append(el('h3','Документы рядом'));
+ spec.slice(2).forEach((name,i)=>{const b=button('',()=>{magFresh=true;openView(magAliases[name]||name)},'mag-folder');b.append(el('small','Папка '+String(i+1).padStart(2,'0')),el('span',name));files.append(b)});
+ desk.append(book,files);panel.replaceChildren(desk);
+}
+$('magClose').onclick=()=>$('magReader').close();
+$('magReader').addEventListener('click',e=>{if(e.target===$('magReader'))$('magReader').close()});
+
 renderScene();renderPanel();
 </script></body></html>
+
