@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta name="alsat-release" content="entrance-20261213-v5">
+<meta name="alsat-release" content="main-model-20261216">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Интерактивное превью задачника · ALSAT</title>
 <meta name="description" content="Попробуйте рабочие кабинеты, поручения и проверку исполнения на вымышленных данных.">
@@ -143,13 +143,15 @@
 .intercom-wake{display:none;font-size:clamp(5px,.65vw,10px);font-weight:800;letter-spacing:-.02em;line-height:1.1}.entry-stage[data-state=approach] .intercom-ready{display:none}.entry-stage[data-state=approach] .intercom-wake{display:inline}
 @media(max-width:570px){.entry-screen{right:auto;bottom:auto;min-width:0}.entry-intercom{font-size:8px}}
 .demo-next{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 auto;padding:10px 16px;width:min(1500px,100%);background:#1a2a3f;color:#e3edf9;font-size:.92rem}.demo-next a{display:inline-flex;align-items:center;min-height:35px;padding:5px 11px;background:#ffd397;color:#1a1b25!important;border-radius:9px;font-weight:750;text-decoration:none}.demo-next a:focus-visible{outline:2px solid #fff;outline-offset:3px}@media(max-width:510px){.demo-next{padding:7px 12px}.demo-next span{font-size:.82rem}}</style>
+<link rel="stylesheet" href="/taskbook/model/model.css?v=20261216">
+<script src="/taskbook/model/corridor.js?v=20261216"></script>
 </head><body>
 <header><a href="/">← На главную ALSAT</a><span class="tag">ПУБЛИЧНОЕ ПРЕВЬЮ · ВЫМЫШЛЕННЫЕ ДАННЫЕ</span></header>
-<nav class="demo-next" aria-label="Что дальше"><span>Попробуйте поручение на вымышленных данных.</span><a href="/order?source=demo&amp;plan=photo">Подобрать внедрение →</a></nav>
+<nav class="demo-next" aria-label="Что дальше"><span>Основная модель задачника · два коридора и рабочие кабинеты.</span><a href="/order?source=demo&amp;plan=photo">Подобрать внедрение →</a></nav>
 <main><section id="entryGate" aria-labelledby="entryTitle">
 <p class="tag">ALSAT / КОНТРОЛЬ · ИНТЕРАКТИВНОЕ ДЕМО</p>
-<h1 id="entryTitle">Вход в здание</h1>
-<div id="entryFacade">
+<h1 id="entryTitle">Коридор кабинета задач</h1>
+<div id="entryFacade" hidden>
 <p class="entry-help">Подойдите к домофону у двери. Вход демонстрационный: камера и распознавание лиц не используются.</p>
 <div id="entryStage" class="entry-stage" data-state="outside" style="--door-x:38.9%;--door-y:10%;--door-w:24.2%;--door-h:76.7%;--door-shape:38.9% 10%,63.1% 10%,63.1% 86.7%,38.9% 86.7%;--brand-x:70.3%;--brand-y:19%;--brand-w:18.2%;--brand-h:13.8%;--screen-x:77%;--screen-y:40.7%;--screen-w:5.2%;--screen-h:10.7%">
 <img class="entry-img" src="/taskbook/rooms/entry-winter.webp" alt="Металлическая дверь в здание, ёлка с огнями и снеговик у входа">
@@ -158,139 +160,144 @@
 <button class="entry-intercom" id="entryIntercom" type="button" aria-label="Подойти к домофону" aria-controls="entryScreen" aria-expanded="false"><span class="intercom-ready" aria-hidden="true">◉</span><span class="intercom-wake" aria-hidden="true">ДОБРО<br>ПОЖАЛОВАТЬ</span></button>
 </div>
 <div class="entry-control"><button type="button" id="entryApproach">Подойти к домофону</button><button type="button" id="entrySkip">Пропустить анимацию</button></div>
-<div class="entry-screen" id="entryScreen" hidden><small><i class="entry-signal"></i> ДОМОФОН · ДЕМОРЕЖИМ</small><h2>Добро пожаловать, Арман Серикович!</h2><button class="primary" id="entryProceed" type="button">Войти в задачник</button></div>
+<div class="entry-screen" id="entryScreen" hidden><small><i class="entry-signal"></i> ДОМОФОН · ДЕМОРЕЖИМ</small><h2>Добро пожаловать в демо ALSAT!</h2><button class="primary" id="entryProceed" type="button">Войти в задачник</button></div>
 </div>
-<div id="entryHall" hidden>
-<p class="entry-help" id="hallTitle" tabindex="-1">Нажмите на дверь или выберите кабинет из списка под сценой.</p>
-<div id="hallStage" class="entry-stage"><img class="entry-img" src="/taskbook/rooms/entry-corridor.webp" alt="Коридор с дверями в кабинеты"></div>
+<div id="entryHall">
+<p class="entry-help" id="hallTitle" tabindex="-1">Коридор кабинета задач</p>
+<div id="hallStage"></div>
+<p class="model-caption">Наведите на дверь, чтобы развернуть табличку. Нажмите на дверь или выберите её в списке.</p>
 <nav class="hall-alternatives" id="hallAlternatives" aria-label="Все кабинеты"></nav>
-<button type="button" id="hallOutside">← К входной двери</button>
+<button type="button" id="hallOutside">Показать анимированный вход</button>
 </div>
 </section>
 <div id="workArea" hidden><div class="entry-control"><button id="goHall" type="button">← В коридор</button><button id="replayEntry" type="button">Показать вход заново</button></div>
-<div class="intro"><h1 id="workTitle" tabindex="-1">Рабочие кабинеты</h1><p>Нажмите на ящик, монитор или дверь. Выключатель меняет свет, окно — вид. Изменения сохраняются только в этом браузере.</p></div>
-<nav class="rooms" id="rooms" aria-label="Кабинеты"></nav>
-<section id="live" aria-label="Интерактивный кабинет">
-<div id="viewport"><div id="space"></div></div>
-<div id="strip"><button id="guide" type="button">Подсказки</button><button id="pan" type="button">К окну →</button><button type="button" id="vista">Вид из окна</button><button type="button" id="lamp"></button><span id="note" role="status"></span></div>
-<div id="choice" hidden><button id="native">Исходный вид</button><button id="winter">Зимняя панорама</button><button id="blind">Закрыть штору</button><button id="ok">Готово</button></div>
-</section>
-<section class="scene room-v2" id="scene" data-side="front" aria-labelledby="roomName">
-<div class="room-space" id="roomSpace"><div class="room-world" id="roomWorld">
-<img class="photo" id="photo" src="/taskbook/templates/office.webp" alt="" draggable="false">
-<div class="room-shade" aria-hidden="true"></div>
-<div class="built-in built-in-left" id="cabinetLeft" aria-label="Левый шкаф"></div>
-<div class="built-in built-in-right" id="cabinetRight" aria-label="Правый шкаф"></div>
-<div class="goal-desk"><button type="button" id="goal" aria-label="Монитор: открыть цель"><span aria-hidden="true">◉</span> ЦЕЛЬ</button><i aria-hidden="true"></i></div>
-</div></div>
-<div class="room-bar"><div><span class="tag">РАБОЧЕЕ МЕСТО / <span id="viewName">ЛЕВЫЙ ШКАФ</span></span><h2 id="roomName">Кабинет задач</h2></div><div class="sidebuttons" id="angles"><button type="button" id="turn" aria-controls="roomSpace">К правому шкафу →</button><button type="button" id="door">В соседний кабинет →</button></div></div>
-<p class="room-cue">Нажмите на ручку ящика</p></section>
+<div class="intro"><h1 id="workTitle" tabindex="-1">Рабочие кабинеты</h1><p>Откройте шкафчик или журнал на столе. Здесь только учебные данные.</p></div>
+<div class="model-layout"><div id="modelRoom" class="model-room"></div><details open class="model-controls"><summary>Разделы и управление</summary><nav class="model-buttons" id="roomSections" aria-label="Разделы кабинета"></nav><div class="model-buttons" id="roomActions" aria-label="Управление кабинетом"></div></details></div>
+<dialog id="modelPanorama" aria-label="Вид из окна"><button type="button" id="panoramaClose">Закрыть вид из окна</button><img alt="Резервуары и железнодорожные цистерны"></dialog>
 <section id="panel" class="panel" tabindex="-1" aria-label="Рабочая панель"><button id="back" style="float:right">↑ В кабинет</button><h2 id="panelTitle">Мои задачи</h2><p id="panelIntro" class="muted"></p><div id="body"></div><p id="flash" class="flash" role="status"></p><button type="button" id="reset">Сбросить демоданные</button></section>
 <dialog id="magReader" class="mag-reader" aria-label="Страница крупным планом"><button type="button" id="magClose" class="mag-reader-close">Закрыть крупный план</button><div id="magReaderBody" class="mag-reader-scroll"></div></dialog></div></main>
 <script>
 'use strict';
-const rooms=[
- ['Кабинет задач','office','Мои задачи','Срочные','Все задачи','Журнал изменений'],
- ['Кабинет руководителя','analytics','На проверке','Просроченные','Поручения подразделения','Журнал изменений'],
- ['Отчёты','dispatch','Сводка','Журнал изменений','План выполнения','На проверке'],
- ['Охрана труда','workshop','Замечания','Инструктаж','На проверке','План выполнения'],
- ['Закупки','warehouse','Заявки','Этапы закупки','Срочные','Сводка'],
- ['Персонал','reception','Роли','Учебный график','План выполнения','Журнал изменений'],
- ['Учебный класс','library','Инструктаж','Учебный график','Роли','Мои задачи']
-];
+const rooms=[["Кабинет задач","office","Мои задачи","Мой день","Канбан","Все задачи","В работе","Срочные"],["Кабинет руководителя","analytics","Просроченные","На проверке","Поручения подразделения"],["Отчётная","dispatch","Отчёты по охране труда","Сводка","Акты предписаний","Реестр документов","Журнал изменений"],["Кабинет охраны труда","workshop","День охраны труда","План мероприятий","Инструктаж","Подразделения","Учебный график","Видеоинструкции"],["Отдел закупок","warehouse","Заявки","Портал закупок","Каталог поставщиков","Подготовка к закупке","Закупочная процедура","После закупки"],["Кабинет сотрудников","reception","Роли","Телефонный справочник","Чат","В сети","Комиссии","Подразделения"],["Информация и помощь","library","Новая информация","Объявления","Бюллетени","ИИ и справка","Тестируемые приложения","Почта"],["Склад СИЗ","warehouse","Остатки СИЗ","План закупок СИЗ"],["Подразделения","reception","Производство","Служба эксплуатации","Охрана труда"]];
 const roles=['Мастер смены','Специалист по охране труда','Кладовщик','Руководитель'];
 const stages=['В работе','На проверке','Принято'];
 const initial=[{id:1,title:'Восстановить разметку прохода',role:roles[0],days:-1,stage:0,evidence:''},{id:2,title:'Проверить освещение в учебной зоне',role:roles[1],days:0,stage:1,evidence:'В учебном акте зафиксирован результат проверки.'},{id:3,title:'Сверить остаток защитных перчаток',role:roles[2],days:3,stage:0,evidence:''}];
 const key='alsat.task.preview.v1'; const $=id=>document.getElementById(id);
-let tasks=initial.map(t=>({...t})),journal=[], room=0,right=false, view='Мои задачи';
+let tasks=initial.map(t=>({...t})),journal=[], room=0, view='Мои задачи';
 try{const local=JSON.parse(localStorage.getItem(key)||'null');if(local&&Array.isArray(local.tasks)&&Array.isArray(local.journal)){tasks=local.tasks;journal=local.journal}}catch{}
 const el=(tag,value,cls)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(cls)e.className=cls;return e};
 const button=(title,fn,cls)=>{const b=el('button',title,cls);b.type='button';b.addEventListener('click',fn);return b};
 function save(message){journal.unshift(message);journal=journal.slice(0,30);try{localStorage.setItem(key,JSON.stringify({tasks,journal}))}catch{}renderPanel();$('flash').textContent=message}
 function openView(tab,move=true){if(move)magFresh=true;view=tab;renderPanel();if(move){$('panel').focus({preventScroll:true});$('panel').scrollIntoView({block:'nearest'})}}
-let drawerTimer=null;
-function closeDrawers(){clearTimeout(drawerTimer);document.querySelectorAll('.face-drawer[aria-expanded=true]').forEach(x=>x.setAttribute('aria-expanded','false'))}
-function openDrawer(b,label){closeDrawers();b.setAttribute('aria-expanded','true');const calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;drawerTimer=setTimeout(()=>openView(label),calm?0:265)}
-function installCabinet(root,labels){const buttons=labels.map(label=>{const b=button(label,()=>openDrawer(b,label),'face-drawer');b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','panel');const h=el('i',undefined,'handle');h.setAttribute('aria-hidden','true');b.append(h);return b});root.replaceChildren(...buttons)}
-// Geometry is proportional to the complete photograph, not the viewport.
-const plans={
-0:{file:'office',target:3,spots:[
- ['pane','Вид из окна',[[481,82],[813,82],[813,209],[785,211],[813,223],[813,241],[786,233],[762,244],[785,240],[812,254],[781,247],[806,263],[781,262],[763,279],[785,269],[768,301],[631,301],[627,245],[495,245],[496,301],[481,301]]],
- ['drawer','Мои задачи',[[39,264],[204,251],[205,311],[39,329]]],
- ['drawer','Срочные',[[39,332],[204,314],[205,384],[39,421]]],
- ['marker','Все задачи',[38,106,165,76]],['marker','Журнал изменений',[38,192,165,55]],
- ['entry','Охрана труда',[[263,103],[390,103],[390,343],[357,343],[325,388],[263,388]]],
- ['switch','Выключатель',[411,217,44,44]],['screen','Цель',[[497,247],[625,247],[630,325],[498,325]]]
-]},
-3:{file:'safety',target:0,spots:[
- ['pane','Вид из окна',[[675,119],[829,96],[829,189],[802,183],[825,203],[798,212],[788,228],[800,222],[801,239],[675,232]]],
- ['drawer','На проверке',[[50,268],[198,261],[198,305],[50,313]]],
- ['drawer','План выполнения',[[50,314],[198,307],[198,355],[82,367],[82,344],[50,344]]],
- ['marker','Средства защиты',[49,76,149,182]],['marker','Инструктаж',[366,82,193,146]],['marker','Замечания',[570,175,81,145]],
- ['entry','Кабинет задач',[[224,88],[326,91],[326,338],[303,339],[305,354],[224,358]]],
- ['switch','Выключатель',[331,183,42,44]],['screen','Цель',[487,234,56,43]]
-]}};
-const settingsKey='alsat.interior.v3',config={night:false,hints:true,snow:false,blind:false};
-try{const a=JSON.parse(localStorage.getItem(settingsKey));for(const k of Object.keys(config))if(typeof a?.[k]==='boolean')config[k]=a[k]}catch{}
-const photoSrc=i=>'/taskbook/rooms/'+plans[i].file+'-live.webp?v=3';
-const calmMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-function syncPhoto(persist=true){
- for(const k in config)$('space').dataset[k]=String(config[k]);
- $('lamp').textContent=config.night?'Включить свет':'Выключить свет';
- $('blind').textContent=config.blind?'Поднять штору':'Закрыть штору';
- for(const [id,on] of [['guide',config.hints],['winter',config.snow],['native',!config.snow],['blind',config.blind]])$(id).setAttribute('aria-pressed',String(on));
- if(persist)try{localStorage.setItem(settingsKey,JSON.stringify(config))}catch{}
+const W=1672,H=941,percent=n=>(Math.round(n*1e4)/1e4)+'%';
+const grid=(cols,rows)=>rows.flatMap(([y,h])=>cols.map(([x,w],i)=>[x,y,w,h,!!i]));
+const common={
+ glass:[753,149,805,461], cut:'polygon(0 0,100% 0,100% 92.6%,80% 92.6%,79% 100%,64.7% 100%,63% 94%,43% 94%,41.6% 100%,0 100%)',
+ lights:[[414,21,1258,7]],sw:[704,380],book:[1169,691,154,65],exit:[0,0,124,941],wood:true,
+ doors:grid([[145,254],[410,252]],[[333,140],[483,138],[631,154]]),
+ shape:'polygon(0 15%,62% 0,100% 55%,100% 88%,28% 100%,0 49%)',cover:'Задачи',angle:-6
+};
+const scenes={
+ tasks:common,
+ people:{exit:[54,254,120,316],glass:[300,258,468,164],sky:[753,243,805,331],sw:[208,400],lights:[[47,75,1587,5],[929,235,65,65,1]],book:[231,699,298,130],
+ shape:'polygon(0 25%,48% 0,100% 37%,100% 71%,52% 100%,0 52%)',cover:'Сотрудники',angle:8,
+ doors:grid([[1222,213],[1442,214]],[[242,128],[378,120],[506,125]])},
+ info:{exit:[1554,349,105,301],glass:[649,300,459,211],sky:[753,205,805,369],sw:[1513,454],lights:[[674,172,442,5]],book:[1223,709,187,70],cover:'Справка',angle:-2,
+ shape:'polygon(0 20%,65% 0,100% 58%,100% 84%,33% 100%,0 51%)',doors:grid([[19,278],[307,273]],[[410,134],[552,134],[694,137]])},
+ ppe:{exit:[10,152,134,665],glass:[694,228,499,266],sky:[753,152,805,422],sw:[669,421],lights:[[260,58,246,16],[851,58,249,16],[1452,55,155,17]],book:[1168,754,280,116],cover:'Склад СИЗ',angle:0,steel:true,
+ shape:'polygon(0 0,67% 0,100% 70%,100% 100%,18% 100%,0 22%)',doors:[[224,334,211,344],[441,334,208,344,true]]},
+ safety:{exit:[35,270,151,334],glass:[1458,116,214,383],sky:[753,162,226,448],cut:'polygon(0 24%,100% 0,100% 100%,0 95%)',sw:[202,429],lights:[[107,99,1396,5]],book:[1088,688,289,119],cover:'Охрана труда',angle:-2,
+ shape:'polygon(0 0,62% 0,100% 64%,100% 95%,27% 100%,0 25%)',doors:grid([[221,99],[323,98]],[[179,156],[337,107],[446,154]])}
+};
+Object.assign(scenes,{
+ supply:{exit:[1516,163,139,413],glass:[675,237,483,162],sky:[753,270,805,304],sw:[1468,396],lights:[[837,82,95,18,1],[838,175,63,12,1],[842,229,49,7,1]],book:[829,686,417,187],cover:'Закупки',angle:0,steel:true,
+ shape:'polygon(0 0,71% 0,100% 71%,99% 100%,7% 100%,0 10%)',doors:grid([[45,188],[241,185]],[[125,186],[319,190],[517,190]])},
+ leader:{exit:[1049,232,113,282],glass:[46,164,309,277],sky:[756,160,487,414],cut:'polygon(0 0,100% 27%,100% 95%,39% 100%,34% 94%,0 94%)',sw:[1011,407],lights:[[485,144,273,52,2],[531,167,181,39,2]],book:[353,708,373,117],cover:'Поручения',angle:0,
+ shape:'polygon(0 69%,33% 0,100% 0,98% 31%,87% 100%,1% 100%)',doors:grid([[1249,208],[1462,201]],[[36,209],[250,192],[447,228]])},
+ reports:{exit:[35,238,137,356],glass:[308,264,450,180],cut:'polygon(0 0,100% 8%,100% 100%,0 100%)',sky:[753,241,805,333],sw:[211,416],lights:[[160,48,446,5,3],[637,87,434,5,3],[187,115,364,4,3]],book:[122,712,449,176],cover:'Отчёты',angle:0,steel:true,
+ shape:'polygon(0 74%,25% 0,94% 0,100% 69%,100% 98%,0 100%)',doors:grid([[1299,181],[1482,181]],[[89,181],[272,179],[452,189]])}
+});
+const modelShort={"Отчёты по охране труда":"Отчёты","Акты предписаний":"Предписания","Реестр документов":"Реестр","Журнал изменений":"Изменения","День охраны труда":"День ОТ","План мероприятий":"План работ","Учебный график":"Обучение","Видеоинструкции":"Видео","Телефонный справочник":"Справочник","Поручения подразделения":"Поручения","Подготовка к закупке":"Подготовка","Закупочная процедура":"Процедура","Тестируемые приложения":"Приложения","План закупок СИЗ":"План закупок"};
+
+const media='/taskbook/model/';
+const mediaSrc=key=>media+key+'.webp';
+const roomKeys=['tasks','leader','reports','safety','supply','people','info','ppe','units'];
+const hallSlots=[
+ {tasks:['tasks',['Кабинет','задач']],reports:['people',['Кабинет','сотрудников']],leader:['lounge',['Коридор','с диванами']],supply:['info',['Информация','и помощь']],safety:['units',['Подразделения']]},
+ {reports:['reports',['Отчётная']],leader:['leader',['Кабинет','руководителя']],supply:['supply',['Отдел','закупок']],safety:['safety',['Охрана','труда']]}
+];
+const getRoom=key=>rooms[roomKeys.indexOf(key)];
+const quiet=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let corridor=0,corridorScene,roomTimer=0;
+const states={light:true,summer:false,curtains:false};
+const onBox=(node,[x,y,w,h])=>{
+ Object.assign(node.style,{left:x/1672*100+'%',top:y/941*100+'%',width:w/1672*100+'%',height:h/941*100+'%'});
+ return node;
+};
+function decorateDoor(child,box,src){
+ const [x,y,w,h]=box;
+ child.style.backgroundImage='url("'+src+'")';
+ child.style.backgroundSize=1672/w*100+'% '+941/h*100+'%';
+ child.style.backgroundPosition=(x/(1672-w)*100)+'% '+(y/(941-h)*100)+'%';
 }
-function changeLight(){config.night=!config.night;syncPhoto()}
-function windowMenu(){const box=$('choice');box.hidden=!box.hidden;$('vista').setAttribute('aria-expanded',String(!box.hidden));if(!box.hidden)box.scrollIntoView({block:'nearest'})}
-$('guide').onclick=()=>{config.hints=!config.hints;syncPhoto()};
-$('lamp').onclick=changeLight;$('vista').onclick=$('ok').onclick=windowMenu;
-$('native').onclick=$('winter').onclick=e=>{config.snow=e.currentTarget===$('winter');config.blind=false;syncPhoto()};
-$('blind').onclick=()=>{config.blind=!config.blind;syncPhoto()};
-$('back').onclick=()=>$('rooms').scrollIntoView({block:'start'});
-$('pan').onclick=()=>{const vp=$('viewport');vp.scrollTo({left:vp.scrollLeft>5?0:vp.scrollWidth,behavior:calmMotion()?'instant':'smooth'})};
-$('viewport').addEventListener('scroll',()=>{$('pan').textContent=$('viewport').scrollLeft>5?'← К шкафу':'К окну →'});
-let activeObject,transitionTimer;
-function clearMotion(){clearTimeout(transitionTimer);if(activeObject)activeObject.dataset.open='false';activeObject=null}
-function actOnObject(b,kind,name,target){
- clearMotion();
- if(kind==='switch')return changeLight();
- if(kind==='pane')return windowMenu();
- if(kind==='drawer'||kind==='entry'){
-  b.dataset.open='true';activeObject=b;
-  transitionTimer=setTimeout(()=>{if(kind==='entry')switchRoom(target);else{openView(name);transitionTimer=setTimeout(clearMotion,550)}},calmMotion()?0:470)
- }else openView(name);
-}
-function buildObject([kind,name,area],target){
- const b=button('',()=>actOnObject(b,kind,name,target),'object '+kind);
- b.title=kind==='entry'?'Войти: '+name:name;b.setAttribute('aria-label',b.title);
- b.addEventListener('focus',()=>{$('note').textContent=b.title});
- b.addEventListener('pointerenter',()=>{$('note').textContent=b.title});
- b.addEventListener('pointerleave',()=>{$('note').textContent=''});
- let [x,y,w,h]=area;
- if(Array.isArray(x)){
- const xx=area.map(p=>p[0]),yy=area.map(p=>p[1]);x=Math.min(...xx);y=Math.min(...yy);w=Math.max(...xx)-x;h=Math.max(...yy)-y;
- b.style.setProperty('--edge','polygon('+area.map(([a,d])=>(a-x)/w*100+'% '+(d-y)/h*100+'%').join(',')+')')
+function sceneControl(title,cb,cls){const b=button('',cb,cls);b.setAttribute('aria-label',title);b.title=title;return b;}
+function caption(b,title){b.append(el('span',title,'model-plaque'));return b}
+function renderScene(){
+ const r=rooms[room],key=roomKeys[room],s=scenes[key],src=mediaSrc(key),root=$('modelRoom'),extras=$('roomActions'),sections=$('roomSections');
+ clearTimeout(roomTimer);root.replaceChildren();extras.replaceChildren();sections.replaceChildren();
+ $('workTitle').textContent=r[0];
+ const image=el('img');image.src=src;image.alt=r[0];image.width=1344;image.height=756;
+ root.append(image,el('strong',r[0],'model-sign'));
+ const actions=r.slice(2);
+ const sync=()=>{for(const [k,v] of Object.entries(states))root.dataset[k]=String(v);
+   extras.querySelector('[data-action=light]')?.setAttribute('aria-pressed',String(states.light));
+   extras.querySelector('[data-action=curtains]')?.setAttribute('aria-pressed',String(states.curtains));
+   extras.querySelector('[data-action=summer]')?.setAttribute('aria-pressed',String(states.summer));
+   extras.querySelector('[data-action=winter]')?.setAttribute('aria-pressed',String(!states.summer));
+ };
+ if(s){
+  const toggleWindow=()=>{const d=$('modelPanorama');d.querySelector('img').src=mediaSrc(states.summer?'summer':'winter');d.querySelector('img').classList.toggle('winter-panorama',!states.summer);if(!d.open)d.showModal()}; 
+  const windowButton=onBox(sceneControl('Рассмотреть вид из окна',toggleWindow,'model-hot model-glass'),s.glass);
+  if(s.cut)windowButton.style.clipPath=s.cut;
+  windowButton.append(el('i',undefined,'model-window-summer'),el('i',undefined,'model-drape'),el('i',undefined,'model-drape'));root.append(windowButton);
+  for(const b of s.lights)root.append(onBox(el('i',undefined,'model-lamp'),b));
+  const light=()=>{states.light=!states.light;sync()}, curtains=()=>{states.curtains=!states.curtains;sync()};
+  root.append(onBox(sceneControl('Настенный выключатель',light,'model-hot model-switch'),[s.sw[0]-13,s.sw[1]-17,26,34]));
+  const exit=onBox(sceneControl('В коридор',()=>{exit.dataset.open='true';clearTimeout(roomTimer);roomTimer=setTimeout(()=>showGate('hall'),quiet()?0:350)},'model-hot model-door'),s.exit);
+  const doorLeaf=el('i',undefined,'model-leaf');decorateDoor(doorLeaf,s.exit,src);caption(doorLeaf,'В коридор');exit.append(doorLeaf);root.append(exit);
+  const book=onBox(sceneControl('Открыть журнал',()=>openView(actions[0]),'model-hot model-book'),s.book);
+  const cover=el('i',undefined,'model-cover');decorateDoor(cover,s.book,src);cover.style.clipPath=s.shape;book.append(cover);root.append(book);
+  s.doors.slice(0,actions.length).forEach((p,i)=>{
+    const name=actions[i];
+    const drawer=onBox(sceneControl(name,()=>{root.querySelectorAll('.model-drawer[data-open=true]').forEach(n=>n.dataset.open='false');drawer.dataset.open='true';clearTimeout(roomTimer);roomTimer=setTimeout(()=>openView(name),quiet()?0:280)},'model-hot model-drawer'),p);
+    const leaf=el('i',undefined,'model-leaf');decorateDoor(leaf,p,src);caption(leaf,modelShort[name]||name);drawer.append(leaf);drawer.classList.toggle('right-leaf',p[4]);root.append(drawer);
+  });
+  for(const [label,id,fn] of [['Журнал','journal',()=>openView(actions[0])],['За окном','view',toggleWindow],['Зима','winter',()=>{states.summer=false;sync()}],['Лето','summer',()=>{states.summer=true;sync()}],['Шторы','curtains',curtains],['Свет','light',light]]){
+    const b=button(label,fn);b.dataset.action=id;extras.append(b);
+  }
  }
- Object.assign(b.style,{left:x/840*100+'%',top:y/473*100+'%',width:w/840*100+'%',height:h/473*100+'%'});
- b.style.setProperty('--size',840/w*100+'% '+473/h*100+'%');
- b.style.setProperty('--pos',x/(840-w)*100+'% '+y/(473-h)*100+'%');
- if(kind==='pane')b.append(el('i',undefined,'snow'),el('i',undefined,'shade'));
- if(kind==='drawer'||kind==='entry')b.append(el('i',undefined,'opening'),el('i',undefined,'crop'));
- if(['drawer','entry','screen'].includes(kind))b.append(el('span',kind==='screen'?'ЦЕЛЬ':name,'plate'));
- return b
+ actions.forEach(title=>sections.append(button(title,()=>openView(title))));
+ if(key==='people')sections.append(button('Склад СИЗ',()=>enterCabinet(roomKeys.indexOf('ppe'))));
+ if(key==='ppe')sections.append(button('Кабинет сотрудников',()=>enterCabinet(roomKeys.indexOf('people'))));
+ sync();
 }
-function renderLive(){
- clearMotion();const p=plans[room];$('scene').hidden=!!p;$('live').hidden=!p;
- if(!p)return;
- const root=$('space'),img=el('img');img.alt=room===0?'Кабинет с книжным шкафом, дверью и окном с видом на горы':'Учебный класс с витриной СИЗ, схемами и манекеном';
- img.src=photoSrc(room);root.dataset.room=String(room);
- root.style.setProperty('--photo','url("'+img.src+'")');root.style.setProperty('--other','url("'+photoSrc(p.target)+'")');
- root.replaceChildren(img,...p.spots.map(v=>buildObject(v,p.target)));$('choice').hidden=true;$('vista').setAttribute('aria-expanded','false');
- $('viewport').scrollLeft=0;$('note').textContent='';syncPhoto(false)
+function showCorridor(side){
+ corridor=side;corridorScene?.destroy();
+ const slots=hallSlots[side],entries=Object.entries(slots);
+ const title=side?'Коридор с диванами':'Коридор кабинета задач';
+ $('hallTitle').textContent=title;
+ const records=Object.fromEntries(entries.map(([slot,[key,lines]])=>[slot,{...(side?window.AlsatLoungeRooms[slot]:{}),title:key==='lounge'?'Коридор с диванами':getRoom(key)[0],lines}]));
+ const enter=slot=>{const key=slots[slot][0];if(key==='lounge')showGate('hall',1);else enterCabinet(roomKeys.indexOf(key));};
+ corridorScene=window.AlsatCorridor.mount($('hallStage'),{background:mediaSrc(side?'lounge':'hall'),guide:false,rooms:records,interior:({id})=>mediaSrc(slots[id][0]),onEnter:({id})=>enter(id)});
+ const sign=el('span',title,'model-sign');sign.setAttribute('aria-hidden','true');$('hallStage').append(sign);
+ const nav=$('hallAlternatives');nav.replaceChildren(...entries.map(([slot])=>button(records[slot].title,()=>corridorScene.open(slot))));
+ if(side)nav.append(button('← К кабинету задач',()=>showGate('hall',0)));
+ $('hallTitle').focus({preventScroll:true});
 }
-function renderScene(){renderLive();const r=rooms[room];closeDrawers();$('roomName').textContent=r[0];$('photo').src='/taskbook/templates/'+r[1]+'.webp';$('scene').dataset.side=right?'right':'front';$('viewName').textContent=right?'ПРАВЫЙ ШКАФ':'ЛЕВЫЙ ШКАФ';$('turn').textContent=right?'← К левому шкафу':'К правому шкафу →';$('door').textContent='Дверь → '+rooms[(room+1)%rooms.length][0];$('rooms').replaceChildren(...rooms.map((g,i)=>{const b=button(g[0],()=>switchRoom(i));b.setAttribute('aria-pressed',String(i===room));return b}));installCabinet($('cabinetLeft'),r.slice(2,4));installCabinet($('cabinetRight'),r.slice(4,6));const mobile=window.matchMedia('(max-width: 580px)').matches;$('cabinetLeft').inert=mobile&&right;$('cabinetRight').inert=mobile&&!right}
-function switchRoom(i){room=i;right=false;renderScene();openView(rooms[i][2],false)}
+function switchRoom(i){room=i;renderScene();openView(rooms[i][2],false)}
+$('back').onclick=()=>{ $('workTitle').focus({preventScroll:true}); $('modelRoom').scrollIntoView({block:'start'}); };
+$('panoramaClose').onclick=()=>$('modelPanorama').close();
+
 function listData(g,rows){const box=el('div',undefined,'cards');for(const [title,detail] of rows){const c=el('article',undefined,'card');c.append(el('b',title),el('span',detail,'muted'));box.append(c)}g.append(box)}
 function due(days){const today=new Date();today.setDate(today.getDate()+days);return today.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}
 function field(caption,input){const label=el('label');label.append(el('span',caption),input);return label}
@@ -298,14 +305,13 @@ function addForm(g){const form=el('form');const title=el('input');title.required
 function taskCard(t){const c=el('article',undefined,'card');c.append(el('b',t.title),el('span',t.role+' · '+due(t.days),'muted'),el('span',stages[t.stage],'status'));if(t.evidence)c.append(el('p',t.evidence));if(t.stage===0){const proof=el('textarea');proof.placeholder='Опишите, что сделано';proof.maxLength=240;const submit=button('Отправить на проверку',()=>{const value=proof.value.trim();if(!value){proof.setCustomValidity('Добавьте описание результата.');proof.reportValidity();return}t.evidence=value;t.stage=1;save('На проверке: '+t.title)});proof.addEventListener('input',()=>proof.setCustomValidity(''));c.append(field('Подтверждение результата',proof),submit)}else if(t.stage===1){const a=el('div',undefined,'actions');a.append(button('Принять результат',()=>{t.stage=2;save('Принято: '+t.title)},'primary'),button('Вернуть в работу',()=>{t.stage=0;save('Возвращено: '+t.title)}));c.append(a)}return c}
 function renderPanel(){ renderPanelContent(); magBuild(); }
 function renderPanelContent(){const g=$('body');g.replaceChildren();$('flash').textContent='';$('panelTitle').textContent=view;$('panelIntro').textContent='';
-const filters={'На проверке':t=>t.stage===1,'Просроченные':t=>t.days<0&&t.stage!==2,'Срочные':t=>t.days<=0&&t.stage!==2};
-if(['Мои задачи','Все задачи','На проверке','Просроченные','Поручения подразделения','Срочные'].includes(view)){
+const filters={'На проверке':t=>t.stage===1,'Просроченные':t=>t.days<0&&t.stage!==2,'Срочные':t=>t.days<=0&&t.stage!==2,'В работе':t=>t.stage===0};
+if(['Мои задачи','Все задачи','На проверке','Просроченные','Поручения подразделения','Срочные','В работе'].includes(view)){
  const f=filters[view]||(()=>true);const a=el('div',undefined,'actions');a.append(button('Создать задачу',()=>{if ($('magReader').open)$('magReader').close();addForm(g);magBuild();g.querySelector('input')?.focus()},'primary'),button('Все задачи',()=>openView('Все задачи',false)));g.append(a);const box=el('div',undefined,'cards');const filtered=tasks.filter(f);box.append(...filtered.map(taskCard));g.append(box);if(!filtered.length)g.append(el('p','В этой выборке пока нет поручений.','muted'));return;
 }
 if(view==='Журнал изменений'){listData(g,(journal.length?journal:['Пока нет изменений. Создайте или обновите задачу.']).map((x,i)=>['Запись '+(i+1),x]));return}
 if(view==='Сводка'){listData(g,stages.map((x,i)=>[x,String(tasks.filter(t=>t.stage===i).length)+' поруч.']));return}
-const data={
-'Цель':[['Безопасный проход в учебной зоне','Проверить зону, устранить замечание и подтвердить результат. Закупка сама по себе не закрывает замечание.']],
+const data={...{"Мой день":[["На сегодня","Проверить освещение и отметить результат в поручении."],["Дальше","Открыть срочные поручения и сверить сроки."]],"Канбан":[["В работе","Отметьте начатые поручения."],["На проверке","Сверьте подтверждения."],["Принято","Результат принят и записан в журнал."]],"Отчёты по охране труда":[["Декабрь · учебная сводка","2 замечания, 1 устранено, 1 на проверке."]],"Акты предписаний":[["Демо-акт № 01","Разметка прохода. Состояние: в работе."]],"Реестр документов":[["Демо-акт № 01","Ссылка на учебный акт в разделе «Акты предписаний»."],["Журнал изменений","История поручений в этом браузере."]],"День охраны труда":[["Осмотр учебного участка","Проверить разметку, свободные проходы и наличие СИЗ."]],"План мероприятий":[["Обновить разметку","После выполнения приложить подтверждение к поручению."]],"Подразделения":[["Производство","Исполняет работы на учебном участке."],["Эксплуатация","Ведёт проверку освещения и оборудования."],["Охрана труда","Проверяет подтверждения и замечания."]],"Видеоинструкции":[["Учебный сценарий","Создайте задачу, опишите результат и откройте лист приёмки. В публичном демо корпоративные записи недоступны."]],"Портал закупок":[["Демо-заявка № 01","Материалы для разметки. Ничего поставщикам не отправляется."]],"Каталог поставщиков":[["Поставщик А · условный пример","Расходные материалы. Реальные контрагенты не подключены."]],"Подготовка к закупке":[["Материалы для разметки","Согласовать объём и назначить ответственную роль."]],"Закупочная процедура":[["Учебная закупка","Сравнить предложения по согласованным критериям."]],"После закупки":[["Приёмка поставки","Проверить количество. Отдельно принять результат работ."]],"Телефонный справочник":[["Демонстрационные роли","Контактные данные сотрудников не используются."]],"Чат":[["Учебное сообщение","Проверьте состояние прохода перед сменой. Отправка отключена."]],"В сети":[["Демонстрационный режим","Живые статусы сотрудников не используются."]],"Комиссии":[["Учебная приёмка","Ответственная роль: руководитель."]],"Новая информация":[["Обновление демо","В разделах открываются иллюстрированные журналы."]],"Объявления":[["Учебное объявление","На участке запланирована проверка освещения."]],"Бюллетени":[["Учебный выпуск","Как приложить подтверждение к поручению."]],"ИИ и справка":[["Как принять работу?","Откройте «На проверке» и сверяйте описание результата с поручением."]],"Тестируемые приложения":[["Иллюстрированный журнал","На развороте нажмите «Увеличить страницу»."]],"Почта":[["Учебный режим","Корпоративная почта не подключена."]],"Остатки СИЗ":[["Защитные перчатки","36 пар · учебный остаток"],["Защитные очки","14 шт. · учебный остаток"],["Каски","12 шт. · учебный остаток"]],"План закупок СИЗ":[["Перчатки","50 пар · условный план на январь"],["Очки","20 шт. · условный план на февраль"]],"Производство":[["Учебный участок","Восстановление разметки и приёмка результата."]],"Служба эксплуатации":[["Учебная служба","Плановый осмотр освещения."]],"Охрана труда":[["Учебная служба","Инструктаж и проверка замечаний."]]},'Цель':[['Безопасный проход в учебной зоне','Проверить зону, устранить замечание и подтвердить результат. Закупка сама по себе не закрывает замечание.']],
 'План выполнения':[['1. Зафиксировать замечание',roles[1]+' · сегодня'],['2. Восстановить разметку',roles[0]+' · до конца смены'],['3. Принять результат',roles[3]+' · после проверки']],
 'Замечания':[['Проход требует разметки','Проверьте поручение в кабинете задач. Статус берётся из списка задач.']],
 'Средства защиты':[['Витрина СИЗ','Каска, очки, наушники и защитная обувь. Откройте учебный график для планирования занятия.']],
@@ -316,13 +322,6 @@ const data={
 'Учебный график':[['Вводный инструктаж','Мастер смены · '+due(1)],['Проверка знаний','Специалист по охране труда · '+due(7)]]
 };listData(g,data[view]||[]);if(view==='Средства защиты')g.append(button('Учебный график',()=>openView('Учебный график')));if(view==='Цель')g.append(button('Открыть план выполнения',()=>openView('План выполнения')));
 }
-$('turn').onclick=()=>{right=!right;renderScene()};$('door').onclick=()=>switchRoom((room+1)%rooms.length);$('goal').onclick=()=>{closeDrawers();openView('Цель')};
-window.matchMedia('(max-width: 580px)').addEventListener('change',renderScene);
-let dragStart=null;
-$('roomSpace').addEventListener('pointerdown',e=>{if(!e.target.closest('button'))dragStart=[e.pointerId,e.clientX,e.clientY]});
-$('roomSpace').addEventListener('pointerup',e=>{if(!dragStart||dragStart[0]!==e.pointerId)return;const dx=e.clientX-dragStart[1],dy=e.clientY-dragStart[2];dragStart=null;if(Math.abs(dx)>44&&Math.abs(dx)>1.3*Math.abs(dy)){right=dx<0;renderScene()}});
-$('roomSpace').addEventListener('pointercancel',()=>{dragStart=null});
-
 $('reset').onclick=()=>{tasks=initial.map(t=>({...t}));journal=[];try{localStorage.removeItem(key)}catch{}renderPanel();$('flash').textContent='Исходные демоданные восстановлены.'};
 let magFresh=false, magFocus=null, magPageNumber=null;
 const magTopics={
@@ -365,7 +364,7 @@ function magBuild(){
  const makeZoom=(to)=>{const z=button('Увеличить страницу',()=>magZoom(to,z),'mag-zoom');z.setAttribute('aria-label','Увеличить '+(to===0?'левую':'правую')+' страницу');return z};
  const z0=makeZoom(0),z1=makeZoom(1);
  const pic=el('img');pic.loading='lazy';pic.alt=['Инструктаж','Замечания','Средства защиты','Учебный график'].includes(view)?'Учебный класс с витриной средств защиты':'Рабочее пространство кабинета';
- pic.src=['Инструктаж','Замечания','Средства защиты','Учебный график'].includes(view)?'/taskbook/rooms/safety-live.webp?v=3':room===0?'/taskbook/rooms/office-live.webp?v=3':'/taskbook/templates/'+rooms[room][1]+'.webp';
+ pic.src=mediaSrc(roomKeys[room]);
  intro.append(el('div','ALSAT · РАБОЧИЙ ЖУРНАЛ / 01','folio'),el('h3',spec[0]),pic,el('p','Демонстрационный выпуск · '+rooms[room][0],'mag-caption'),el('p',spec[1],'mag-intro'),z0);
  page.append(el('div','ДОКУМЕНТ / 02','folio'),el('h3',view),z1,...content);
  [intro,page].forEach((p,i)=>p.addEventListener('click',ev=>{if(getMagViewing()||ev.target.closest('button,input,select,textarea,label,a,form')||String(window.getSelection()).trim())return;magZoom(i,i===0?z0:z1)}));
@@ -377,19 +376,16 @@ function magBuild(){
 $('magClose').onclick=()=>$('magReader').close();
 $('magReader').addEventListener('click',e=>{if(e.target===$('magReader'))$('magReader').close()});
 
-renderScene();renderPanel();
-const entranceDayKey='alsat.preview.entered.day.v5';
-const kzDay=(d=new Date())=>new Intl.DateTimeFormat('fr-CA',{timeZone:'Asia/Almaty',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
-const enteredToday=()=>{try{return localStorage.getItem(entranceDayKey)===kzDay()}catch{return false}};
-const markToday=()=>{try{localStorage.setItem(entranceDayKey,kzDay())}catch{}};
+const markToday=()=>{};
 const gate=$('entryGate'),workspace=$('workArea'),facade=$('entryFacade'),hall=$('entryHall'),intercom=$('entryScreen'),faceStage=$('entryStage');
 let enterTimer=null;
 const reducedEntry=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function showGate(which){
+function showGate(which,side=corridor){
+ clearTimeout(roomTimer);
  if(enterTimer){clearTimeout(enterTimer);enterTimer=null}
  gate.hidden=false;workspace.hidden=true;facade.hidden=which!=='outside';hall.hidden=which!=='hall';
  if(which==='outside'){faceStage.dataset.state='outside';intercom.hidden=true;$('entryIntercom').setAttribute('aria-expanded','false');$('entryTitle').textContent='Вход в здание'}
- else{$('entryTitle').textContent='Выберите кабинет';$('hallTitle').focus({preventScroll:true})}
+ else{$('entryTitle').textContent=side?'Коридор с диванами':'Коридор кабинета задач';showCorridor(side);}
  window.scrollTo({top:0,behavior:'instant'});
 }
 function approach(){
@@ -411,10 +407,7 @@ $('entrySkip').onclick=()=>{markToday();showGate('hall')};
 $('replayEntry').onclick=()=>showGate('outside');
 $('goHall').onclick=()=>showGate('hall');
 $('hallOutside').onclick=()=>showGate('outside');
-const hallPlan=[[0, 5.9, 3.4, 12.5, 96, 118], [2, 29.1, 28.3, 3.4, 49.0, 204], [1, 45.4, 36.3, 8.4, 32.4, 53], [4, 68.3, 28.7, 3.5, 49.0, 193], [3, 82.8, 3.0, 12.2, 97, 118]];
-hallPlan.forEach(([i,x,y,w,h,plaque])=>{const b=button('',()=>enterCabinet(i),'hall-door');b.setAttribute('aria-label','Открыть дверь: '+rooms[i][0]);Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});b.style.setProperty('--plaque-y',plaque+'%');const plaqueTitle={0:'Кабинет задач',1:'Руководитель',2:'Отчёты',3:'Охрана труда',4:'Закупки'};b.append(el('span',plaqueTitle[i]||rooms[i][0]));$('hallStage').append(b)});
-rooms.forEach((r,i)=>$('hallAlternatives').append(button(r[0],()=>enterCabinet(i))));
-showGate(enteredToday()?'hall':'outside');
+showGate('hall',0);
 
 </script></body></html>
 
