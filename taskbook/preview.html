@@ -543,7 +543,9 @@ function alsatOpenGuide(kind){
 let alsatRate=null;
 async function alsatFetchRate(){
  try{
-  const r=await fetch('/api/alsat-kzt',{signal:AbortSignal.timeout(4500)});if(!r.ok)return;const v=await r.json();
+  const r=await fetch('/api/alsat-kzt',{signal:AbortSignal.timeout(4000)}).catch(()=>null);
+  const data=r?.ok&&r.headers.get('content-type')?.includes('json')?r:await fetch('/taskbook/model/nbk-usd.json',{cache:'no-cache',signal:AbortSignal.timeout(4000)});
+  if(!data.ok)return;const v=await data.json();
   if(v.currency==='USD'&&Number.isFinite(v.rate)&&/^\d\d\.\d\d\.\d{4}$/.test(v.date)){alsatRate=v;alsatUpdateDisplay()}
  }catch{}
 }
