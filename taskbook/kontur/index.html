@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Контур · интерактивный шаблон ALSAT</title>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tour.css?v=scene2">
-<script defer src="vendor/babylon.js"></script><script defer src="cases.js"></script><script defer src="building.js"></script><script defer src="app.js"></script><script defer src="cabinet-scene.js"></script><script defer src="tour.js?v=scene2"></script>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tour.css?v=walk1">
+<script defer src="vendor/babylon.js"></script><script defer src="cases.js"></script><script defer src="building.js"></script><script defer src="safety-room.js?v=1"></script><script defer src="app.js?v=walk1"></script><script defer src="cabinet-scene.js"></script><script defer src="tour.js?v=walk1"></script>
 </head>
 <body>
 <canvas id="world" tabindex="0" aria-label="Трёхмерное здание с четырьмя рабочими ветками"></canvas>
@@ -29,7 +29,7 @@
 <div id="crosshair" class="hidden" aria-hidden="true"></div>
 <div id="notices" role="status" class="hidden"></div>
 </main>
-<footer><span id="controls">WASD / стрелки · поворот перетаскиванием · E открыть</span><button id="designView">Эскиз холла</button><button id="touchToggle" aria-pressed="false">Стрелки</button><button id="hall">В холл</button><button id="reset">Сбросить демо</button></footer>
+<footer><span id="controls">WASD / стрелки · поворот перетаскиванием · E открыть</span><button id="walkingSections" aria-expanded="false" aria-controls="nav" hidden>Разделы</button><button id="designView">Эскиз холла</button><button id="touchToggle" aria-pressed="false">Стрелки</button><button id="hall">В холл</button><button id="reset">Сбросить демо</button></footer>
 <dialog id="panel" aria-labelledby="panelTitle"><div id="panelInside"></div></dialog>
 
 <section id="tour" hidden aria-label="Фотореалистичная прогулка">
@@ -52,7 +52,7 @@
  <div id="cabinetTray" role="group" aria-label="Документы в шкафу" hidden><button class="tour-button" id="bookJournal">Журнал</button><button class="tour-button" id="bookCase">Дело № 001</button><button class="tour-button" id="bookRegistry">Регистры</button></div>
  <div id="tourRoomControls" hidden>
    <div class="look-controls"><button id="lookLeft" class="tour-button" aria-label="Посмотреть налево">←</button><span>Свайп для обзора</span><button id="lookRight" class="tour-button" aria-label="Посмотреть направо">→</button></div>
-   <div><button id="deskButton" class="tour-button" aria-controls="deskActions" aria-expanded="false">Предметы</button><button id="openCab" class="tour-button accent">Подойти к шкафу</button></div>
+   <div><button id="walkSafety" class="tour-button accent" hidden>Пройти по кабинету в 3D</button><button id="deskButton" class="tour-button" aria-controls="deskActions" aria-expanded="false">Предметы</button><button id="openCab" class="tour-button accent">Подойти к шкафу</button></div>
  </div>
  <footer id="tourFooter"><button id="tourBack" class="tour-button">В галерею</button><span id="tourStatus" role="status"></span><button id="tourDraft" class="tour-button">3D-макет этажа</button></footer>
 </section>

@@ -143,7 +143,7 @@ function move(h,v){
 }
 function show(){active=true;E('tour').hidden=false;document.body.classList.add('on-tour')}
 function hall(){
- clearDesk();show();rev++;location='hall';source=null;
+ clearDesk();E('walkSafety').hidden=true;show();rev++;location='hall';source=null;
  E('tour').dataset.room='hall';E('tourRoomName').textContent='Общая галерея';E('tourKicker').textContent='ЭТАЖ 01 / ЧЕТЫРЕ КАБИНЕТА';
  E('tourRoomControls').hidden=true;E('tourChoices').hidden=false;canvas.hidden=true;E('cabinetPin').hidden=true;E('panoFallback').hidden=true;
  lockLog('');
@@ -151,6 +151,7 @@ function hall(){
 function enter(id){
  clearDesk();const r=rooms[id];if(!r){hall();return}
  show();location=id;source=null;motion=null;optedAtCabinet=false;camera=null;openness=roomState(id).open?1:0;shotKey='';format();let token=++rev;direction=0;pitch=0;
+ E('walkSafety').hidden=id!=='safety'||!window.DemoWork.canEnterSafety();
  E('tourChoices').hidden=true;E('tourRoomControls').hidden=false;
  canvas.hidden=true;E('cabinetPin').hidden=true;let fb=E('panoFallback');fb.hidden=false;fb.src='panos/'+r.photo;fb.alt='Панорама кабинета «'+r.name+'»';
  lockLog('Загружаю обзор кабинета…');
@@ -187,7 +188,7 @@ function swingCabinet(pin=false){
  else motion={from:openness,to:st.open?1:0,start:performance.now()};
  redraw();
 }
-function returnToCabinet(){if(!rooms[location])return;frameCabinet();showCabinetDocuments()}
+function returnToCabinet(){if(!active||!rooms[location])return;frameCabinet();showCabinetDocuments()}
 function close(id){if(E(id).open)E(id).close()}
 function openJournal(origin='cab'){
  journalOrigin=origin;
@@ -228,6 +229,7 @@ E('cabinetShelfMarkers').querySelectorAll('button').forEach(el=>el.onclick=()=>{
 E('tourBack').onclick=hall;
 E('tourExit').onclick=hide;
 E('tourDraft').onclick=()=>{hide();window.DemoWork.walk()};
+E('walkSafety').onclick=()=>{if(window.DemoWork.canEnterSafety()){hide();window.DemoWork.enterSafety()}};
 E('lookLeft').onclick=()=>move(-.55,0);
 E('lookRight').onclick=()=>move(.55,0);
 window.addEventListener('resize',redraw);
@@ -327,5 +329,15 @@ E('deskActions').querySelectorAll('[data-object]').forEach(b=>b.onclick=()=>rout
 E('roomObjectMarkers').querySelectorAll('[data-object]').forEach(b=>b.onclick=()=>route(b.dataset.object));
 
 
-window.KonturTour={isActive:()=>active,enter,hall};
+window.KonturTour={isActive:()=>active,enter,hall,useObject:(id,kind)=>{
+ if(!rooms[id])return;
+ location=id;
+ if(kind==='shelfJournal')openJournal('cab');
+ else if(kind==='shelfRegistry')openRegistry();
+ else if(kind==='shelfCase')window.DemoWork.open(id);
+ else route(kind);
+}};
+if(new URLSearchParams(window.location.search).get('view')==='safety3d'){
+ if(!window.DemoWork.enterSafety())enter('safety');
+}
 })();

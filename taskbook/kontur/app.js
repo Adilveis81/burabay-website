@@ -11,6 +11,7 @@ const key='alsat-kontur-demo-case-1';
 let state=C.initial(), checklist=[], current, inWalk=false, sceneReady=false;
 try {let v=JSON.parse(localStorage.getItem(key)||'null'); if(v&&Array.isArray(v.history)&&typeof v.safety==='string')state=v;} catch{}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{}};
+const modalOpen=()=>!!document.querySelector("dialog[open]");
 const notice=t=>{$('notices').textContent=t;$('notices').classList.remove('hidden')};
 const names={todo:'Ожидает',approved:'Подтверждён',started:'В работе',done:'Завершено',rework:'Доработка',rejected:'Есть отклонение',accepted:'Принято',paid:'Оплата отмечена'};
 const e=(name,txt,cls)=>{const n=document.createElement(name);if(txt)n.textContent=txt;if(cls)n.className=cls;return n;};
@@ -81,10 +82,10 @@ $('panel').addEventListener('close',()=>{if(sceneReady)$('world').focus()});
 $('panel').addEventListener('pointerdown',ev=>{if(ev.target===$('panel'))$('panel').close()});
 $('reset').onclick=()=>{if(confirm('Сбросить все отметки учебного дела?')){state=C.initial();checklist=[];save();if($('panel').open)render();goHall()}};
 $('hall').onclick=goHall;
-$('designView').onclick=()=>{if($('panel').open)$('panel').close();inWalk=false;document.body.classList.remove('walking');$('intro').classList.remove('hidden');$('crosshair').classList.add('hidden');$('touch').classList.add('hidden');$('prompt').classList.add('hidden');pressed.clear();};
+$('designView').onclick=()=>{if($('panel').open)$('panel').close();inWalk=false;document.body.classList.remove('walking','walk-safety','sections-open');$('walkingSections').hidden=true;$('walkingSections').setAttribute('aria-expanded','false');$('intro').classList.remove('hidden');$('crosshair').classList.add('hidden');$('touch').classList.add('hidden');$('prompt').classList.add('hidden');pressed.clear();};
 document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>go(b.dataset.room,true));
 $('enter').onclick=walk;
-let engine,scene,cam;let pos={x:16,z:3.3,yaw:0,pitch:0};
+let engine,scene,cam,safetyRoom;let pos={x:16,z:3.3,yaw:0,pitch:0};
 function walk(){inWalk=true;document.body.classList.add('walking');$('intro').classList.add('hidden');if(sceneReady)$('crosshair').classList.remove('hidden');if(sceneReady&&touchMode)$('touch').classList.remove('hidden');if(sceneReady)$('world').focus()}
 function point(x,z,yaw){pos={x,z,yaw,pitch:0};if(cam){cam.position.x=x;cam.position.z=z;cam.rotation.y=yaw}}
 function go(id,modal){if(modal&&window.KonturTour?.isActive()){if($('panel').open)$('panel').close();window.KonturTour.enter(id);return}const r=rooms.find(q=>q.id===id);if(!r)return;walk();if(sceneReady){doorState[id]=true;point(r.x,r.plane+r.into*1.6,r.into===1?0:Math.PI)}if(modal)open(id)}
@@ -98,7 +99,7 @@ function mk3d(){
  const B=window.BABYLON,canvas=$('world');
  if(!B.Engine.isSupported())throw Error('WebGL unavailable');
  engine=new B.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true},true);
- engine.setHardwareScalingLevel(Math.max(1,devicePixelRatio/1.5));
+ engine.setHardwareScalingLevel(1/Math.min(devicePixelRatio||1,1.6));
  scene=new B.Scene(engine);scene.clearColor=new B.Color4(.69,.78,.77,1);scene.ambientColor=new B.Color3(.34,.32,.26);
  cam=new B.UniversalCamera('Пешеход',new B.Vector3(pos.x,1.63,pos.z),scene);cam.minZ=.065;cam.maxZ=160;cam.fov=1.02;scene.activeCamera=cam;
  const hemi=new B.HemisphericLight('Рассеянный свет',new B.Vector3(.12,1,.33),scene);hemi.intensity=.82;hemi.groundColor=new B.Color3(.33,.24,.15);
@@ -159,7 +160,7 @@ function mk3d(){
   ctx.font='bold 25px sans-serif';ctx.fillStyle='#ead9ae';ctx.fillText(subtitle,512,168,940);tex.update();
   const mat=new B.StandardMaterial(name,scene);mat.diffuseTexture=tex;mat.emissiveTexture=tex;mat.disableLighting=true;mat.backFaceCulling=false;
   const o=B.MeshBuilder.CreatePlane(name,{width:wide,height,sideOrientation:B.Mesh.DOUBLESIDE},scene);
-  o.position.set(x,y,z);o.rotation.y=toward===1?0:Math.PI;o.material=mat;o.isPickable=false;
+  o.position.set(x,y,z);o.rotation.y=toward===1?0:Math.PI;o.material=mat;o.isPickable=false;return o;
  }
  label('ЧЕТЫРЕ ВЕТКИ','БЕЗОПАСНОСТЬ · ПРОЦЕССЫ · ЭКОНОМИКА · ПРИЁМКА','#284238',16,2.35,12.84,4.4,.76,1);
  rooms.forEach((r,i)=>{
@@ -171,6 +172,11 @@ function mk3d(){
    hinges[r.id]=hinge;
    label(r.name,r.short,r.color,r.x,2.79,r.plane-r.into*.12,2.88,.47,r.into);
    hotspots.push({x:r.x,z:r.plane,room:r,kind:'door'});
+   if(i===0&&window.buildSafetyRoom){
+    safetyRoom=window.buildSafetyRoom({B,scene,box,m,surface,label,wood,walnut,trim,bronze,paper,stone,olive,wool,light,room:r,spots:hotspots});
+    obstacles.splice(0,3,...safetyRoom.obstacles);
+    return;
+   }
    const sect=G.sections[i],fl=m(r.id+'-floor',r.color);
    box(r.name,sect.x+sect.w/2,-.02,sect.y+sect.h/2,sect.w,.045,sect.h,fl);
    const x=sect.x+sect.w/2, z=r.plane+r.into*5.9;
@@ -209,39 +215,75 @@ function hitWall(x,z) {
  const R=.245;
  if(x<R||z<R||x>G.width-R||z>G.depth-R)return true;
  const block=barriers.some(w=> (w.axis==='x'?Math.abs(z-w.p)<R+w.t/2 && x>w.a-R && x<w.b+R:Math.abs(x-w.p)<R+w.t/2 && z>w.a-R && z<w.b+R));
- return block||obstacles.some(([ox,oz,w,d])=>Math.abs(x-ox)<R+w/2&&Math.abs(z-oz)<R+d/2)||rooms.some(r=>!doorState[r.id]&&Math.abs(z-r.plane)<R+.04&&Math.abs(x-r.x)<.85+R);
+ return block||safetyRoom?.collide(x,z,R)||obstacles.some(([ox,oz,w,d])=>Math.abs(x-ox)<R+w/2&&Math.abs(z-oz)<R+d/2)||rooms.some(r=>!doorState[r.id]&&Math.abs(z-r.plane)<R+.04&&Math.abs(x-r.x)<.85+R);
+}
+function eligible(h){
+ if(safetyRoom&&!safetyRoom.isVisible(h))return false;
+ if(h.kind!=='door'&&h.room.id==='safety'&&pos.z<13.20)return false;
+ return true;
 }
 function nearest(){
- const points=hotspots.map(h=>{let dx=h.x-pos.x,dz=h.z-pos.z,ds=Math.hypot(dx,dz);return {...h,ds,dot:Math.sin(pos.yaw)*dx+Math.cos(pos.yaw)*dz}});
- return points.filter(h=>h.ds<(h.kind==='door'?2.15:2.45)&&h.dot>-.07).sort((a,b)=>a.ds-b.ds)[0];
+ const points=hotspots.filter(eligible).map(h=>{
+  let dx=h.x-pos.x,dz=h.z-pos.z,ds=Math.hypot(dx,dz);
+  const facing=(Math.sin(pos.yaw)*dx+Math.cos(pos.yaw)*dz)/Math.max(.01,ds);
+  return {...h,ds,facing};
+ });
+ return points.filter(h=>h.ds<(h.kind==='door'?2.15:h.kind.startsWith('shelf')?2.16:2.45)&&h.facing>.51)
+  .sort((a,b)=>((1-a.facing)*1.75+a.ds)-((1-b.facing)*1.75+b.ds))[0];
 }
-function interact(){if(!inWalk){walk();return}if($('panel').open)return;const h=nearest();if(!h)return;
- if(h.kind==='door'){if(doorState[h.room.id]){point(h.room.x,h.room.plane+h.room.into*1.28,h.room.into===1?0:Math.PI)}else{doorState[h.room.id]=true}return}
- open(h.room.id)
+function activate(h){
+ if(!h||modalOpen()||!eligible(h))return;
+ if(h.kind==='door'){
+  if(!doorState[h.room.id])doorState[h.room.id]=true;
+  else if(h.room.id!=='safety')point(h.room.x,h.room.plane+h.room.into*1.28,h.room.into===1?0:Math.PI);
+  return;
+ }
+ if(h.kind==='cabinet'){safetyRoom.toggle();return}
+ if(h.kind==='desk'){open(h.room.id);return}
+ pressed.clear();window.KonturTour?.useObject(h.room.id,h.kind);
 }
+function interact(){if(!inWalk){walk();return}activate(nearest())}
 function tick(dt){
  rooms.forEach(r=>{const h=hinges[r.id];if(h){let to=doorState[r.id]?-r.into*1.29:0;h.rotation.y+=(to-h.rotation.y)*Math.min(1,dt*10)}});
- if(inWalk&&!$('panel').open){
+ safetyRoom?.tick(dt);
+ if(inWalk&&!modalOpen()){
   let f=+(pressed.has('KeyW')||pressed.has('ArrowUp'))-+(pressed.has('KeyS')||pressed.has('ArrowDown'));
   let s=+(pressed.has('KeyD')||pressed.has('ArrowRight'))-+(pressed.has('KeyA')||pressed.has('ArrowLeft'));
   let n=Math.hypot(f,s)||1,k=2.75*dt/n;
   let x=pos.x+k*(Math.sin(pos.yaw)*f+Math.cos(pos.yaw)*s),z=pos.z+k*(Math.cos(pos.yaw)*f-Math.sin(pos.yaw)*s);
   if(!hitWall(x,pos.z))pos.x=x;if(!hitWall(pos.x,z))pos.z=z;
   let p=nearest();
-  if(p){$('promptLabel').textContent=p.kind==='desk'?'Открыть дело № 001':doorState[p.room.id]?'Войти · '+p.room.name:'Открыть · '+p.room.name;$('prompt').classList.remove('hidden');}
+  if(p){$('promptLabel').textContent=p.caption||(p.kind==='desk'?'Открыть дело № 001':doorState[p.room.id]?'Войти · '+p.room.name:'Открыть · '+p.room.name);$('prompt').classList.remove('hidden');}
   else $('prompt').classList.add('hidden');
  }else $('prompt').classList.add('hidden');
+ const inSafety=!!safetyRoom&&inWalk&&pos.z>13.14&&pos.x<15.9;
+ document.body.classList.toggle('walk-safety',inSafety);
+ if($('walkingSections').hidden===inSafety){
+  $('walkingSections').hidden=!inSafety;
+  if(!inSafety){document.body.classList.remove('sections-open');$('walkingSections').setAttribute('aria-expanded','false')}
+ }
  if(cam){cam.position.set(pos.x,1.63,pos.z);cam.rotation.set(pos.pitch,pos.yaw,0)}
 }
 $('act').onclick=interact;
+$('walkingSections').onclick=()=>{
+ const expanded=document.body.classList.toggle('sections-open');
+ $('walkingSections').setAttribute('aria-expanded',String(expanded));
+};
 const mov=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
-window.addEventListener('keydown',e=>{if(!inWalk||$('panel').open||e.ctrlKey||e.altKey||e.metaKey)return;if(mov.has(e.code)){e.preventDefault();pressed.add(e.code)}if(e.code==='KeyE'&&!e.repeat){e.preventDefault();interact()}});
+window.addEventListener('keydown',e=>{if(!inWalk||modalOpen()||e.ctrlKey||e.altKey||e.metaKey)return;if(mov.has(e.code)){e.preventDefault();pressed.add(e.code)}if(e.code==='KeyE'&&!e.repeat){e.preventDefault();interact()}});
 window.addEventListener('keyup',e=>pressed.delete(e.code));
 window.addEventListener('blur',()=>pressed.clear());
 let drag=null;let touchMode=matchMedia('(any-pointer:coarse)').matches;
 const v=$('world');
-v.addEventListener('pointerdown',ev=>{if(ev.pointerType==='touch'){touchMode=true;if(sceneReady)$('touch').classList.remove('hidden')}if(!inWalk)walk();drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY};v.setPointerCapture(ev.pointerId);v.focus()});
-v.addEventListener('pointermove',ev=>{if(!drag||drag.id!==ev.pointerId)return;pos.yaw+=(ev.clientX-drag.x)*.0052;pos.pitch=Math.max(-1.02,Math.min(1.02,pos.pitch+(ev.clientY-drag.y)*.004));drag.x=ev.clientX;drag.y=ev.clientY});
+v.addEventListener('pointerdown',ev=>{if(ev.pointerType==='touch'){touchMode=true;if(sceneReady)$('touch').classList.remove('hidden')}if(!inWalk)walk();drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,x0:ev.clientX,y0:ev.clientY,moved:false};v.setPointerCapture(ev.pointerId);v.focus()});
+v.addEventListener('pointermove',ev=>{if(!drag||drag.id!==ev.pointerId)return;if(!drag.moved&&Math.hypot(ev.clientX-drag.x0,ev.clientY-drag.y0)<5)return;drag.moved=true;pos.yaw+=(ev.clientX-drag.x)*.0052;pos.pitch=Math.max(-1.02,Math.min(1.02,pos.pitch+(ev.clientY-drag.y)*.004));drag.x=ev.clientX;drag.y=ev.clientY});
+v.addEventListener('pointerup',ev=>{
+ if(!drag||drag.moved||!scene||!inWalk||modalOpen())return;
+ const bounds=v.getBoundingClientRect();
+ const hit=scene.pick(ev.clientX-bounds.left,ev.clientY-bounds.top,m=>m.isPickable, false,cam);
+ const target=hit?.pickedMesh?.metadata?.kontur;
+ if(target&&hit.distance<2.8&&Math.hypot(pos.x-target.x,pos.z-target.z)<2.65)activate(target);
+});
 v.addEventListener('lostpointercapture',()=>drag=null);
 document.querySelectorAll('[data-key]').forEach(btn=>{const k=btn.dataset.key;btn.onpointerdown=e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);pressed.add(k)};btn.onlostpointercapture=()=>pressed.delete(k)});
 function touchLabel(){$('controls').textContent=touchMode?'Стрелки · свайп · кнопка у двери':'WASD / стрелки · перетаскивание · E открыть'}
@@ -351,6 +393,6 @@ function software3d(){
 }
 
 
-try{mk3d();document.body.dataset.engine='webgl'}catch(err){try{software3d()}catch(err2){notice('3D недоступно на этом устройстве. Откройте любой раздел из списка.');$('enter').textContent='Перейти к разделам';console.warn(err2.message)}}
-window.DemoWork={open,walk,isWalking:()=>inWalk,history:()=>state.history.map(x=>x.label)};
+try{mk3d();document.body.dataset.engine='webgl'}catch(err){console.warn('WebGL scene unavailable',err);try{software3d()}catch(err2){notice('3D недоступно на этом устройстве. Откройте любой раздел из списка.');$('enter').textContent='Перейти к разделам';console.warn(err2.message)}}
+window.DemoWork={open,walk,canEnterSafety:()=>!!safetyRoom,enterSafety:()=>{if(!safetyRoom)return false;go('safety',false);return true},isWalking:()=>inWalk,history:()=>state.history.map(x=>x.label)};
 })();
