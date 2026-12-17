@@ -203,10 +203,10 @@ body>header{padding:.4rem 0}body>.demo-next{display:none}
 <style id="alsat-photo-props">
 .model-room>img.alsat-photo-prop{inset:auto;display:block;position:absolute;max-width:100%;pointer-events:none;z-index:1;transition:filter .25s}
 .model-room>img.alsat-batyr,#hallStage img.alsat-batyr{object-fit:contain;object-position:center bottom;filter:drop-shadow(4px 2px 3px #2d231c6b) saturate(.89) brightness(.92)}
-.model-room>img.alsat-rug,#hallStage img.alsat-rug{object-fit:fill;filter:drop-shadow(0 2px 1px #22160d87) brightness(.92) saturate(.88)}
-.model-room>img.alsat-rug[data-light-variant="1"],#hallStage img.alsat-rug[data-light-variant="1"]{filter:drop-shadow(0 2px 1px #22160d87) brightness(.87) saturate(.74)}
-.model-room>img.alsat-rug[data-light-variant="2"]{filter:drop-shadow(0 2px 1px #22160d87) brightness(.98) saturate(.69)}
-.model-room[data-light=false]>img.alsat-photo-prop{filter:brightness(.48) saturate(.65)}
+.model-room>.alsat-rug,#hallStage>.alsat-rug{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;filter:brightness(.91) saturate(.82)}
+.model-room>.alsat-rug[data-light-variant="1"],#hallStage>.alsat-rug[data-light-variant="1"]{filter:brightness(.87) saturate(.74)}
+.model-room>.alsat-rug[data-light-variant="2"]{filter:brightness(.96) saturate(.69)}
+.model-room[data-light=false]>img.alsat-photo-prop,.model-room[data-light=false]>.alsat-rug{filter:brightness(.48) saturate(.65)}
 .alsat-pc-photo{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;filter:drop-shadow(1px 2px 2px #120f0b67) brightness(.92);transition:transform .18s}
 .alsat-deskobj:is(:hover,:focus-visible) .alsat-pc-photo{transform:translateY(-3%) scale(1.035)}
 .alsat-clock.alsat-clock-photo{width:3.45%;top:28.3%;left:50%;filter:drop-shadow(2px 3px 2px #18110a7d)}
@@ -387,7 +387,7 @@ function showCorridor(side){
  const records=Object.fromEntries(entries.map(([slot,[key,lines]])=>[slot,{...(side?window.AlsatLoungeRooms[slot]:{}),title:key==='lounge'?'Коридор с диванами':getRoom(key)[0],lines}]));
  const enter=slot=>{const key=slots[slot][0];if(key==='lounge')showGate('hall',1);else enterCabinet(roomKeys.indexOf(key));};
  corridorScene=window.AlsatCorridor.mount($('hallStage'),{background:mediaSrc(side?'lounge':'hall'),guide:false,rooms:records,interior:({id})=>mediaSrc(slots[id][0]),onEnter:({id})=>enter(id)});
- alsatRug($('hallStage'),side?[560,699,558,186]:[520,681,636,224],side);alsatBatyr($('hallStage'),side?[623,461,81,171]:[903,486,94,177]);alsatDisplay($('hallStage'),false);
+ alsatRug($('hallStage'),side?'lounge':'hall',side);alsatBatyr($('hallStage'),side?[623,461,81,171]:[903,486,94,177]);alsatDisplay($('hallStage'),false);
  const nav=$('hallAlternatives');nav.replaceChildren(...entries.map(([slot])=>button(records[slot].title,()=>corridorScene.open(slot))));
  if(side)nav.append(button('← К кабинету задач',()=>showGate('hall',0)));
  $('hallTitle').focus({preventScroll:true});
@@ -516,22 +516,80 @@ const alsatMonitors={
  info:[[950,630,165,120,true],[801,643,124,88]],ppe:[[1190,683,138,114],[1412,677,114,86]],
  units:[]
 };
-const alsatRoomFloor={tasks:[14,833,669,104],leader:[1057,762,553,156],reports:[934,744,681,178],supply:[410,737,404,172],safety:[83,747,586,165],people:[800,712,775,214],info:[530,817,736,120],ppe:[335,710,584,192],units:[330,669,662,229]};
+// Floor contact points in the 480×270 framing, clockwise from the far left.
+const alsatRugFloor={
+ hall:{sample:0,quad:[[215,195],[265,195],[299,264],[181,264]]},
+ lounge:{sample:1,quad:[[215,201],[266,201],[297,262],[182,262]]},
+ units:{sample:2,quad:[[118,163],[155,164],[204,253],[96,250]]},
+ safety:{sample:3,quad:[[48,213],[149,213],[171,253],[24,253]]},
+ supply:{sample:4,quad:[[63,220],[126,220],[147,253],[33,253]]}
+};
+// Other rooms retain the photographed flooring. Do not overlay furniture,
+// existing carpets or the PPE aisle markings.
 const alsatFigureBoxes={tasks:[683,578,90,244],leader:[1179,306,88,189],reports:[116,419,108,258],supply:[530,343,109,237],safety:[1343,315,98,215],people:[754,390,112,235],info:[1360,342,94,228],ppe:[38,431,94,226],units:[353,405,88,250]};
 const alsatMakeSVG=(box,contents)=>{const n=document.createElementNS('http://www.w3.org/2000/svg','svg');n.setAttribute('viewBox',box);n.setAttribute('aria-hidden','true');n.innerHTML=contents;return n};
 const alsatPhotoBase='/taskbook/model/photo/';
 function alsatPhoto(name,cls){
  const img=el('img',undefined,cls);img.loading='eager';img.decoding='async';img.alt='';img.setAttribute('aria-hidden','true');img.draggable=false;img.src=alsatPhotoBase+name+'.svg';return img;
 }
-function alsatRug(root,box,kind=0){
- const image=alsatPhoto('rug','alsat-rug alsat-photo-prop');image.dataset.lightVariant=String(kind%3);root.append(onBox(image,box));
+let alsatRugTexture;
+function alsatRug(root,key,kind=0){
+ const spec=alsatRugFloor[key];if(!spec)return;
+ const {quad:floor,sample}=spec;
+ const layer=el('canvas',undefined,'alsat-rug');layer.width=960;layer.height=540;layer.setAttribute('aria-hidden','true');
+ layer.dataset.lightVariant=String(kind%3);root.append(layer);
+ if(!alsatRugTexture)alsatRugTexture=new Promise(resolve=>{
+  const img=new Image();img.decoding='async';img.onload=()=>resolve(img);img.onerror=()=>resolve(null);
+  img.src=alsatPhotoBase+'rug-atlas-v2.webp';
+ });
+ alsatRugTexture.then(img=>{
+  if(!img||!layer.isConnected)return;
+  const ctx=layer.getContext('2d');if(!ctx)return;
+  const tileW=img.naturalWidth/3,tileH=img.naturalHeight/2;
+  const tile=(u,v)=>[(sample%3)*tileW+2+u*(tileW-4),Math.floor(sample/3)*tileH+2+v*(tileH-4)];
+  const target=floor.map(p=>p.map(n=>n*2)),mesh=[];
+  const [a,b,c,d]=target;
+  const dx1=b[0]-c[0],dx2=d[0]-c[0],dy1=b[1]-c[1],dy2=d[1]-c[1];
+  const sx=a[0]-b[0]+c[0]-d[0],sy=a[1]-b[1]+c[1]-d[1],den=dx1*dy2-dx2*dy1;
+  if(Math.abs(den)<.001)return;
+  const g=(sx*dy2-dx2*sy)/den,h=(dx1*sy-sx*dy1)/den;
+  for(let j=0;j<=7;j++)for(let i=0;i<=12;i++){
+   const u=i/12,v=j/7,w=1+g*u+h*v;
+   const p=[0,1].map(k=>(a[k]+(b[k]*(1+g)-a[k])*u+(d[k]*(1+h)-a[k])*v)/w);
+   mesh.push([tile(u,v),p]);
+  }
+  const poly=points=>{ctx.beginPath();ctx.moveTo(...points[0]);for(const p of points.slice(1))ctx.lineTo(...p);ctx.closePath()};
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.fillStyle='rgba(31,22,16,.18)';poly(target.map(([x,y])=>[x,y+2]));ctx.fill();
+  ctx.save();poly(target);ctx.clip();
+  for(let y=0;y<7;y++)for(let x=0;x<12;x++){
+   const k=y*13+x;
+   for(const ind of [[k,k+1,k+13],[k+1,k+14,k+13]]){
+    const [a,b,c]=ind.map(n=>mesh[n][0]),points=ind.map(n=>mesh[n][1]),[p,q,r]=points;
+    const ax=b[0]-a[0],ay=b[1]-a[1],bx=c[0]-a[0],by=c[1]-a[1],det=ax*by-bx*ay;
+    const ux=q[0]-p[0],uy=q[1]-p[1],vx=r[0]-p[0],vy=r[1]-p[1];
+    const A=(ux*by-vx*ay)/det,B=(uy*by-vy*ay)/det,C=(ax*vx-bx*ux)/det,D=(ax*vy-bx*uy)/det;
+    const mid=[(p[0]+q[0]+r[0])/3,(p[1]+q[1]+r[1])/3];
+    ctx.save();poly(points.map(pt=>{const n=Math.hypot(pt[0]-mid[0],pt[1]-mid[1])||1;return pt.map((v,i)=>v+.7*(v-mid[i])/n)}));ctx.clip();
+    ctx.setTransform(A,B,C,D,p[0]-A*a[0]-C*a[1],p[1]-B*a[0]-D*a[1]);ctx.drawImage(img,0,0);ctx.restore();
+   }
+  }
+  ctx.restore();
+  // Slight contact and woven binding, not a drop shadow projected off the floor.
+  const finish=ctx.createLinearGradient(0,target[0][1],0,target[2][1]);
+  finish.addColorStop(0,'rgba(24,20,16,.16)');finish.addColorStop(1,'rgba(255,239,218,.035)');
+  ctx.fillStyle=finish;poly(target);ctx.fill();
+  ctx.strokeStyle='rgba(55,44,32,.64)';ctx.lineWidth=1;ctx.stroke();
+  layer.dataset.floorAligned='true';layer.dataset.rugSample=String(sample);
+
+ });
 }
 function alsatBatyr(root,box){
  root.append(onBox(alsatPhoto('batyr','alsat-batyr alsat-photo-prop'),box));
 }
 function alsatResources(root,key){
  const ordinal=roomKeys.indexOf(key);
- alsatRug(root,alsatRoomFloor[key],ordinal);alsatBatyr(root,alsatFigureBoxes[key]);
+ alsatRug(root,key,ordinal);alsatBatyr(root,alsatFigureBoxes[key]);
  alsatMonitors[key].forEach(([x,y,w,h,existing],i)=>{
   const action=onBox(sceneControl(i?'Памятка кабинета':'Монитор: инструкция по задачнику',()=>alsatOpenGuide(i?'room':'monitor'),'model-hot alsat-deskobj'),[x,y,w,h]);
   if(!existing)action.append(alsatPhoto('monitor','alsat-pc-photo'));
