@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta name="alsat-release" content="interior-20261217-v2">
+<meta name="alsat-release" content="photo-20261217">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Интерактивное превью задачника · ALSAT</title>
 <meta name="description" content="Попробуйте рабочие кабинеты, поручения и проверку исполнения на вымышленных данных.">
@@ -200,6 +200,21 @@ body>header{padding:.4rem 0}body>.demo-next{display:none}
 @media(max-width:690px){.model-layout.model-layout--aligned{grid-template-columns:minmax(0,1fr)}.alsat-guide-spread{grid-template-columns:1fr}.alsat-display{gap:.4em}.model-plaque{font-size:clamp(5px,1.16cqw,10px)}}
 @media(max-width:430px){.alsat-display{font-size:clamp(7px,2.05cqw,10px)}}
 </style>
+<style id="alsat-photo-props">
+.model-room>img.alsat-photo-prop{inset:auto;display:block;position:absolute;max-width:100%;pointer-events:none;z-index:1;transition:filter .25s}
+.model-room>img.alsat-batyr,#hallStage img.alsat-batyr{object-fit:contain;object-position:center bottom;filter:drop-shadow(4px 2px 3px #2d231c6b) saturate(.89) brightness(.92)}
+.model-room>img.alsat-rug,#hallStage img.alsat-rug{object-fit:fill;filter:drop-shadow(0 2px 1px #22160d87) brightness(.92) saturate(.88)}
+.model-room>img.alsat-rug[data-light-variant="1"],#hallStage img.alsat-rug[data-light-variant="1"]{filter:drop-shadow(0 2px 1px #22160d87) brightness(.87) saturate(.74)}
+.model-room>img.alsat-rug[data-light-variant="2"]{filter:drop-shadow(0 2px 1px #22160d87) brightness(.98) saturate(.69)}
+.model-room[data-light=false]>img.alsat-photo-prop{filter:brightness(.48) saturate(.65)}
+.alsat-pc-photo{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;filter:drop-shadow(1px 2px 2px #120f0b67) brightness(.92);transition:transform .18s}
+.alsat-deskobj:is(:hover,:focus-visible) .alsat-pc-photo{transform:translateY(-3%) scale(1.035)}
+.alsat-clock.alsat-clock-photo{width:3.45%;top:28.3%;left:50%;filter:drop-shadow(2px 3px 2px #18110a7d)}
+#hallStage[data-side="1"] .alsat-clock.alsat-clock-photo{width:4.25%;top:17.5%;left:56%}
+.alsat-display{border:1px solid #94816a;border-bottom-color:#43342a;border-radius:3px;background:linear-gradient(180deg,#5d5247 0,#353331 9%,#0c1e26 10%,#101c22 92%,#292725 93%,#48403a 100%);box-shadow:0 0 0 1px #271e1999,0 2px 1px #21170db0,1px 6px 9px #17100d77}
+.alsat-display:before,.alsat-display:after{width:2px;background:linear-gradient(90deg,#4f4034,#a9987e 55%,#4d3d32)}
+.alsat-display button{background:linear-gradient(#263a3f,#162a2e);border-color:#566068}
+</style>
 </head><body>
 <header><a href="/">← На главную ALSAT</a><button type="button" id="alsatFocus">Во весь экран</button><span class="tag">ПУБЛИЧНОЕ ПРЕВЬЮ · ВЫМЫШЛЕННЫЕ ДАННЫЕ</span></header>
 <nav class="demo-next" aria-label="Что дальше"><span>Основная модель задачника · два коридора и рабочие кабинеты.</span><a href="/order?source=demo&amp;plan=photo">Подобрать внедрение →</a></nav>
@@ -365,14 +380,14 @@ function renderScene(){
  sync();
 }
 function showCorridor(side){
- corridor=side;corridorScene?.destroy();
+ corridor=side;corridorScene?.destroy();$('hallStage').dataset.side=String(side);
  const slots=hallSlots[side],entries=Object.entries(slots);
  const title=side?'Коридор с диванами':'Коридор кабинета задач';
  $('hallTitle').textContent=title;
  const records=Object.fromEntries(entries.map(([slot,[key,lines]])=>[slot,{...(side?window.AlsatLoungeRooms[slot]:{}),title:key==='lounge'?'Коридор с диванами':getRoom(key)[0],lines}]));
  const enter=slot=>{const key=slots[slot][0];if(key==='lounge')showGate('hall',1);else enterCabinet(roomKeys.indexOf(key));};
  corridorScene=window.AlsatCorridor.mount($('hallStage'),{background:mediaSrc(side?'lounge':'hall'),guide:false,rooms:records,interior:({id})=>mediaSrc(slots[id][0]),onEnter:({id})=>enter(id)});
- alsatRug($('hallStage'),side?[551,685,567,213]:[509,667,665,239],side);alsatBatyr($('hallStage'),side?[689,492,83,187]:[908,478,83,187]);alsatDisplay($('hallStage'),false);
+ alsatRug($('hallStage'),side?[560,699,558,186]:[520,681,636,224],side);alsatBatyr($('hallStage'),side?[623,461,81,171]:[903,486,94,177]);alsatDisplay($('hallStage'),false);
  const nav=$('hallAlternatives');nav.replaceChildren(...entries.map(([slot])=>button(records[slot].title,()=>corridorScene.open(slot))));
  if(side)nav.append(button('← К кабинету задач',()=>showGate('hall',0)));
  $('hallTitle').focus({preventScroll:true});
@@ -495,33 +510,31 @@ const alsatTZ='Asia/Almaty';
 const alsatClockFmt=new Intl.DateTimeFormat('ru-RU',{timeZone:alsatTZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const alsatDayFmt=new Intl.DateTimeFormat('ru-RU',{timeZone:alsatTZ,weekday:'short',day:'numeric',month:'short'});
 const alsatMonitors={
- tasks:[[1387,560,241,146,true],[836,656,116,90]],leader:[[867,582,129,96],[710,586,93,67]],
- reports:[[1010,482,137,102],[567,547,119,94]],supply:[[1300,618,138,97],[997,474,109,81]],
- safety:[[660,492,113,83],[1250,595,149,109]],people:[[894,477,124,88],[557,776,112,85]],
- info:[[950,630,165,120,true],[801,545,112,82]],ppe:[[1206,666,141,103],[1332,625,94,70]],
- units:[[380,454,106,87],[620,527,151,108]]
+ tasks:[[1387,560,241,146,true],[833,636,135,115]],leader:[[847,575,150,101],[661,588,115,89]],
+ reports:[[1010,482,137,102,true],[380,574,146,102]],supply:[[1300,618,138,97],[997,491,109,81]],
+ safety:[[1155,516,114,88],[1250,595,149,109]],people:[[946,451,116,83],[1030,485,94,64]],
+ info:[[950,630,165,120,true],[801,643,124,88]],ppe:[[1190,683,138,114],[1412,677,114,86]],
+ units:[]
 };
-const alsatRoomFloor={tasks:[24,832,636,104],leader:[1030,765,571,157],reports:[942,742,661,172],supply:[530,715,450,194],safety:[127,729,509,181],people:[797,705,778,222],info:[556,805,710,123],ppe:[379,697,583,200],units:[347,663,661,234]};
-const alsatFigureBoxes={tasks:[38,531,112,260],leader:[1187,271,96,222],reports:[137,429,104,243],supply:[562,333,109,238],safety:[1341,317,96,222],people:[746,392,111,238],info:[1350,337,95,234],ppe:[40,449,94,225],units:[385,421,90,221]};
+const alsatRoomFloor={tasks:[14,833,669,104],leader:[1057,762,553,156],reports:[934,744,681,178],supply:[410,737,404,172],safety:[83,747,586,165],people:[800,712,775,214],info:[530,817,736,120],ppe:[335,710,584,192],units:[330,669,662,229]};
+const alsatFigureBoxes={tasks:[683,578,90,244],leader:[1179,306,88,189],reports:[116,419,108,258],supply:[530,343,109,237],safety:[1343,315,98,215],people:[754,390,112,235],info:[1360,342,94,228],ppe:[38,431,94,226],units:[353,405,88,250]};
 const alsatMakeSVG=(box,contents)=>{const n=document.createElementNS('http://www.w3.org/2000/svg','svg');n.setAttribute('viewBox',box);n.setAttribute('aria-hidden','true');n.innerHTML=contents;return n};
-let alsatArtId=0;
+const alsatPhotoBase='/taskbook/model/photo/';
+function alsatPhoto(name,cls){
+ const img=el('img',undefined,cls);img.loading='eager';img.decoding='async';img.alt='';img.setAttribute('aria-hidden','true');img.draggable=false;img.src=alsatPhotoBase+name+'.svg';return img;
+}
 function alsatRug(root,box,kind=0){
- const id='alsatRug'+(++alsatArtId), tones=[['#692e2a','#a95541','#e3b679'],['#164b4d','#266260','#e6bf79'],['#303e5b','#586387','#e9c391']][kind%3];
- let motifs='';for(let x=60;x<=440;x+=76)motifs+='<use href="#'+id+'horn" x="'+x+'"/>';
- const n=alsatMakeSVG('0 0 500 190','<defs><linearGradient id="'+id+'shade" x2="0" y2="1"><stop stop-color="'+tones[1]+'"/><stop offset="1" stop-color="'+tones[0]+'"/></linearGradient><pattern id="'+id+'weave" width="4" height="5" patternUnits="userSpaceOnUse"><path d="M0 1H4M0 3H4" stroke="#ffebbe" stroke-opacity=".15"/></pattern><g id="'+id+'horn" fill="none" stroke="'+tones[2]+'" stroke-width="3" stroke-linejoin="round"><path d="M0 90Q-9 70-19 76Q-30 81-22 94Q-16 98-15 89Q-14 82-9 86L0 99 9 86Q14 82 15 89Q16 98 22 94Q30 81 19 76Q9 70 0 90ZM0 100Q-9 120-19 114Q-30 109-22 96M0 100Q9 120 19 114Q30 109 22 96"/><path d="M0 72l8-9-8-9-8 9zM0 118l8 9-8 9-8-9z"/></g></defs><path d="M116 12H384L497 181H3Z" fill="url(#'+id+'shade)" stroke="#493527" stroke-width="3"/><path d="M116 12H384L497 181H3Z" fill="url(#'+id+'weave)"/><path d="M125 19H375L473 169H27Z M138 28H362L447 158H53Z" fill="none" stroke="'+tones[2]+'" stroke-width="2"/><path d="M140 32H360L433 152H67Z" fill="none" stroke="'+tones[2]+'" stroke-width="2" stroke-dasharray="5 4"/><g transform="translate(45 -3) scale(.82 1)">'+motifs+'</g><path d="M14 182h472" stroke="'+tones[2]+'" stroke-width="7" stroke-dasharray="1 3"/>');
- n.classList.add('alsat-rug');root.append(onBox(n,box));
+ const image=alsatPhoto('rug','alsat-rug alsat-photo-prop');image.dataset.lightVariant=String(kind%3);root.append(onBox(image,box));
 }
 function alsatBatyr(root,box){
- const k='alsatArm'+(++alsatArtId);
- const n=alsatMakeSVG('0 0 90 200','<defs><linearGradient id="'+k+'a"><stop stop-color="#252a27"/><stop offset=".48" stop-color="#a9a58a"/><stop offset=".67" stop-color="#717163"/><stop offset="1" stop-color="#322b27"/></linearGradient><pattern id="'+k+'m" width="9" height="7" patternUnits="userSpaceOnUse"><path d="M0 0q4.5 8 9 0M-4.5 3.5q4.5 8 9 0M4.5 3.5q4.5 8 9 0" stroke="#262521" stroke-width=".8" fill="none"/></pattern></defs><ellipse cx="45" cy="192" rx="35" ry="6" fill="#1e1713" opacity=".65"/><path d="M20 184h50l6 8H15Z" fill="#524537" stroke="#92856a"/><path d="M31 123l-3 53-9 6h19l7-42 8 42h18l-9-6-4-53" fill="#38322a" stroke="#9b784d"/><path d="M29 55Q44 46 61 55q10 9 8 32l11 29-10 8-12-33-2 27 8 24q-19 10-38 0l8-24-2-27-12 34-10-7 11-31q-2-23 8-32Z" fill="#70423a" stroke="#ae8a5a" stroke-width="2"/><path d="M28 57q17-11 34 0l-5 51 6 18Q45 137 27 126l6-18Z" fill="url(#'+k+'a)" stroke="#c7a56c" stroke-width="2"/><path d="M28 57q17-11 34 0l-5 51 6 18Q45 137 27 126l6-18Z" fill="url(#'+k+'m)"/><path d="M32 107h26v7H32z" fill="#63462e" stroke="#d5ae68"/><circle cx="45" cy="110" r="4" fill="#d5ae68"/><path d="M30 24Q35 9 43 8l2-6 2 6q9 2 13 16v20l-8 11H37l-7-11Z" fill="url(#'+k+'a)" stroke="#b79762" stroke-width="1.7"/><path d="M35 27h20l-2 13-8 7-8-7Z" fill="#6f5742"/><path d="M29 25h32M45 10v20M31 42l5 11m22-11-4 11" stroke="#d3ae70" stroke-width="2"/><path d="M25 56q-11-1-13 13l12 8 12-16m28-5q11-1 13 13l-12 8-12-16" fill="url(#'+k+'a)" stroke="#caac70" stroke-width="1.6"/>');
- n.classList.add('alsat-batyr');root.append(onBox(n,box));
+ root.append(onBox(alsatPhoto('batyr','alsat-batyr alsat-photo-prop'),box));
 }
 function alsatResources(root,key){
  const ordinal=roomKeys.indexOf(key);
  alsatRug(root,alsatRoomFloor[key],ordinal);alsatBatyr(root,alsatFigureBoxes[key]);
  alsatMonitors[key].forEach(([x,y,w,h,existing],i)=>{
   const action=onBox(sceneControl(i?'Памятка кабинета':'Монитор: инструкция по задачнику',()=>alsatOpenGuide(i?'room':'monitor'),'model-hot alsat-deskobj'),[x,y,w,h]);
-  if(!existing)action.append(alsatMakeSVG('0 0 120 84','<path d="M54 62h12l4 14h18v4H31v-4h19Z" fill="#2b2927" stroke="#a79d89"/><path d="M4 4H116V64H4Z" fill="#242b2c" stroke="#8e9182" stroke-width="3"/><path d="M9 9h102v49H9Z" fill="#122935"/><path d="M10 9h101v6H10z" fill="#28606b"/><path d="M17 23h38v25H17z" fill="#245061"/><path d="M62 23h41m-41 7h27m-27 6h37m-37 7h21m-21 7h30" stroke="#99c7c6" stroke-width="1.6"/><circle cx="108" cy="61" r="1.3" fill="#87c996"/>'));
+  if(!existing)action.append(alsatPhoto('monitor','alsat-pc-photo'));
   root.append(action);
  });
 }
@@ -564,10 +577,8 @@ function alsatDisplay(root,isRoom){
  const ai=button('ИИ',()=>{const d=$('alsatAssistant');if(!d.open)d.showModal()});ai.setAttribute('aria-label','Открыть помощника ALSAT');
  header.append(clock,date,rate,msg,ai);root.append(header);
  if(!isRoom){
-  const k='alsatClock'+(++alsatArtId);let ticks='';
-  for(let i=0;i<60;i++)ticks+='<path d="M50 12v'+(i%5===0?6:2.6)+'" stroke="#2c2824" stroke-width="'+(i%5===0?1.9:.8)+'" transform="rotate('+6*i+' 50 50)"/>';
-  const dial=alsatMakeSVG('0 0 100 100','<defs><linearGradient id="'+k+'"><stop stop-color="#d4bd8c"/><stop offset=".38" stop-color="#665247"/><stop offset=".64" stop-color="#3f342d"/><stop offset="1" stop-color="#b69964"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="url(#'+k+')" stroke="#392d27"/><circle cx="50" cy="50" r="42" fill="#eee2c6" stroke="#6d6156"/>'+ticks+'<path class="alsat-hand" d="M50 54V28" stroke="#222320" stroke-width="4" stroke-linecap="round"/><path class="alsat-hand" d="M50 55V19" stroke="#30332e" stroke-width="2.8" stroke-linecap="round"/><path class="alsat-hand" d="M50 58V15" stroke="#a64031" stroke-width="1.15"/><circle cx="50" cy="50" r="3.4" fill="#342d27"/><path d="M16 31Q40 4 72 17" fill="none" stroke="#fff" stroke-width="3" opacity=".4"/>');
-  dial.classList.add('alsat-clock');root.append(dial);
+  const dial=alsatMakeSVG('0 0 100 100','<image x="0" y="0" width="100" height="100" href="'+alsatPhotoBase+'clock.svg"/><g stroke-linecap="round"><path class="alsat-hand" d="M50 54V29" stroke="#302925" stroke-width="3.4"/><path class="alsat-hand" d="M50 55V18" stroke="#342c27" stroke-width="2.5"/><path class="alsat-hand" d="M50 58V15" stroke="#82352c" stroke-width="1.12"/></g><circle cx="50" cy="50" r="3.1" fill="#5d4134"/><circle cx="50" cy="50" r="1.25" fill="#d6a265"/>');
+  dial.classList.add('alsat-clock','alsat-clock-photo');root.append(dial);
  }
  alsatUpdateDisplay();
 }
