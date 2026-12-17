@@ -955,6 +955,7 @@ export default {
     const assetResponse = await env.ASSETS.fetch(request);
     const contentType = assetResponse.headers.get('content-type') || '';
     const excluded = new Set(['/', '/index.html', '/order', '/order.html', '/legacy-home', '/legacy-home.html', '/amir', '/amir.html', '/404.html', '/notice.html']);
+    const isKontur = url.pathname === '/taskbook/kontur' || url.pathname.startsWith('/taskbook/kontur/');
     if (contentType.includes('text/html')) {
       const rewriter = new HTMLRewriter().on('head', {
         element(element) {
@@ -974,7 +975,7 @@ export default {
           },
         });
       }
-      if (!excluded.has(url.pathname)) {
+      if (!isKontur && !excluded.has(url.pathname)) {
         rewriter.on('body', {
           element(element) {
             element.append('<script src="/demo-assistant.js?v=7190d93" defer></script>', { html: true });
