@@ -52,8 +52,9 @@
     svg.append(dim);
     function drawSign(part, hover){
       const {room:r,sign}=part;
-      const factor=clamp(hover,0,1), width=r.w+(Math.min(250, r.w*2.35+70)-r.w)*factor;
-      const height=r.h+(Math.max(78,r.h*1.55)-r.h)*factor;
+      const factor=clamp(hover,0,1), base=Math.max(r.w*1.2,61);
+      const width=base+(Math.min(255,Math.max(200,base*1.65))-base)*factor;
+      const height=width*.4;
       const targetX=clamp(r.cx+(r.cx<W/2?54:-54),142,W-142);
       const x=r.cx+(targetX-r.cx)*factor, y=r.cy-14*factor;
       const shear=r.skew*(1-factor);
