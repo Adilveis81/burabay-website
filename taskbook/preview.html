@@ -144,6 +144,22 @@
 @media(max-width:570px){.entry-screen{right:auto;bottom:auto;min-width:0}.entry-intercom{font-size:8px}}
 .demo-next{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 auto;padding:10px 16px;width:min(1500px,100%);background:#1a2a3f;color:#e3edf9;font-size:.92rem}.demo-next a{display:inline-flex;align-items:center;min-height:35px;padding:5px 11px;background:#ffd397;color:#1a1b25!important;border-radius:9px;font-weight:750;text-decoration:none}.demo-next a:focus-visible{outline:2px solid #fff;outline-offset:3px}@media(max-width:510px){.demo-next{padding:7px 12px}.demo-next span{font-size:.82rem}}</style>
 <link rel="stylesheet" href="/taskbook/model/model.css?v=20261216">
+<style id="aligned-model-controls">
+.model-layout.model-layout--aligned{grid-template-columns:minmax(0,1fr) clamp(196px,23%,258px);gap:12px;align-items:start}
+.model-control-panel{min-width:0}
+.model-control-panel .model-buttons{display:grid;grid-template-columns:minmax(0,1fr);gap:.4rem;margin:.4rem 0 0}
+.model-control-panel .model-buttons button{box-sizing:border-box;width:100%;min-width:0;height:3.6rem;min-height:3.6rem;padding:.2rem .45rem;font-size:.875rem;line-height:1.14;text-align:center;white-space:normal;overflow-wrap:break-word;display:grid;place-items:center}
+.model-control-panel .model-buttons button:focus-visible{outline-offset:1px}
+.model-control-panel .model-buttons+.model-buttons{padding-top:.55rem;border-top:1px solid #4a5c70;margin-top:.55rem}
+.model-control-panel .model-controls-title{display:block;font-weight:700;color:#f8e1b6;padding:.42rem .25rem;margin:0}
+#entryHall .model-caption{margin:.5rem 0 0}
+@media(max-width:690px){
+ .model-layout.model-layout--aligned{grid-template-columns:minmax(0,1fr)}
+ .model-control-panel .model-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .model-control-panel .model-buttons button{font-size:.82rem}
+}
+@media(max-width:355px){.model-control-panel .model-buttons{grid-template-columns:minmax(0,1fr)}}
+</style>
 <script src="/taskbook/model/corridor.js?v=20261216"></script>
 </head><body>
 <header><a href="/">← На главную ALSAT</a><span class="tag">ПУБЛИЧНОЕ ПРЕВЬЮ · ВЫМЫШЛЕННЫЕ ДАННЫЕ</span></header>
@@ -164,15 +180,21 @@
 </div>
 <div id="entryHall">
 <p class="entry-help" id="hallTitle" tabindex="-1">Коридор кабинета задач</p>
-<div id="hallStage"></div>
-<p class="model-caption">Наведите на дверь, чтобы развернуть табличку. Нажмите на дверь или выберите её в списке.</p>
-<nav class="hall-alternatives" id="hallAlternatives" aria-label="Все кабинеты"></nav>
-<button type="button" id="hallOutside">Показать анимированный вход</button>
+<div class="model-layout model-layout--aligned">
+<div><div id="hallStage"></div>
+<p class="model-caption">Наведите на дверь, чтобы развернуть табличку. Нажмите на дверь или выберите её в списке.</p></div>
+<aside class="model-controls model-control-panel" aria-label="Навигация по коридору">
+<p class="model-controls-title">Кабинеты и переходы</p>
+<nav class="model-buttons" id="hallAlternatives" aria-label="Все кабинеты"></nav>
+<div class="model-buttons" aria-label="Управление коридором"><button type="button" id="hallOutside">Показать анимированный вход</button></div>
+</aside></div>
 </div>
 </section>
-<div id="workArea" hidden><div class="entry-control"><button id="goHall" type="button">← В коридор</button><button id="replayEntry" type="button">Показать вход заново</button></div>
+<div id="workArea" hidden>
 <div class="intro"><h1 id="workTitle" tabindex="-1">Рабочие кабинеты</h1><p>Откройте шкафчик или журнал на столе. Здесь только учебные данные.</p></div>
-<div class="model-layout"><div id="modelRoom" class="model-room"></div><details open class="model-controls"><summary>Разделы и управление</summary><nav class="model-buttons" id="roomSections" aria-label="Разделы кабинета"></nav><div class="model-buttons" id="roomActions" aria-label="Управление кабинетом"></div></details></div>
+<div class="model-layout model-layout--aligned"><div id="modelRoom" class="model-room"></div><details open class="model-controls model-control-panel"><summary>Разделы и управление</summary>
+<div class="model-buttons" aria-label="Переходы"><button id="goHall" type="button">← В коридор</button><button id="replayEntry" type="button">Показать вход заново</button></div>
+<nav class="model-buttons" id="roomSections" aria-label="Разделы кабинета"></nav><div class="model-buttons" id="roomActions" aria-label="Управление кабинетом"></div></details></div>
 <dialog id="modelPanorama" aria-label="Вид из окна"><button type="button" id="panoramaClose">Закрыть вид из окна</button><img alt="Резервуары и железнодорожные цистерны"></dialog>
 <section id="panel" class="panel" tabindex="-1" aria-label="Рабочая панель"><button id="back" style="float:right">↑ В кабинет</button><h2 id="panelTitle">Мои задачи</h2><p id="panelIntro" class="muted"></p><div id="body"></div><p id="flash" class="flash" role="status"></p><button type="button" id="reset">Сбросить демоданные</button></section>
 <dialog id="magReader" class="mag-reader" aria-label="Страница крупным планом"><button type="button" id="magClose" class="mag-reader-close">Закрыть крупный план</button><div id="magReaderBody" class="mag-reader-scroll"></div></dialog></div></main>
