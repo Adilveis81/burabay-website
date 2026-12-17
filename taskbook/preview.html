@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta name="alsat-release" content="main-model-20261216">
+<meta name="alsat-release" content="interior-20261217-v2">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Интерактивное превью задачника · ALSAT</title>
 <meta name="description" content="Попробуйте рабочие кабинеты, поручения и проверку исполнения на вымышленных данных.">
@@ -160,9 +160,48 @@
 }
 @media(max-width:355px){.model-control-panel .model-buttons{grid-template-columns:minmax(0,1fr)}}
 </style>
-<script src="/taskbook/model/corridor.js?v=20261216"></script>
+<script src="/taskbook/model/corridor.js?v=20261217-plaques2"></script>
+
+<style id="alsat-interior-20261217">
+html,body{min-height:100%;overflow-x:clip}
+body>main,body>header,body>.demo-next{width:calc(100% - 2 * clamp(10px,2vw,32px));max-width:none}
+body>header{padding:.4rem 0}body>.demo-next{display:none}
+#entryGate>.tag,#workArea>.intro p{display:none}
+#entryTitle,#workTitle{font-size:clamp(1.1rem,2.6vw,2.15rem);margin:.2rem 0 .5rem}
+.model-layout.model-layout--aligned{grid-template-columns:minmax(0,1fr) clamp(148px,16vw,228px)}
+.model-room,#hallStage{border-radius:9px}
+#hallStage{container-type:inline-size}
+.model-plaque,.right-leaf .model-plaque,.model-door .model-plaque{transform:translate(-50%,-50%);display:grid;align-content:center;min-width:0;width:max-content;max-width:none;white-space:normal;overflow-wrap:normal;word-break:keep-all;hyphens:none;border-radius:1px;letter-spacing:.006em;padding:.2em .4em;background:linear-gradient(180deg,#493d30,#211a14);color:#fff2cb;font-size:clamp(5px,.96cqw,15px);line-height:1.09;box-shadow:0 1px 3px #120c08bf}
+.model-plaque>span{display:block;white-space:nowrap}
+.model-room[data-room=tasks] .model-drawer .model-plaque{top:26%;min-width:31%;min-height:18%;align-content:center}
+.model-room[data-room=units] .model-door .model-plaque{transform:translate(-50%,-50%) skewY(-7deg)}
+.model-room[data-room=units] .model-door:is(:hover,:focus-visible) .model-plaque{transform:translate(-50%,-50%) scale(1.14)}
+
+.model-hot:is(:hover,:focus-visible) .model-plaque{transform:translate(-50%,-50%) scale(1.14);box-shadow:0 3px 8px #100b08d9}
+.alsat-deskobj{z-index:3}.alsat-deskobj svg{display:block;width:100%;height:100%;filter:drop-shadow(1px 4px 3px #130b08ad);transition:transform .2s}
+.alsat-deskobj:is(:hover,:focus-visible) svg{transform:translateY(-5%) scale(1.04)}
+.alsat-rug,.alsat-batyr,.alsat-clock{position:absolute;pointer-events:none;z-index:1;display:block}
+.alsat-rug{filter:drop-shadow(0 3px 2px #180b09b0);transform-origin:center}
+.alsat-batyr{filter:drop-shadow(2px 5px 2px #20140cab)}
+.model-room[data-light=false] :is(.alsat-rug,.alsat-batyr,.alsat-deskobj,.model-plaque){filter:brightness(.52)}
+.alsat-clock{width:5.7%;aspect-ratio:1;top:14%;left:50%;transform:translateX(-50%);filter:drop-shadow(2px 4px 3px #100a07aa)}
+.alsat-display{position:absolute;z-index:8;top:3%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.55em;padding:.32em .72em;white-space:nowrap;color:#dcfff4;border:1px solid #91846a;border-radius:3px;background:linear-gradient(#183a3e,#081a21 53%,#0a1820);box-shadow:0 4px 7px #110d09a0;font-size:clamp(7px,1.35cqw,16px);line-height:1.1}
+.alsat-display:before,.alsat-display:after{content:"";position:absolute;bottom:100%;height:4cqw;width:1px;background:#776e60}.alsat-display:before{left:12%}.alsat-display:after{right:12%}
+.alsat-display time{font-variant-numeric:tabular-nums;color:#fff4cb;font-weight:800}.alsat-display a{color:#d2f6e9;text-decoration:none}.alsat-display a:hover{text-decoration:underline}
+.alsat-display button{min-width:0;min-height:0;padding:.26em .46em;border-radius:2px;font-size:1em;background:#1e3b42;border-color:#587779}
+#alsatFocus{font-size:.8rem;padding:.2em .52em}body.alsat-focus>header{width:calc(100% - 20px)}body.alsat-focus section#entryGate>h1,body.alsat-focus #workArea>.intro{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.alsat-guide-modal{box-sizing:border-box;max-width:none;width:100vw;height:100dvh;max-height:none;margin:0;border:0;padding:clamp(12px,3vw,38px);background:#121c2b;color:#f6f1e7;overflow:auto}.alsat-guide-modal::backdrop,#alsatAssistant::backdrop{background:#020810cb}
+.alsat-guide-top{display:flex;justify-content:space-between;gap:.6rem;align-items:center;margin-bottom:1rem}.alsat-guide-top h2{margin:0}
+.alsat-guide-spread{display:grid;grid-template-columns:1fr 1fr;max-width:1400px;margin:auto;gap:1px;background:#182333;box-shadow:0 14px 35px #0009}
+.alsat-guide-spread article{background:#f5ecdd;color:#232322;padding:clamp(14px,3vw,40px);border-top:8px solid var(--guide-color,#a6654e);min-width:0}.alsat-guide-spread article+article{background:#fffaf0}
+.alsat-guide-spread img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid #9d8f78}.alsat-guide-spread li{margin:.65em 0}.alsat-guide-spread h3{font:700 clamp(22px,3.7vw,48px)/1.1 Georgia,serif;margin:.4em 0}
+#alsatAssistant{width:min(96vw,620px);max-height:90dvh;background:#142132;color:#f7f4ec;border:1px solid #917c5e;border-radius:12px;padding:1rem}
+#alsatResponse{display:block;background:#0a1725;min-height:4rem;padding:.7rem;white-space:pre-line;color:#d9f0ee}
+@media(max-width:690px){.model-layout.model-layout--aligned{grid-template-columns:minmax(0,1fr)}.alsat-guide-spread{grid-template-columns:1fr}.alsat-display{gap:.4em}.model-plaque{font-size:clamp(5px,1.16cqw,10px)}}
+@media(max-width:430px){.alsat-display{font-size:clamp(7px,2.05cqw,10px)}}
+</style>
 </head><body>
-<header><a href="/">← На главную ALSAT</a><span class="tag">ПУБЛИЧНОЕ ПРЕВЬЮ · ВЫМЫШЛЕННЫЕ ДАННЫЕ</span></header>
+<header><a href="/">← На главную ALSAT</a><button type="button" id="alsatFocus">Во весь экран</button><span class="tag">ПУБЛИЧНОЕ ПРЕВЬЮ · ВЫМЫШЛЕННЫЕ ДАННЫЕ</span></header>
 <nav class="demo-next" aria-label="Что дальше"><span>Основная модель задачника · два коридора и рабочие кабинеты.</span><a href="/order?source=demo&amp;plan=photo">Подобрать внедрение →</a></nav>
 <main><section id="entryGate" aria-labelledby="entryTitle">
 <p class="tag">ALSAT / КОНТРОЛЬ · ИНТЕРАКТИВНОЕ ДЕМО</p>
@@ -198,6 +237,8 @@
 <dialog id="modelPanorama" aria-label="Вид из окна"><button type="button" id="panoramaClose">Закрыть вид из окна</button><img alt="Резервуары и железнодорожные цистерны"></dialog>
 <section id="panel" class="panel" tabindex="-1" aria-label="Рабочая панель"><button id="back" style="float:right">↑ В кабинет</button><h2 id="panelTitle">Мои задачи</h2><p id="panelIntro" class="muted"></p><div id="body"></div><p id="flash" class="flash" role="status"></p><button type="button" id="reset">Сбросить демоданные</button></section>
 <dialog id="magReader" class="mag-reader" aria-label="Страница крупным планом"><button type="button" id="magClose" class="mag-reader-close">Закрыть крупный план</button><div id="magReaderBody" class="mag-reader-scroll"></div></dialog></div></main>
+<dialog id="alsatGuide" class="alsat-guide-modal" aria-labelledby="alsatGuideTitle"><header class="alsat-guide-top"><h2 id="alsatGuideTitle">Справка</h2><form method="dialog"><button>Закрыть журнал</button></form></header><div id="alsatSpread" class="alsat-guide-spread"></div></dialog>
+<dialog id="alsatAssistant" aria-labelledby="alsatAssistTitle"><form method="dialog"><button style="float:right">Закрыть</button></form><h2 id="alsatAssistTitle">Помощник ALSAT</h2><p>Справочник по задачнику. Свободный ИИ-чат на сайте пока не подключён.</p><form id="alsatAsk"><label>Язык / Тіл<select id="alsatVoiceLang"><option value="ru-RU">Русский</option><option value="kk-KZ">Қазақша</option></select></label><label>Ваш вопрос / Сұрағыңыз<input id="alsatQuestion" maxlength="240" required placeholder="Где найти склад СИЗ?"></label><button type="submit" class="primary">Спросить / Сұрау</button></form><output id="alsatResponse" aria-live="polite"></output><p><button id="alsatSpeak" disabled>Озвучить / Тыңдау</button> <small id="alsatSpeechStatus" aria-live="polite"></small></p><a href="https://chatgpt.com/" target="_blank" rel="noopener">Открыть ChatGPT отдельно ↗</a></dialog>
 <script>
 'use strict';
 const rooms=[["Кабинет задач","office","Мои задачи","Мой день","Канбан","Все задачи","В работе","Срочные"],["Кабинет руководителя","analytics","Просроченные","На проверке","Поручения подразделения"],["Отчётная","dispatch","Отчёты по охране труда","Сводка","Акты предписаний","Реестр документов","Журнал изменений"],["Кабинет охраны труда","workshop","День охраны труда","План мероприятий","Инструктаж","Подразделения","Учебный график","Видеоинструкции"],["Отдел закупок","warehouse","Заявки","Портал закупок","Каталог поставщиков","Подготовка к закупке","Закупочная процедура","После закупки"],["Кабинет сотрудников","reception","Роли","Телефонный справочник","Чат","В сети","Комиссии","Подразделения"],["Информация и помощь","library","Новая информация","Объявления","Бюллетени","ИИ и справка","Тестируемые приложения","Почта"],["Склад СИЗ","warehouse","Остатки СИЗ","План закупок СИЗ"],["Подразделения","reception","Производство","Служба эксплуатации","Охрана труда"]];
@@ -263,13 +304,28 @@ function decorateDoor(child,box,src){
  child.style.backgroundPosition=(x/(1672-w)*100)+'% '+(y/(941-h)*100)+'%';
 }
 function sceneControl(title,cb,cls){const b=button('',cb,cls);b.setAttribute('aria-label',title);b.title=title;return b;}
-function caption(b,title){b.append(el('span',title,'model-plaque'));return b}
+const alsatTypeMeasure=document.createElement('canvas').getContext('2d');
+function caption(b,title,box){
+ const plate=el('span',undefined,'model-plaque'), words=title.trim().split(/\s+/);
+ if(words.length>1 && title.length>=12){
+   let best=1,score=Infinity;
+   for(let i=1;i<words.length;i++){const a=words.slice(0,i).join(' '), c=words.slice(i).join(' ');const d=Math.max(a.length,c.length)+Math.abs(a.length-c.length)*.12;if(d<score){best=i;score=d}}
+   plate.append(el('span',words.slice(0,best).join(' ')),el('span',words.slice(best).join(' ')));
+ }else plate.append(el('span',title));
+ if(box&&alsatTypeMeasure){
+   alsatTypeMeasure.font='700 100px system-ui';
+   const longest=Math.max(...Array.from(plate.children,c=>alsatTypeMeasure.measureText(c.textContent).width));
+   const cap=(box[2]/1672*100*.9)/(longest/100+.94);
+   plate.style.fontSize='min(clamp(5px,1.02cqw,15px), '+cap.toFixed(3)+'cqw)';
+ }
+ b.append(plate);return b;
+}
 function renderScene(){
  const r=rooms[room],key=roomKeys[room],s=scenes[key],src=mediaSrc(key),root=$('modelRoom'),extras=$('roomActions'),sections=$('roomSections');
- clearTimeout(roomTimer);root.replaceChildren();extras.replaceChildren();sections.replaceChildren();
+ clearTimeout(roomTimer);root.dataset.room=key;root.replaceChildren();extras.replaceChildren();sections.replaceChildren();
  $('workTitle').textContent=r[0];
  const image=el('img');image.src=src;image.alt=r[0];image.width=1344;image.height=756;
- root.append(image,el('strong',r[0],'model-sign'));
+ root.append(image);alsatResources(root,key);alsatDisplay(root,true);
  const actions=r.slice(2);
  const sync=()=>{for(const [k,v] of Object.entries(states))root.dataset[k]=String(v);
    extras.querySelector('[data-action=light]')?.setAttribute('aria-pressed',String(states.light));
@@ -286,17 +342,22 @@ function renderScene(){
   const light=()=>{states.light=!states.light;sync()}, curtains=()=>{states.curtains=!states.curtains;sync()};
   root.append(onBox(sceneControl('Настенный выключатель',light,'model-hot model-switch'),[s.sw[0]-13,s.sw[1]-17,26,34]));
   const exit=onBox(sceneControl('В коридор',()=>{exit.dataset.open='true';clearTimeout(roomTimer);roomTimer=setTimeout(()=>showGate('hall'),quiet()?0:350)},'model-hot model-door'),s.exit);
-  const doorLeaf=el('i',undefined,'model-leaf');decorateDoor(doorLeaf,s.exit,src);caption(doorLeaf,'В коридор');exit.append(doorLeaf);root.append(exit);
-  const book=onBox(sceneControl('Открыть журнал',()=>openView(actions[0]),'model-hot model-book'),s.book);
+  const doorLeaf=el('i',undefined,'model-leaf');decorateDoor(doorLeaf,s.exit,src);caption(doorLeaf,'В коридор',s.exit);exit.append(doorLeaf);root.append(exit);
+  const book=onBox(sceneControl('Открыть журнал',()=>alsatOpenGuide('book'),'model-hot model-book'),s.book);
   const cover=el('i',undefined,'model-cover');decorateDoor(cover,s.book,src);cover.style.clipPath=s.shape;book.append(cover);root.append(book);
   s.doors.slice(0,actions.length).forEach((p,i)=>{
     const name=actions[i];
     const drawer=onBox(sceneControl(name,()=>{root.querySelectorAll('.model-drawer[data-open=true]').forEach(n=>n.dataset.open='false');drawer.dataset.open='true';clearTimeout(roomTimer);roomTimer=setTimeout(()=>openView(name),quiet()?0:280)},'model-hot model-drawer'),p);
-    const leaf=el('i',undefined,'model-leaf');decorateDoor(leaf,p,src);caption(leaf,modelShort[name]||name);drawer.append(leaf);drawer.classList.toggle('right-leaf',p[4]);root.append(drawer);
+    const leaf=el('i',undefined,'model-leaf');decorateDoor(leaf,p,src);caption(leaf,modelShort[name]||name,p);drawer.append(leaf);drawer.classList.toggle('right-leaf',p[4]);root.append(drawer);
   });
   for(const [label,id,fn] of [['Журнал','journal',()=>openView(actions[0])],['За окном','view',toggleWindow],['Зима','winter',()=>{states.summer=false;sync()}],['Лето','summer',()=>{states.summer=true;sync()}],['Шторы','curtains',curtains],['Свет','light',light]]){
     const b=button(label,fn);b.dataset.action=id;extras.append(b);
   }
+ }else if(key==='units'){
+   [[1213,132,284,667],[969,221,204,487],[812,298,133,334]].forEach((box,i)=>{
+    const title=actions[i];const door=onBox(sceneControl(title,()=>openView(title),'model-hot model-door'),box);
+    const plate=el('i',undefined,'model-leaf');caption(plate,title,box);door.append(plate);root.append(door);
+   });
  }
  actions.forEach(title=>sections.append(button(title,()=>openView(title))));
  if(key==='people')sections.append(button('Склад СИЗ',()=>enterCabinet(roomKeys.indexOf('ppe'))));
@@ -311,7 +372,7 @@ function showCorridor(side){
  const records=Object.fromEntries(entries.map(([slot,[key,lines]])=>[slot,{...(side?window.AlsatLoungeRooms[slot]:{}),title:key==='lounge'?'Коридор с диванами':getRoom(key)[0],lines}]));
  const enter=slot=>{const key=slots[slot][0];if(key==='lounge')showGate('hall',1);else enterCabinet(roomKeys.indexOf(key));};
  corridorScene=window.AlsatCorridor.mount($('hallStage'),{background:mediaSrc(side?'lounge':'hall'),guide:false,rooms:records,interior:({id})=>mediaSrc(slots[id][0]),onEnter:({id})=>enter(id)});
- const sign=el('span',title,'model-sign');sign.setAttribute('aria-hidden','true');$('hallStage').append(sign);
+ alsatRug($('hallStage'),side?[551,685,567,213]:[509,667,665,239],side);alsatBatyr($('hallStage'),side?[689,492,83,187]:[908,478,83,187]);alsatDisplay($('hallStage'),false);
  const nav=$('hallAlternatives');nav.replaceChildren(...entries.map(([slot])=>button(records[slot].title,()=>corridorScene.open(slot))));
  if(side)nav.append(button('← К кабинету задач',()=>showGate('hall',0)));
  $('hallTitle').focus({preventScroll:true});
@@ -429,8 +490,114 @@ $('entrySkip').onclick=()=>{markToday();showGate('hall')};
 $('replayEntry').onclick=()=>showGate('outside');
 $('goHall').onclick=()=>showGate('hall');
 $('hallOutside').onclick=()=>showGate('outside');
+
+const alsatTZ='Asia/Almaty';
+const alsatClockFmt=new Intl.DateTimeFormat('ru-RU',{timeZone:alsatTZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const alsatDayFmt=new Intl.DateTimeFormat('ru-RU',{timeZone:alsatTZ,weekday:'short',day:'numeric',month:'short'});
+const alsatMonitors={
+ tasks:[[1387,560,241,146,true],[836,656,116,90]],leader:[[867,582,129,96],[710,586,93,67]],
+ reports:[[1010,482,137,102],[567,547,119,94]],supply:[[1300,618,138,97],[997,474,109,81]],
+ safety:[[660,492,113,83],[1250,595,149,109]],people:[[894,477,124,88],[557,776,112,85]],
+ info:[[950,630,165,120,true],[801,545,112,82]],ppe:[[1206,666,141,103],[1332,625,94,70]],
+ units:[[380,454,106,87],[620,527,151,108]]
+};
+const alsatRoomFloor={tasks:[24,832,636,104],leader:[1030,765,571,157],reports:[942,742,661,172],supply:[530,715,450,194],safety:[127,729,509,181],people:[797,705,778,222],info:[556,805,710,123],ppe:[379,697,583,200],units:[347,663,661,234]};
+const alsatFigureBoxes={tasks:[38,531,112,260],leader:[1187,271,96,222],reports:[137,429,104,243],supply:[562,333,109,238],safety:[1341,317,96,222],people:[746,392,111,238],info:[1350,337,95,234],ppe:[40,449,94,225],units:[385,421,90,221]};
+const alsatMakeSVG=(box,contents)=>{const n=document.createElementNS('http://www.w3.org/2000/svg','svg');n.setAttribute('viewBox',box);n.setAttribute('aria-hidden','true');n.innerHTML=contents;return n};
+let alsatArtId=0;
+function alsatRug(root,box,kind=0){
+ const id='alsatRug'+(++alsatArtId), tones=[['#692e2a','#a95541','#e3b679'],['#164b4d','#266260','#e6bf79'],['#303e5b','#586387','#e9c391']][kind%3];
+ let motifs='';for(let x=60;x<=440;x+=76)motifs+='<use href="#'+id+'horn" x="'+x+'"/>';
+ const n=alsatMakeSVG('0 0 500 190','<defs><linearGradient id="'+id+'shade" x2="0" y2="1"><stop stop-color="'+tones[1]+'"/><stop offset="1" stop-color="'+tones[0]+'"/></linearGradient><pattern id="'+id+'weave" width="4" height="5" patternUnits="userSpaceOnUse"><path d="M0 1H4M0 3H4" stroke="#ffebbe" stroke-opacity=".15"/></pattern><g id="'+id+'horn" fill="none" stroke="'+tones[2]+'" stroke-width="3" stroke-linejoin="round"><path d="M0 90Q-9 70-19 76Q-30 81-22 94Q-16 98-15 89Q-14 82-9 86L0 99 9 86Q14 82 15 89Q16 98 22 94Q30 81 19 76Q9 70 0 90ZM0 100Q-9 120-19 114Q-30 109-22 96M0 100Q9 120 19 114Q30 109 22 96"/><path d="M0 72l8-9-8-9-8 9zM0 118l8 9-8 9-8-9z"/></g></defs><path d="M116 12H384L497 181H3Z" fill="url(#'+id+'shade)" stroke="#493527" stroke-width="3"/><path d="M116 12H384L497 181H3Z" fill="url(#'+id+'weave)"/><path d="M125 19H375L473 169H27Z M138 28H362L447 158H53Z" fill="none" stroke="'+tones[2]+'" stroke-width="2"/><path d="M140 32H360L433 152H67Z" fill="none" stroke="'+tones[2]+'" stroke-width="2" stroke-dasharray="5 4"/><g transform="translate(45 -3) scale(.82 1)">'+motifs+'</g><path d="M14 182h472" stroke="'+tones[2]+'" stroke-width="7" stroke-dasharray="1 3"/>');
+ n.classList.add('alsat-rug');root.append(onBox(n,box));
+}
+function alsatBatyr(root,box){
+ const k='alsatArm'+(++alsatArtId);
+ const n=alsatMakeSVG('0 0 90 200','<defs><linearGradient id="'+k+'a"><stop stop-color="#252a27"/><stop offset=".48" stop-color="#a9a58a"/><stop offset=".67" stop-color="#717163"/><stop offset="1" stop-color="#322b27"/></linearGradient><pattern id="'+k+'m" width="9" height="7" patternUnits="userSpaceOnUse"><path d="M0 0q4.5 8 9 0M-4.5 3.5q4.5 8 9 0M4.5 3.5q4.5 8 9 0" stroke="#262521" stroke-width=".8" fill="none"/></pattern></defs><ellipse cx="45" cy="192" rx="35" ry="6" fill="#1e1713" opacity=".65"/><path d="M20 184h50l6 8H15Z" fill="#524537" stroke="#92856a"/><path d="M31 123l-3 53-9 6h19l7-42 8 42h18l-9-6-4-53" fill="#38322a" stroke="#9b784d"/><path d="M29 55Q44 46 61 55q10 9 8 32l11 29-10 8-12-33-2 27 8 24q-19 10-38 0l8-24-2-27-12 34-10-7 11-31q-2-23 8-32Z" fill="#70423a" stroke="#ae8a5a" stroke-width="2"/><path d="M28 57q17-11 34 0l-5 51 6 18Q45 137 27 126l6-18Z" fill="url(#'+k+'a)" stroke="#c7a56c" stroke-width="2"/><path d="M28 57q17-11 34 0l-5 51 6 18Q45 137 27 126l6-18Z" fill="url(#'+k+'m)"/><path d="M32 107h26v7H32z" fill="#63462e" stroke="#d5ae68"/><circle cx="45" cy="110" r="4" fill="#d5ae68"/><path d="M30 24Q35 9 43 8l2-6 2 6q9 2 13 16v20l-8 11H37l-7-11Z" fill="url(#'+k+'a)" stroke="#b79762" stroke-width="1.7"/><path d="M35 27h20l-2 13-8 7-8-7Z" fill="#6f5742"/><path d="M29 25h32M45 10v20M31 42l5 11m22-11-4 11" stroke="#d3ae70" stroke-width="2"/><path d="M25 56q-11-1-13 13l12 8 12-16m28-5q11-1 13 13l-12 8-12-16" fill="url(#'+k+'a)" stroke="#caac70" stroke-width="1.6"/>');
+ n.classList.add('alsat-batyr');root.append(onBox(n,box));
+}
+function alsatResources(root,key){
+ const ordinal=roomKeys.indexOf(key);
+ alsatRug(root,alsatRoomFloor[key],ordinal);alsatBatyr(root,alsatFigureBoxes[key]);
+ alsatMonitors[key].forEach(([x,y,w,h,existing],i)=>{
+  const action=onBox(sceneControl(i?'Памятка кабинета':'Монитор: инструкция по задачнику',()=>alsatOpenGuide(i?'room':'monitor'),'model-hot alsat-deskobj'),[x,y,w,h]);
+  if(!existing)action.append(alsatMakeSVG('0 0 120 84','<path d="M54 62h12l4 14h18v4H31v-4h19Z" fill="#2b2927" stroke="#a79d89"/><path d="M4 4H116V64H4Z" fill="#242b2c" stroke="#8e9182" stroke-width="3"/><path d="M9 9h102v49H9Z" fill="#122935"/><path d="M10 9h101v6H10z" fill="#28606b"/><path d="M17 23h38v25H17z" fill="#245061"/><path d="M62 23h41m-41 7h27m-27 6h37m-37 7h21m-21 7h30" stroke="#99c7c6" stroke-width="1.6"/><circle cx="108" cy="61" r="1.3" fill="#87c996"/>'));
+  root.append(action);
+ });
+}
+function alsatOpenGuide(kind){
+ const d=$('alsatGuide'), spread=$('alsatSpread'), key=roomKeys[room],name=rooms[room][0];
+ const guides={
+  monitor:['Как пользоваться ALSAT','Навигация по рабочему пространству',['В коридоре нажмите на дверь или выберите кабинет в списке.','Откройте раздел на табличке шкафчика или в боковой панели.','Чтобы вернуться, нажмите «В коридор» на двери или в панели.'],'#257777'],
+  room:['Памятка кабинета',name,['Выберите нужный раздел справа: '+rooms[room].slice(2).join(', ')+'.','Демонстрационные изменения видны только в этом браузере.','Режимы света и вида из окна не меняют рабочие данные.'],'#997039'],
+  book:['Рабочий журнал',name,['Сначала откройте нужный раздел кабинета.','Укажите результат и, если требуется, отправьте задачу на проверку.','Сверьте итог с поручением перед приёмкой.'],'#a14c48']
+ };
+ const [title,sub,steps,color]=guides[kind];$('alsatGuideTitle').textContent=title;
+ spread.style.setProperty('--guide-color',color);
+ const p1=el('article'),p2=el('article'),pic=el('img');pic.src=mediaSrc(key);pic.alt=name;
+ p1.append(el('small','ALSAT · ИЛЛЮСТРИРОВАННЫЙ ЖУРНАЛ / 01'),el('h3',title),pic,el('p',sub));
+ const list=el('ol');steps.forEach(step=>list.append(el('li',step)));
+ p2.append(el('small','ПАМЯТКА / 02'),el('h3',sub),list,button('Открыть рабочий раздел',()=>{d.close();openView(rooms[room][2])},'primary'));
+ spread.replaceChildren(p1,p2);if(!d.open)d.showModal();
+}
+let alsatRate=null;
+async function alsatFetchRate(){
+ try{
+  const r=await fetch('/api/alsat-kzt',{signal:AbortSignal.timeout(4500)});if(!r.ok)return;const v=await r.json();
+  if(v.currency==='USD'&&Number.isFinite(v.rate)&&/^\d\d\.\d\d\.\d{4}$/.test(v.date)){alsatRate=v;alsatUpdateDisplay()}
+ }catch{}
+}
+function alsatUpdateDisplay(){
+ const now=new Date(), parts=alsatClockFmt.formatToParts(now), t=Object.fromEntries(parts.map(p=>[p.type,Number(p.value)]));
+ document.querySelectorAll('.alsat-display time').forEach(n=>n.textContent=alsatClockFmt.format(now));
+ document.querySelectorAll('.alsat-date').forEach(n=>n.textContent=alsatDayFmt.format(now));
+ document.querySelectorAll('.alsat-rate').forEach(n=>{n.textContent=alsatRate?'USD '+alsatRate.rate.toLocaleString('ru-RU',{minimumFractionDigits:2})+' ₸ · '+alsatRate.date.slice(0,5):'Курс НБК ↗';n.title=alsatRate?'1 USD. Нацбанк Казахстана, курс на '+alsatRate.date:'Официальные курсы Нацбанка Казахстана';});
+ const hands=[(t.hour%12+t.minute/60)*30,(t.minute+t.second/60)*6,t.second*6];
+ document.querySelectorAll('.alsat-clock').forEach(n=>n.querySelectorAll('.alsat-hand').forEach((x,i)=>x.setAttribute('transform','rotate('+hands[i]+' 50 50)')));
+}
+function alsatDisplay(root,isRoom){
+ const header=el('div',undefined,'alsat-display'), clock=el('time'), rate=el('a',undefined,'alsat-rate'), date=el('span',undefined,'alsat-date');
+ clock.setAttribute('aria-label','Время Казахстана');rate.href='https://nationalbank.kz/ru/exchangerates/ezhednevnye-oficialnye-rynochnye-kursy-valyut';rate.target='_blank';rate.rel='noopener';
+ const msg=el('a','Сообщение');msg.href='https://wa.me/77064244277';msg.target='_blank';msg.rel='noopener';msg.setAttribute('aria-label','Написать ALSAT в WhatsApp');
+ const ai=button('ИИ',()=>{const d=$('alsatAssistant');if(!d.open)d.showModal()});ai.setAttribute('aria-label','Открыть помощника ALSAT');
+ header.append(clock,date,rate,msg,ai);root.append(header);
+ if(!isRoom){
+  const k='alsatClock'+(++alsatArtId);let ticks='';
+  for(let i=0;i<60;i++)ticks+='<path d="M50 12v'+(i%5===0?6:2.6)+'" stroke="#2c2824" stroke-width="'+(i%5===0?1.9:.8)+'" transform="rotate('+6*i+' 50 50)"/>';
+  const dial=alsatMakeSVG('0 0 100 100','<defs><linearGradient id="'+k+'"><stop stop-color="#d4bd8c"/><stop offset=".38" stop-color="#665247"/><stop offset=".64" stop-color="#3f342d"/><stop offset="1" stop-color="#b69964"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="url(#'+k+')" stroke="#392d27"/><circle cx="50" cy="50" r="42" fill="#eee2c6" stroke="#6d6156"/>'+ticks+'<path class="alsat-hand" d="M50 54V28" stroke="#222320" stroke-width="4" stroke-linecap="round"/><path class="alsat-hand" d="M50 55V19" stroke="#30332e" stroke-width="2.8" stroke-linecap="round"/><path class="alsat-hand" d="M50 58V15" stroke="#a64031" stroke-width="1.15"/><circle cx="50" cy="50" r="3.4" fill="#342d27"/><path d="M16 31Q40 4 72 17" fill="none" stroke="#fff" stroke-width="3" opacity=".4"/>');
+  dial.classList.add('alsat-clock');root.append(dial);
+ }
+ alsatUpdateDisplay();
+}
+const alsatFaq=[
+ [/закуп|сатып/i,'Отдел закупок: «Заявки» → подготовка → закупочная процедура → после закупки.','Сатып алу бөлімі: «Өтінімдер» → дайындық → сатып алу рәсімі → сатып алудан кейін.'],
+ [/сиз|склад|қорған|қойма/i,'Склад СИЗ открывается из кабинета сотрудников. Там есть остатки и план закупки. В демо данные учебные.','ЖҚҚ қоймасы қызметкерлер кабинетінен ашылады. Онда қалдықтар мен сатып алу жоспары бар. Деректер үлгі ретінде берілген.'],
+ [/задач|поруч|тапсыр/i,'В кабинете задач откройте «Мои задачи». В рабочем журнале можно создать демонстрационную задачу и отправить её на проверку.','Тапсырмалар кабинетінде «Менің тапсырмаларым» бөлімін ашыңыз. Үлгі тапсырманы жасап, тексеруге жіберуге болады.'],
+ [/свет|штор|окн|жарық|терез/i,'Управление светом, шторами и сезоном находится справа от изображения кабинета.','Жарық, перде және маусым батырмалары кабинет суретінің оң жағында.'],
+ [/кабинет|коридор|дөліз|бөлме/i,'Нажмите на дверь или выберите кабинет в списке. Для возврата нажмите «В коридор».','Есікті басыңыз немесе тізімнен кабинетті таңдаңыз. Кері қайту үшін «Дәлізге» батырмасын басыңыз.']
+];
+function alsatAsk(e){
+ e.preventDefault();const kk=$('alsatVoiceLang').value==='kk-KZ',q=$('alsatQuestion').value.trim();if(!q)return;
+ const found=alsatFaq.find(([p])=>p.test(q));
+ $('alsatResponse').textContent=found?found[kk?2:1]:(kk?'Не туралы сұрап тұрсыз: тапсырмалар, қойма, сатып алу немесе кабинеттер ме?':'Уточните, пожалуйста: вопрос про задачи, склад, закупки или кабинеты? Здесь пока работает справочник, а не свободный чат.');
+ $('alsatSpeak').disabled=false;
+}
+function alsatSpeak(){
+ const status=$('alsatSpeechStatus');if(!('speechSynthesis' in window)){status.textContent='Этот браузер не поддерживает озвучку.';return;}
+ const lang=$('alsatVoiceLang').value, key=lang.split('-')[0], voices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(key)), preference=key==='kk'?/aigul|айгүл/i:/dmitry|дмитрий/i, v=voices.find(a=>preference.test(a.name))||voices[0];
+ if(!v){status.textContent=key==='kk'?'Бұл құрылғыда қазақша дауыс табылмады.':'На этом устройстве русский голос не найден.';return;}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($('alsatResponse').textContent);u.lang=v.lang;u.voice=v;u.rate=.94;status.textContent=v.name;u.onerror=()=>{status.textContent='Не удалось воспроизвести голос на этом устройстве.'};speechSynthesis.speak(u);
+}
+$('alsatAsk').addEventListener('submit',alsatAsk);$('alsatSpeak').addEventListener('click',alsatSpeak);
+$('alsatAssistant').addEventListener('close',()=>{if('speechSynthesis'in window)speechSynthesis.cancel()});
+$('alsatFocus').addEventListener('click',async()=>{
+ if(document.fullscreenElement){try{await document.exitFullscreen()}catch{}return}
+ if(document.documentElement.requestFullscreen){try{await document.documentElement.requestFullscreen();return}catch{}}
+ const enabled=document.body.classList.toggle('alsat-focus');$('alsatFocus').textContent=enabled?'Обычный вид':'Во весь экран';
+});
+document.addEventListener('fullscreenchange',()=>{$('alsatFocus').textContent=document.fullscreenElement?'Выйти из полного экрана':'Во весь экран'});
+setInterval(alsatUpdateDisplay,1000);alsatFetchRate();setInterval(alsatFetchRate,900000);
+
 showGate('hall',0);
 
 </script></body></html>
-
-
