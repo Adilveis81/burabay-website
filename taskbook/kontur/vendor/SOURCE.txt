@@ -1,0 +1,1 @@
+Babylon.js official distribution: https://cdn.babylonjs.com/babylon.js — Apache-2.0

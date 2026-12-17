@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Контур · интерактивный шаблон ALSAT</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tour.css?v=scene2">
+<script defer src="vendor/babylon.js"></script><script defer src="cases.js"></script><script defer src="building.js"></script><script defer src="app.js"></script><script defer src="cabinet-scene.js"></script><script defer src="tour.js?v=scene2"></script>
+</head>
+<body>
+<canvas id="world" tabindex="0" aria-label="Трёхмерное здание с четырьмя рабочими ветками"></canvas>
+<div class="shade"></div><div id="gallery" aria-hidden="true"></div>
+<header class="top"><div class="brand"><i></i><div><b>КОНТУР</b><small>ДЕМО РАБОЧЕГО ОФИСА</small></div></div><div class="sample"><span></span> УЧЕБНОЕ ДЕЛО № 001</div></header>
+<main aria-label="Рабочие разделы">
+<section class="intro" id="intro">
+ <p class="eyebrow">ОДНО ДЕЛО · ЧЕТЫРЕ ВЕТКИ</p>
+ <h1>Рабочий<br>офис в 3D</h1>
+ <p>Четыре рабочих раздела в одном здании. Зайдите в кабинет или откройте его из меню.</p>
+ <a href="/#templates" class="alsat-catalog-return">К шаблонам ALSAT</a><button class="primary" id="enter">Начать прогулку <span aria-hidden="true">→</span></button><small class="caption">Фотореалистичный обзор · четыре кабинета</small>
+</section>
+<aside id="nav" aria-label="Перейти в раздел">
+ <button data-room="safety"><strong>01</strong> Безопасность труда</button>
+ <button data-room="flow"><strong>02</strong> Задачи и процессы</button>
+ <button data-room="budget"><strong>03</strong> Экономика</button>
+ <button data-room="inspect"><strong>04</strong> Контроль и приёмка</button>
+</aside>
+<div class="prompt hidden" id="prompt"><button id="act"><kbd>E</kbd><span id="promptLabel">Открыть</span></button></div>
+<div class="mobile hidden" id="touch"><button data-key="KeyW" aria-label="Вперёд">↑</button><button data-key="KeyA" aria-label="Влево">←</button><button data-key="KeyS" aria-label="Назад">↓</button><button data-key="KeyD" aria-label="Вправо">→</button></div>
+<div id="crosshair" class="hidden" aria-hidden="true"></div>
+<div id="notices" role="status" class="hidden"></div>
+</main>
+<footer><span id="controls">WASD / стрелки · поворот перетаскиванием · E открыть</span><button id="designView">Эскиз холла</button><button id="touchToggle" aria-pressed="false">Стрелки</button><button id="hall">В холл</button><button id="reset">Сбросить демо</button></footer>
+<dialog id="panel" aria-labelledby="panelTitle"><div id="panelInside"></div></dialog>
+
+<section id="tour" hidden aria-label="Фотореалистичная прогулка">
+ <img id="tourHallImage" src="gallery/hall.webp" alt="">
+ <img id="panoFallback" hidden alt="">
+ <canvas id="panorama" hidden tabindex="0" aria-label="Фотореалистичный обзор: потяните для поворота"></canvas>
+ <div class="tour-gradient"></div>
+ <header class="tour-top">
+  <div><span id="tourKicker">ЭТАЖ 01 / ЧЕТЫРЕ КАБИНЕТА</span><h2 id="tourRoomName">Общая галерея</h2></div>
+  <button id="tourExit" class="tour-button">На главную</button>
+ </header>
+ <div id="tourChoices" aria-label="Двери в кабинеты">
+  <button data-pano="safety"><b>01</b><span>Безопасность труда</span><strong>Войти →</strong></button>
+  <button data-pano="flow"><b>02</b><span>Задачи и процессы</span><strong>Войти →</strong></button>
+  <button data-pano="budget"><b>03</b><span>Экономика</span><strong>Войти →</strong></button>
+  <button data-pano="inspect"><b>04</b><span>Контроль и приёмка</span><strong>Войти →</strong></button>
+ </div>
+ <button class="tour-button accent" id="cabinetPin" aria-label="Открыть дверцы шкафа" hidden>Шкаф</button><div id="cabinetShelfMarkers" role="group" aria-label="На полках шкафа" hidden><button class="tour-button" data-shelf="journal">Журнал</button><button class="tour-button" data-shelf="case">Дело № 001</button><button class="tour-button" data-shelf="registry">Регистры</button></div><div id="roomObjectMarkers" hidden><button class="tour-button" data-object="book" hidden>Книга</button><button class="tour-button" data-object="journal" hidden>Журнал</button><button class="tour-button" data-object="screen" hidden>Монитор</button></div>
+ <div id="deskActions" hidden><button class="tour-button" data-object="book">Книга на столе</button><button class="tour-button" data-object="journal">Журнал на столе</button><button class="tour-button" data-object="screen">Монитор · карточка дела</button></div>
+ <div id="cabinetTray" role="group" aria-label="Документы в шкафу" hidden><button class="tour-button" id="bookJournal">Журнал</button><button class="tour-button" id="bookCase">Дело № 001</button><button class="tour-button" id="bookRegistry">Регистры</button></div>
+ <div id="tourRoomControls" hidden>
+   <div class="look-controls"><button id="lookLeft" class="tour-button" aria-label="Посмотреть налево">←</button><span>Свайп для обзора</span><button id="lookRight" class="tour-button" aria-label="Посмотреть направо">→</button></div>
+   <div><button id="deskButton" class="tour-button" aria-controls="deskActions" aria-expanded="false">Предметы</button><button id="openCab" class="tour-button accent">Подойти к шкафу</button></div>
+ </div>
+ <footer id="tourFooter"><button id="tourBack" class="tour-button">В галерею</button><span id="tourStatus" role="status"></span><button id="tourDraft" class="tour-button">3D-макет этажа</button></footer>
+</section>
+<dialog id="journalDialog" aria-labelledby="journalName">
+ <header class="tour-dialog-head"><div><small>УЧЕБНЫЕ ЗАПИСИ · ХРАНЯТСЯ В ЭТОМ БРАУЗЕРЕ</small><h2 id="journalName">Журнал</h2></div><button class="tour-button" id="journalClose">К шкафу</button></header>
+ <div class="journal-page"><ol id="noteList"></ol><form id="noteForm">
+  <label for="noteText">Добавить запись</label><textarea id="noteText" maxlength="600" required rows="3" placeholder="Например: замечание отправлено на уточнение"></textarea>
+  <button class="tour-button accent" type="submit">Сохранить запись</button><p id="noteSaved" role="status"></p>
+ </form></div>
+</dialog>
+
+
+
+<dialog id="deskBook" aria-labelledby="deskBookName">
+ <header class="tour-dialog-head"><div><small>КНИГА НА СТОЛЕ · УЧЕБНЫЙ МАТЕРИАЛ</small><h2 id="deskBookName">Книга</h2></div><button class="tour-button" id="deskBookClose">На стол</button></header>
+ <section class="reading-page"><h3 id="deskBookChapter"></h3><p id="deskBookCopy"></p>
+  <nav class="reader-nav" aria-label="Страницы книги"><button class="tour-button" id="deskPrev">Назад</button><span id="deskBookCount"></span><button class="tour-button" id="deskNext">Дальше</button></nav>
+ </section>
+</dialog>
+<dialog id="registryDialog" aria-labelledby="registryTitle">
+ <header class="tour-dialog-head"><div><small>РЕГИСТРЫ В ШКАФУ · УЧЕБНЫЕ ДАННЫЕ</small><h2 id="registryTitle">Регистры</h2></div><button class="tour-button" id="registryBack">К шкафу</button></header>
+ <section class="registry-page">
+  <label for="filterRegistry">Поиск по регистрам</label>
+  <input type="search" id="filterRegistry" maxlength="80" placeholder="Название или код">
+  <p id="registryCount" role="status"></p>
+  <div id="registryRows"></div>
+ </section>
+</dialog>
+
+
+</body></html>

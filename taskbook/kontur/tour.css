@@ -1,0 +1,40 @@
+
+#tour[hidden],#tour [hidden],body.on-tour>header,body.on-tour>main,body.on-tour>footer{display:none!important}
+#tour{position:fixed;inset:0;z-index:8;background:#283931;color:#faf2de;overflow:hidden}
+#tourHallImage,#panoFallback,#panorama{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#tour[data-room]:not([data-room=hall]) #tourHallImage{visibility:hidden}
+#panorama{touch-action:none;cursor:grab}
+#panorama:active{cursor:grabbing}.tour-gradient{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#101a17e8,transparent 40%),linear-gradient(180deg,#11201bc4,transparent 26%)}
+.tour-top{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px clamp(14px,3vw,36px)}
+.tour-top h2{margin:4px 0 0;font-size:clamp(25px,4.1vw,45px);letter-spacing:-.037em}.tour-top span,.tour-dialog-head small{font-size:10px;letter-spacing:.16em;font-weight:800;color:#f0d294}
+.tour-button{background:#233d34e8;color:#f8f0db;border:1px solid #c6d1ac4f;border-radius:7px;padding:9px 12px;font-weight:670;font-size:13px;white-space:nowrap;min-height:39px}
+.tour-button:hover{background:#355b4a}.tour-button.accent{color:#2e301e;background:#e8ce9b;border-color:#e8ce9b}.tour-button.accent:hover{background:#f1d9a6}
+#tourChoices{position:absolute;inset:auto max(20px,6vw) 105px;display:grid;gap:9px;grid-template-columns:repeat(4,1fr)}
+#tourChoices button{border:1px solid #e2c48c78;border-radius:9px;padding:12px 13px;background:#1e3028ed;color:#f3eedc;text-align:left;min-width:0;display:grid;gap:5px;min-height:98px}
+#tourChoices button:hover{background:#314c3d}#tourChoices b{font-size:11px;color:#ddbc7d}#tourChoices span{font-weight:720;font-size:15px}#tourChoices strong{font-size:11px;color:#e2c995}
+#tourRoomControls{position:absolute;bottom:93px;left:max(16px,4.5vw);right:max(16px,4.5vw);display:flex;gap:9px;justify-content:space-between;align-items:flex-end}
+.look-controls{display:flex;align-items:center;gap:7px}.look-controls span{font-size:12px;text-shadow:0 1px 4px #000}.look-controls button{font-size:18px}
+#tourFooter{z-index:2;padding:14px clamp(12px,3vw,28px);justify-content:space-between}#tourStatus{flex:1;text-align:center;font-size:11px}
+.tour-dialog-head{display:flex;gap:9px;justify-content:space-between;align-items:flex-start;background:#223c32;color:#f5ebd2;padding:15px clamp(12px,3vw,25px)}.tour-dialog-head h2{font-size:clamp(20px,4vw,30px);margin:4px 0 0}
+.journal-page{padding:15px 22px}.journal-page #noteList{padding-left:24px;max-height:225px;overflow:auto}.journal-page li time{font-size:11px;color:#5d6a57}.journal-page li p{margin:5px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+#noteText{width:100%;margin:5px 0 8px;padding:8px;color:#24392b;background:#fcfbf3;border:1px solid #b6bda1;border-radius:6px;font:inherit;resize:vertical}#noteForm label{display:block;font-weight:700}#noteSaved{display:inline-block;font-size:12px;margin:0 6px;color:#3c654d}
+@media(max-width:720px){#tourChoices{grid-template-columns:1fr 1fr;inset:auto 12px 71px;gap:6px}#tourChoices button{min-height:68px;padding:7px 9px;gap:3px}#tourChoices span{font-size:12px}#tourRoomControls{left:10px;right:10px;bottom:70px}.look-controls span{display:none}#tourFooter{padding:10px}.tour-button{padding:7px 8px;font-size:11px}.tour-top{padding:14px 10px}}
+
+
+
+#cabinetPin{position:absolute;z-index:2;transform:translate(-50%,-50%);box-shadow:0 5px 15px #192e2675;border-color:#ac8b54}
+
+#roomObjectMarkers{position:absolute;inset:0;pointer-events:none}
+#roomObjectMarkers button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;transition:opacity .13s;background:#1a3029ef;color:#f9e9c6;border-color:#d4b97b9c;font-size:12px;min-height:32px;padding:4px 8px}
+#deskActions{position:absolute;bottom:147px;right:max(16px,4.5vw);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;z-index:5;max-width:min(500px,92vw)}
+#tourRoomControls>div:last-child{display:flex;gap:5px}
+.reading-page,.registry-page{padding:15px 22px 18px;color:#263c30}.reading-page h3{margin:0;padding:8px 0;border-bottom:1px solid #c7c29c}
+.reading-page p,.registry-page p{line-height:1.55}.reader-nav{display:flex;align-items:center;justify-content:space-between;padding-top:7px}
+.registry-page label{display:block;font-weight:720;margin:4px 0 7px}.registry-page input{width:100%;border:1px solid #aebca6;background:#fffdf1;color:#273a2a;padding:8px 10px;border-radius:6px;font:inherit}
+#registryCount{font-size:12px;color:#5e6e58;margin:8px 0}.registry-page details{border:1px solid #c8cfb9;border-radius:5px;padding:9px 10px;margin:6px 0;background:#e8eadb}
+.registry-page details p{margin:6px 0}.registry-page summary{cursor:pointer}
+@media(max-width:720px){#deskActions{bottom:120px;right:10px}.tour-button{font-size:11px}#roomObjectMarkers button{font-size:10px}}
+
+
+#cabinetShelfMarkers{position:absolute;inset:0;pointer-events:none;z-index:3}#cabinetShelfMarkers button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;background:#241c14db;min-height:40px}#cabinetTray{position:absolute;bottom:146px;right:max(16px,4.5vw);z-index:4;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}#deskActions{z-index:6}#cabinetPin:focus-visible,#cabinetShelfMarkers button:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-width:720px){#cabinetTray{right:10px;bottom:118px}}
