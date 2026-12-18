@@ -47,10 +47,11 @@
   if(!permit)f.append(ce('p','Начать работу можно после подтверждения допуска в кабинете охраны труда.','flow-help'));
   body.append(f);
  }
- function evidenceSummary(body,s){
+ function evidenceSummary(body,s,force=false){
   const e=s.evidence;
-  if(!Array.isArray(e))return;
-  const group=section('Переданные документы');
+  if(!Array.isArray(e)&&!force)return;
+  const group=section('Переданные документы');group.id='inspectEvidence';
+  if(!Array.isArray(e)){group.append(ce('p','В деле пока нет переданных документов. Образец можно осмотреть без решения о приёмке.','flow-help'));body.append(group);return;}
   const list=ce('ul',null,'flow-evidence');
   for(const [id,label] of Object.entries(C.docLabels)){
    const li=ce('li',null,e.includes(id)?'present':'missing');
@@ -85,7 +86,7 @@
   sendBack.classList.add('flow-secondary');reason.onchange=refreshReturn;
   form.append(accept,field('Причина возврата',reason),sendBack);body.append(form);
  }
- function render(body,room,s,perform){
+ function render(body,room,s,perform,view='summary'){
   const a=s.assignment,chips=ce('div',null,'flow-chips');
   chips.append(fixedCard('Ответственный',a?.owner??'Не назначен'),fixedCard('Срок',a?C.dateLabel(a.due):'Не задан'),fixedCard('Принимает','Учебная служба контроля'));
   body.append(chips);
@@ -95,7 +96,10 @@
    if(s.process==='started'||s.process==='rework')evidence(body,s,perform);
    if(s.process==='done')body.append(ce('p',s.accept==='accepted'?'Результат принят службой контроля.':'Результат передан. До приёмки выполнение не считается принятым.','callout'));
    if(s.process==='done')evidenceSummary(body,s);
-  }else{evidenceSummary(body,s);inspect(body,s,perform)}
+  }else{
+   evidenceSummary(body,s,view==='docs');inspect(body,s,perform);
+   if(view==='docs')requestAnimationFrame(()=>body.querySelector('#inspectEvidence')?.scrollIntoView({block:'nearest'}));
+  }
  }
  window.KonturFlow={render};
 })();
