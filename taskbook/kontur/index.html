@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Контур · интерактивный шаблон ALSAT</title>
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tour.css?v=walk1"><link rel="stylesheet" href="close-up.css?v=desk1">
-<script defer src="vendor/babylon.js"></script><script defer src="cases.js?v=flow1"></script><script defer src="building.js"></script><script defer src="safety-finish.js?v=2"></script><script defer src="safety-room.js?v=flow1"></script><script defer src="flow-room.js?v=2"></script><script defer src="flow-ui.js?v=1"></script><script defer src="app.js?v=flow1"></script><script defer src="cabinet-scene.js"></script><script defer src="tour.js?v=flow1"></script>
-<link rel="stylesheet" href="flow.css?v=2"><link rel="stylesheet" href="guide.css?v=1"><script defer src="guide.js?v=flow1"></script>
+<script defer src="vendor/babylon.js"></script><script defer src="cases.js?v=flow1"></script><script defer src="building.js"></script><script defer src="safety-finish.js?v=2"></script><script defer src="safety-room.js?v=flow1"></script><script defer src="flow-room.js?v=2"></script><script defer src="flow-ui.js?v=1"></script><script defer src="economy.js?v=1"></script><script defer src="budget-room.js?v=2"></script><script defer src="app.js?v=econ1"></script><script defer src="cabinet-scene.js"></script><script defer src="tour.js?v=econ1"></script>
+<link rel="stylesheet" href="flow.css?v=2"><link rel="stylesheet" href="economy.css?v=1"><link rel="stylesheet" href="guide.css?v=1"><script defer src="guide.js?v=flow1"></script>
 </head>
 <body>
 <canvas id="world" tabindex="0" aria-label="Трёхмерное здание с четырьмя рабочими ветками"></canvas>
@@ -17,7 +17,7 @@
  <p class="eyebrow">ОДНО ДЕЛО · ЧЕТЫРЕ ВЕТКИ</p>
  <h1>Рабочий<br>офис в 3D</h1>
  <p>Четыре рабочих раздела в одном здании. Зайдите в кабинет или откройте его из меню.</p>
- <button type="button" class="primary" id="guideStart">Маршрут покупателя <span aria-hidden="true">→</span></button><a href="/#templates" class="alsat-catalog-return">К шаблонам ALSAT</a><button class="primary" id="enter">Начать прогулку <span aria-hidden="true">→</span></button><small class="caption">Два кабинета в 3D · четыре рабочих раздела</small>
+ <button type="button" class="primary" id="guideStart">Маршрут покупателя <span aria-hidden="true">→</span></button><a href="/#templates" class="alsat-catalog-return">К шаблонам ALSAT</a><button class="primary" id="enter">Начать прогулку <span aria-hidden="true">→</span></button><small class="caption">Три кабинета в 3D · четыре рабочих раздела</small>
 </section>
 <aside id="nav" aria-label="Перейти в раздел">
  <button data-room="safety"><strong>01</strong> Безопасность труда</button>
@@ -52,6 +52,9 @@
 
 <div id="flowRoomActions" role="group" aria-label="Дело в кабинете задач" hidden>
  <button type="button" id="flowOpenCase">Дело № 001</button><button type="button" id="flowOpenReview">Приёмка</button>
+</div>
+<div id="budgetRoomActions" role="group" aria-label="Учёт расходов в кабинете экономики" hidden>
+ <button type="button" id="budgetOpenSummary">План и факт</button><button type="button" id="budgetOpenPayment">Контроль оплаты</button>
 </div>
 <div id="crosshair" class="hidden" aria-hidden="true"></div>
 <div id="notices" role="status" class="hidden"></div>
