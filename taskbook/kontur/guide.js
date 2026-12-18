@@ -12,6 +12,7 @@
   get('guideTitle').textContent=title;get('guideCopy').textContent=copy;
   next.textContent=text;next.onclick=action;
   get('guideCatalog').hidden=step!==4;
+  get('guideFlow').hidden=step!==4;
  }
  function start(){
   if(step)return;

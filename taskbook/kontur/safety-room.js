@@ -300,6 +300,7 @@ window.buildSafetyRoom=({B,scene,box,m,surface,label,wood,walnut,trim,bronze,pap
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  let opened=false;
  return {
+  finish:F,
   anchor:{x:px,face},
   desk:{x:x+.055,z},
   selectDesk(kind){deskSelected=kind},

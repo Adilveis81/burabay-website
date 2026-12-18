@@ -151,7 +151,7 @@ function hall(){
 function enter(id){
  clearDesk();const r=rooms[id];if(!r){hall();return}
  show();location=id;source=null;motion=null;optedAtCabinet=false;camera=null;openness=roomState(id).open?1:0;shotKey='';format();let token=++rev;direction=0;pitch=0;
- E('walkSafety').hidden=id!=='safety'||!window.DemoWork.canEnterSafety();
+ E('walkSafety').hidden=!(id==='safety'&&window.DemoWork.canEnterSafety()||id==='flow'&&window.DemoWork.canEnterFlow());
  E('tourChoices').hidden=true;E('tourRoomControls').hidden=false;
  canvas.hidden=true;E('cabinetPin').hidden=true;let fb=E('panoFallback');fb.hidden=false;fb.src='panos/'+r.photo;fb.alt='Панорама кабинета «'+r.name+'»';
  lockLog('Загружаю обзор кабинета…');
@@ -229,7 +229,7 @@ E('cabinetShelfMarkers').querySelectorAll('button').forEach(el=>el.onclick=()=>{
 E('tourBack').onclick=hall;
 E('tourExit').onclick=hide;
 E('tourDraft').onclick=()=>{hide();window.DemoWork.walk()};
-E('walkSafety').onclick=()=>{if(window.DemoWork.canEnterSafety()){hide();window.DemoWork.enterSafety()}};
+E('walkSafety').onclick=()=>{const work=window.DemoWork;if(location==='flow'&&work.canEnterFlow()){hide();work.enterFlow()}else if(location==='safety'&&work.canEnterSafety()){hide();work.enterSafety()}};
 E('lookLeft').onclick=()=>move(-.55,0);
 E('lookRight').onclick=()=>move(.55,0);
 window.addEventListener('resize',redraw);
@@ -340,6 +340,10 @@ window.KonturTour={isActive:()=>active,enter,hall,hide,useObject:(id,kind,code)=
  else route(kind);
 }};
 const viewParams=new URLSearchParams(window.location.search);
+if(viewParams.get('view')==='flow3d'){
+ if(!window.DemoWork.enterFlow())enter('flow');
+ if(viewParams.get('detail')==='case')window.DemoWork.open('flow');
+}
 if(viewParams.get('view')==='safety3d'){
  if(viewParams.get('detail')==='desk'&&window.DemoWork.showDesk())return;
  if(viewParams.get('detail')==='cabinet'&&window.DemoWork.showCabinet())return;

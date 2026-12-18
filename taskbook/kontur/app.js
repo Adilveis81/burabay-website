@@ -9,8 +9,8 @@ const rooms=[
  {id:'inspect',name:'Контроль и приёмка',short:'ПРОВЕРКА РЕЗУЛЬТАТА',plane:9,x:21.95,into:-1,color:'#845746'}
 ];
 const key='alsat-kontur-demo-case-1';
-let state=C.initial(), checklist=[], current, inWalk=false, sceneReady=false;
-try {let v=JSON.parse(localStorage.getItem(key)||'null'); if(v&&Array.isArray(v.history)&&typeof v.safety==='string')state=v;} catch{}
+let state=C.initial(), current, inWalk=false, sceneReady=false;
+try {let v=JSON.parse(localStorage.getItem(key)||'null'); if(v&&Array.isArray(v.history)&&typeof v.safety==='string')state={...C.initial(),...v};} catch{}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{}};
 const modalOpen=()=>!!document.querySelector("dialog[open]");
 const notice=t=>{$('notices').textContent=t;$('notices').classList.remove('hidden')};
@@ -18,10 +18,11 @@ const names={todo:'Ожидает',approved:'Подтверждён',started:'В
 const e=(name,txt,cls)=>{const n=document.createElement(name);if(txt)n.textContent=txt;if(cls)n.className=cls;return n;};
 function append(p,...items){items.forEach(n=>p.append(n));return p}
 function button(text,fn,cls){const btn=e('button',text,cls);btn.type='button';btn.onclick=fn;return btn}
-function open(room) {current=room;checklist=[];render();if(!$('panel').open)$('panel').showModal();caseChanged()}
+function open(room) {current=room;render();if(!$('panel').open)$('panel').showModal();caseChanged()}
 function caseChanged(){window.dispatchEvent(new CustomEvent('kontur:case',{detail:{room:current,safety:state.safety}}))}
 function render() {
  const room=rooms.find(r=>r.id===current);if(!room)return;
+ $('panel').dataset.room=current;
  const content=$('panelInside');content.replaceChildren();
  const hd=e('div',null,'dhead');hd.append(append(e('div'),e('small','КОНТУР · УЧЕБНОЕ ДЕЛО № 001'),e('h2',room.name)));
  hd.lastChild.lastChild.id='panelTitle';hd.append(button('Закрыть',()=>$('panel').close()));content.append(hd);
@@ -33,27 +34,17 @@ function render() {
  [['Допуск',state.safety],['Исполнение',state.process],['Приёмка',state.accept]].forEach(([k,v])=>facts.append(append(e('div'),e('small',k),e('strong',names[v]))));
  body.append(facts);
  const controls=e('div',null,'actions');
- function step(a,label,secondary=false){
-  const b=button(label,()=>{
-   const next=C.action(state,a,checklist);
-   if(next){state=next;checklist=[];save();render();caseChanged()}
-  },secondary?'secondary':null);
-  b.dataset.action=a;
-  b.disabled=!C.can(state,a,checklist);
-  controls.append(b);
+ function perform(a,v={}){
+  const next=C.action(state,a,v);
+  if(next){state=next;save();flowRoom?.update(state);render();caseChanged()}
  }
+ function step(a,label){const b=button(label,()=>perform(a));b.dataset.action=a;b.disabled=!C.can(state,a);controls.append(b)}
  if(current==='safety'){
   body.append(e('p','Условия допуска фиксируются отдельно. В учебном примере ответственный подтверждает меры безопасности до начала работ.'));
   step('approve','Подтвердить учебный допуск');
   if(state.safety==='approved')body.append(e('p','Допуск подтверждён. Можно перейти к задачам.','callout'));
  }
- if(current==='flow'){
-  body.append(e('p','Ответственный: учебная техслужба. Этапы: согласование, поставка, выполнение, проверка результата.'));
-  if(state.process==='todo'){step('start','Начать работу');if(state.safety==='todo')body.append(e('p','Сначала отметьте учебный допуск в разделе безопасности.','callout'))}
-  if(state.process==='started'){step('finish','Завершить работу');body.append(e('p','Передадим результат на приёмку, но он ещё не будет считаться принятым.','callout'))}
-  if(state.process==='rework'){step('rework','Отметить устранение замечания');body.append(e('p','Приёмка вернула результат из-за недостающего паспорта изделия.','callout warning'))}
-  if(state.process==='done')body.append(e('p',state.accept==='accepted'?'Работа завершена и принята.':'Работа завершена. Требуется отдельная приёмка.','callout'));
- }
+ if(current==='flow'||current==='inspect')window.KonturFlow.render(body,current,state,perform);
  if(current==='budget'){
   const f=e('div',null,'facts');
   [['План расходов','1 250 000 ₸'],['Учебный факт','1 100 000 ₸'],['Ниже плана','150 000 ₸']].forEach(([k,v])=>f.append(append(e('div'),e('small',k),e('strong',v))));
@@ -61,36 +52,25 @@ function render() {
   body.append(e('p',state.pay==='paid'?'Учебная оплата отмечена. Перевода денег не было.':'Расчёт ожидает отметки. Кнопка не проводит платежи.','callout'));
   if(state.pay!=='paid')step('pay','Отметить учебную оплату');
  }
- if(current==='inspect'){
-  if(state.accept==='accepted')body.append(e('p','Результат принят по трем проверкам. Оплата не меняется автоматически.','callout'));
-  else if(state.accept==='rejected')body.append(e('p','Недостаёт паспорта изделия. Ветка задач ждёт устранения замечания; приёмка — повторной проверки.','callout warning'));
-  else if(state.process!=='done')body.append(e('p','Проверку можно отметить после завершения работ в ветке задач.','callout'));
-  else{
-   body.append(e('p','Отметьте подтверждённые позиции или зафиксируйте учебное отклонение.'));
-   [['spec','Модель соответствует спецификации'],['quantity','Количество и комплектность подтверждены'],['docs','Паспорт изделия и документы в наличии']].forEach(([v,label])=>{
-    const row=e('label',null,'check'), box=e('input');box.type='checkbox';box.checked=checklist.includes(v);
-    box.onchange=()=>{checklist=box.checked?[...checklist,v]:checklist.filter(x=>x!==v);const a=controls.querySelector('[data-action=accept]'); if(a)a.disabled=!C.can(state,'accept',checklist);};
-    row.append(box,e('span',label));body.append(row)
-   });
-   step('reject','Зафиксировать: нет паспорта',true);step('accept','Принять результат');
-  }
- }
  if(controls.children.length)body.append(controls);
- const other=e('div');rooms.filter(r=>r.id!==room.id).forEach(r=>other.append(button(r.name,()=>go(r.id,true),'switch')));body.append(other);
+ const other=e('div');rooms.filter(r=>r.id!==room.id).forEach(r=>other.append(button(r.name,()=>window.KonturTour?.isActive()?open(r.id):go(r.id,true),'switch')));body.append(other);
  const log=e('details');log.append(e('summary','История дела · '+state.history.length));
- const list=e('ol');state.history.forEach(v=>list.append(e('li',v.label)));log.append(list);body.append(log);content.append(body);
+ const list=e('ol');state.history.forEach(v=>{const li=e('li',v.label);if(['flow','inspect'].includes(current)&&!isNaN(new Date(v.at))){const t=e('time',new Intl.DateTimeFormat('ru',{dateStyle:'short',timeStyle:'short'}).format(new Date(v.at)));t.dateTime=v.at;li.append(t)}list.append(li)});log.append(list);body.append(log);content.append(body);
 }
 $('panel').addEventListener('close',()=>{if(sceneReady&&!closeView)$('world').focus()});
 $('panel').addEventListener('pointerdown',ev=>{if(ev.target===$('panel'))$('panel').close()});
-$('reset').onclick=()=>{if(confirm('Сбросить все отметки учебного дела?')){state=C.initial();checklist=[];save();if($('panel').open)render();goHall()}};
+$('reset').onclick=()=>{if(confirm('Сбросить все отметки учебного дела?')){state=C.initial();save();flowRoom?.update(state);if($('panel').open)render();goHall()}};
 $('hall').onclick=goHall;
-$('designView').onclick=()=>{leaveClose(false);if($('panel').open)$('panel').close();inWalk=false;document.body.classList.remove('walking','walk-safety','sections-open');$('walkingSections').hidden=true;$('walkingSections').setAttribute('aria-expanded','false');$('intro').classList.remove('hidden');$('crosshair').classList.add('hidden');$('touch').classList.add('hidden');$('prompt').classList.add('hidden');pressed.clear();};
+$('designView').onclick=()=>{leaveClose(false);if($('panel').open)$('panel').close();inWalk=false;document.body.classList.remove('walking','walk-safety','walk-flow','sections-open');$('walkingSections').hidden=true;$('walkingSections').setAttribute('aria-expanded','false');$('intro').classList.remove('hidden');$('crosshair').classList.add('hidden');$('touch').classList.add('hidden');$('prompt').classList.add('hidden');pressed.clear();};
 document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>go(b.dataset.room,true));
 $('enter').onclick=walk;
-let engine,scene,cam,safetyRoom,closeView=false,closeTarget='cabinet',closeBlend=0;let pos={x:16,z:3.3,yaw:0,pitch:0};
+let engine,scene,cam,safetyRoom,flowRoom,closeView=false,closeTarget='cabinet',closeBlend=0;let pos={x:16,z:3.3,yaw:0,pitch:0};
 function walk(){inWalk=true;document.body.classList.add('walking');$('intro').classList.add('hidden');if(sceneReady)$('crosshair').classList.remove('hidden');if(sceneReady&&touchMode)$('touch').classList.remove('hidden');if(sceneReady)$('world').focus()}
 function point(x,z,yaw){leaveClose(false);pos={x,z,yaw,pitch:0};if(cam){cam.position.x=x;cam.position.z=z;cam.rotation.y=yaw}}
 function go(id,modal){if(modal&&window.KonturTour?.isActive()){if($('panel').open)$('panel').close();window.KonturTour.enter(id);return}const r=rooms.find(q=>q.id===id);if(!r)return;walk();if(sceneReady){doorState[id]=true;point(r.x,r.plane+r.into*1.6,r.into===1?0:Math.PI)}if(modal)open(id)}
+function enterFlow(){if(!flowRoom)return false;go('flow',false);point(flowRoom.entry.x,flowRoom.entry.z,0);return true}
+$('flowOpenCase').onclick=()=>open('flow');
+$('flowOpenReview').onclick=()=>open('inspect');
 function goHall(){if($('panel').open)$('panel').close();point(16,3.3,0);$('prompt').classList.add('hidden')}
 const pressed=new Set(), doorState={}, hinges={}, hotspots=[], barriers=[];
 const obstacles=rooms.flatMap((r,i)=>{const a=G.sections[i],x=a.x+a.w/2,z=r.plane+r.into*5.9;return [
@@ -179,6 +159,11 @@ function mk3d(){
     obstacles.splice(0,3,...safetyRoom.obstacles);
     return;
    }
+   if(i===1&&window.buildFlowRoom&&safetyRoom?.finish){
+    flowRoom=window.buildFlowRoom({B,scene,box,m,surface,label,light,trim,room:r,spots:hotspots,finish:safetyRoom.finish});
+    flowRoom.update(state);obstacles.splice(safetyRoom.obstacles.length,3,...flowRoom.obstacles);
+    return;
+   }
    const sect=G.sections[i],fl=m(r.id+'-floor',r.color);
    box(r.name,sect.x+sect.w/2,-.02,sect.y+sect.h/2,sect.w,.045,sect.h,fl);
    const x=sect.x+sect.w/2, z=r.plane+r.into*5.9;
@@ -217,11 +202,15 @@ function hitWall(x,z) {
  const R=.245;
  if(x<R||z<R||x>G.width-R||z>G.depth-R)return true;
  const block=barriers.some(w=> (w.axis==='x'?Math.abs(z-w.p)<R+w.t/2 && x>w.a-R && x<w.b+R:Math.abs(x-w.p)<R+w.t/2 && z>w.a-R && z<w.b+R));
- return block||safetyRoom?.collide(x,z,R)||obstacles.some(([ox,oz,w,d])=>Math.abs(x-ox)<R+w/2&&Math.abs(z-oz)<R+d/2)||rooms.some(r=>!doorState[r.id]&&Math.abs(z-r.plane)<R+.04&&Math.abs(x-r.x)<.85+R);
+ return block||safetyRoom?.collide(x,z,R)||flowRoom?.collide(x,z,R)||obstacles.some(([ox,oz,w,d])=>Math.abs(x-ox)<R+w/2&&Math.abs(z-oz)<R+d/2)||rooms.some(r=>!doorState[r.id]&&Math.abs(z-r.plane)<R+.04&&Math.abs(x-r.x)<.85+R);
 }
 function eligible(h){
  if(safetyRoom&&!safetyRoom.isVisible(h))return false;
- if(h.kind!=='door'&&h.room.id==='safety'&&pos.z<13.20)return false;
+ if(h.kind!=='door'&&h.room.id==='safety'&&(pos.z<13.20||pos.x>=16))return false;
+ if(h.room.id==='flow'&&h.kind!=='door'){
+  if(pos.z<13.20||pos.x<=16)return false;
+  if(flowRoom&&!flowRoom.visible(h))return false;
+ }
  return true;
 }
 function nearest(){
@@ -308,13 +297,15 @@ function activate(h){
   return;
  }
  if(h.kind==='cabinet'){safetyRoom.toggle();return}
+ if(h.kind==='flowCabinet'){flowRoom.toggle();return}
+ if(h.kind==='flowCase'){pressed.clear();open('flow');return}
  if(h.kind==='desk'){open(h.room.id);return}
  pressed.clear();window.KonturTour?.useObject(h.room.id,h.kind,h.code);
 }
 function interact(){if(!inWalk){walk();return}activate(nearest())}
 function tick(dt){
  rooms.forEach(r=>{const h=hinges[r.id];if(h){let to=doorState[r.id]?-r.into*1.29:0;h.rotation.y+=(to-h.rotation.y)*Math.min(1,dt*10)}});
- safetyRoom?.tick(dt);
+ safetyRoom?.tick(dt);flowRoom?.tick(dt);
  if(inWalk&&!modalOpen()&&!closeView&&closeBlend<.01){
   let f=+(pressed.has('KeyW')||pressed.has('ArrowUp'))-+(pressed.has('KeyS')||pressed.has('ArrowDown'));
   let s=+(pressed.has('KeyD')||pressed.has('ArrowRight'))-+(pressed.has('KeyA')||pressed.has('ArrowLeft'));
@@ -330,9 +321,13 @@ function tick(dt){
  }else $('prompt').classList.add('hidden');
  const inSafety=!!safetyRoom&&inWalk&&pos.z>13.14&&pos.x<15.9;
  document.body.classList.toggle('walk-safety',inSafety);
- if($('walkingSections').hidden===inSafety){
-  $('walkingSections').hidden=!inSafety;
-  if(!inSafety){document.body.classList.remove('sections-open');$('walkingSections').setAttribute('aria-expanded','false')}
+ const inFlow=!!flowRoom&&inWalk&&pos.z>13.14&&pos.x>16.12;
+ document.body.classList.toggle('walk-flow',inFlow);
+ $('flowRoomActions').hidden=!inFlow||modalOpen();
+ const hasSections=inSafety||inFlow;
+ if($('walkingSections').hidden===hasSections){
+  $('walkingSections').hidden=!hasSections;
+  if(!hasSections){document.body.classList.remove('sections-open');$('walkingSections').setAttribute('aria-expanded','false')}
  }
  if(cam){
   const to=closeView?1:0;
@@ -502,5 +497,5 @@ function software3d(){
 
 
 try{mk3d();document.body.dataset.engine='webgl'}catch(err){console.warn('WebGL scene unavailable',err);try{software3d()}catch(err2){notice('3D недоступно на этом устройстве. Откройте любой раздел из списка.');$('enter').textContent='Перейти к разделам';console.warn(err2.message)}}
-window.DemoWork={open,walk,canEnterSafety:()=>!!safetyRoom,enterSafety:()=>{if(!safetyRoom)return false;go('safety',false);return true},showCabinet:()=>{if(!safetyRoom)return false;go('safety',false);const c=safetyRoom.anchor;point(c.x,c.face-2.28,0);return enterClose(true)},showDesk:()=>{if(!safetyRoom)return false;go('safety',false);const d=safetyRoom.desk;point(d.x,d.z-2.24,0);return enterClose(true,'desk')},closeTarget:()=>closeView?closeTarget:null,isWalking:()=>inWalk,history:()=>state.history.map(x=>x.label)};
+window.DemoWork={open,walk,canEnterSafety:()=>!!safetyRoom,canEnterFlow:()=>!!flowRoom,enterFlow,enterSafety:()=>{if(!safetyRoom)return false;go('safety',false);return true},showCabinet:()=>{if(!safetyRoom)return false;go('safety',false);const c=safetyRoom.anchor;point(c.x,c.face-2.28,0);return enterClose(true)},showDesk:()=>{if(!safetyRoom)return false;go('safety',false);const d=safetyRoom.desk;point(d.x,d.z-2.24,0);return enterClose(true,'desk')},closeTarget:()=>closeView?closeTarget:null,isWalking:()=>inWalk,history:()=>state.history.map(x=>x.label)};
 })();
