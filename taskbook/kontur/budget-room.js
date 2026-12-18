@@ -54,7 +54,7 @@
    const out=E.report(),a=largeTex.getContext(),p=payTex.getContext(),pay=E.payStatus(s);
    a.fillStyle='#1d312c';a.fillRect(0,0,1536,564);
    a.fillStyle='#ddc297';a.font='700 28px system-ui';a.fillText('КОНТУР / ЭКОНОМИКА  ·  УЧЕБНОЕ ДЕЛО № 001',61,55);
-   a.fillStyle='#fff1d6';a.font='700 67px system-ui';a.fillText('Замена насоса',60,147);
+   a.fillStyle='#fff1d6';a.font='700 67px system-ui';a.fillText('Работы по заявке',60,147);
    for(const [i,[title,num,sub]] of [['План',out.plan,'БЮДЖЕТ'],['Факт',out.actual,'РАСХОДЫ'],['Остаток',out.variance,'НЕ ПРИБЫЛЬ']].entries()){
     const xx=60+i*476;
     a.fillStyle=i===2?'#3c5241':'#304940';a.fillRect(xx,210,459,235);

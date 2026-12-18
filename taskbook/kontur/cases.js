@@ -3,9 +3,16 @@
 })(globalThis,function(){
  const assignees=['Техническая служба','Ремонтная бригада'];
  const docs=['act','passport'];
- const reasons={passport:'Не приложен паспорт насоса',spec:'Уточнить соответствие спецификации',quantity:'Уточнить комплектность'};
- const docLabels={act:'Акт выполненных работ',passport:'Паспорт насоса'};
+ const reasons={passport:'Не приложен паспорт изделия',spec:'Уточнить соответствие спецификации',quantity:'Уточнить комплектность'};
+ const docLabels={act:'Акт выполненных работ',passport:'Паспорт изделия'};
  const initial=()=>({safety:'todo',process:'todo',accept:'todo',pay:'todo',assignment:null,evidence:null,returned:null,history:[]});
+ function restore(v){
+  const state={...initial(),...v};
+  const adapt=x=>typeof x==='string'?x.replace(/паспорт\s+насоса/giu,m=>m[0]+'аспорт изделия'):x;
+  state.history=state.history.map(row=>({...row,label:adapt(row.label)}));
+  if(state.returned?.code==='passport')state.returned={...state.returned,reason:reasons.passport};
+  return state;
+ }
  const distinct=v=>Array.isArray(v)?[...new Set(v.filter(x=>docs.includes(x)))]:[];
  const fixedDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
  const dateLabel=v=>fixedDate(v)?v.split('-').reverse().join('.'):String(v||'');
@@ -44,5 +51,5 @@
   n.history=[...s.history,{action:a,label,at}];
   return n;
  }
- return {initial,assignees,docLabels,reasons,dateLabel,can,action,hasPassport};
+ return {initial,restore,assignees,docLabels,reasons,dateLabel,can,action,hasPassport};
 });

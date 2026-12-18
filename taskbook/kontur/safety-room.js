@@ -115,7 +115,7 @@ window.buildSafetyRoom=({B,scene,box,m,surface,label,wood,walnut,trim,bronze,pap
   c.fillStyle='#f1ebdd';c.textAlign='left';c.font='700 35px system-ui';c.fillText('КОНТУР  /  ОХРАНА ТРУДА',90,78);
   c.fillStyle='#32453c';c.fillRect(58,174,905,286);
   c.fillStyle='#ddc8a0';c.font='600 32px system-ui';c.fillText('УЧЕБНОЕ ДЕЛО',103,254);
-  c.fillStyle='#fff9ee';c.font='700 74px system-ui';c.fillText('Замена насоса',103,365);
+  c.fillStyle='#fff9ee';c.font='700 74px system-ui';c.fillText('Работы по заявке',103,365);
   c.font='500 34px system-ui';c.fillStyle='#d0dbd4';c.fillText('№ 001   ·   Допуск и риски',103,420);
   for(const [j,title] of ['Проверка условий','Карта работ','Регистрация допуска'].entries()){
    const y=508+j*104;c.fillStyle='#21312c';c.fillRect(58,y,905,88);

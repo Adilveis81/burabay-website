@@ -5,7 +5,7 @@
 })(globalThis,()=>{
  "use strict";
  const ledger=Object.freeze([
-  Object.freeze({id:'eq',title:'Оборудование',detail:'Насос К‑01',plan:850000,actual:770000}),
+  Object.freeze({id:'eq',title:'Оборудование',detail:'По учебной заявке',plan:850000,actual:770000}),
   Object.freeze({id:'work',title:'Работы',detail:'Монтаж и проверка',plan:250000,actual:230000}),
   Object.freeze({id:'sup',title:'Материалы',detail:'Комплект и расходники',plan:150000,actual:100000})
  ]);

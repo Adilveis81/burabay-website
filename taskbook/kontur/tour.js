@@ -275,7 +275,7 @@ const guide={
 };
 const registers={
  safety:[['БТ-01','Риски и меры','Учебный список рисков и согласованных мер до работ.'],['БТ-02','Условия допуска','Дело № 001 и контроль допуска.'],['БТ-03','Замечания','Проверки и открытия на доработку.']],
- flow:[['ПР-01','Поручения','Учебное дело № 001 «Замена насоса».'],['ПР-02','Этапы работы','Исполнение, завершение и доработка.'],['ПР-03','История','Зафиксированные действия по делу.']],
+ flow:[['ПР-01','Поручения','Учебное дело № 001 «Работы по заявке».'],['ПР-02','Этапы работы','Исполнение, завершение и доработка.'],['ПР-03','История','Зафиксированные действия по делу.']],
  budget:[['ЭК-01','План расходов','Учебный бюджет: 1 250 000 ₸.'],['ЭК-02','Фактические расходы','Учебный факт: 1 100 000 ₸; отклонение: 150 000 ₸ ниже плана.'],['ЭК-03','Отметки оплаты','Состояние учебной оплаты смотрите в карточке дела.']],
  inspect:[['КП-01','Требования','Модель, количество, комплектность и обязательные документы.'],['КП-02','Замечания','Отклонения и сведения об их устранении.'],['КП-03','Приёмка','Учебное решение о соответствии и история действий.']]
 };
@@ -342,9 +342,8 @@ window.KonturTour={isActive:()=>active,enter,hall,hide,useObject:(id,kind,code)=
 const viewParams=new URLSearchParams(window.location.search);
 if(viewParams.get('view')==='inspect3d'){
  const work=window.DemoWork;
- if(viewParams.get('detail')==='sample'&&work.showInspect())return;
  if(!work.enterInspect())enter('inspect');
- if(viewParams.get('detail')==='sample'||viewParams.get('detail')==='case')work.open('inspect',viewParams.get('detail')==='sample'?'docs':'summary');
+ if(['sample','docs','case'].includes(viewParams.get('detail')))work.open('inspect',viewParams.get('detail')==='case'?'summary':'docs');
 }
 if(viewParams.get('view')==='budget3d'){
  if(!window.DemoWork.enterBudget())enter('budget');

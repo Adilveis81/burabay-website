@@ -51,7 +51,7 @@
    const c=dt.getContext(),r=s.accept==='accepted',waiting=s.process==='done'&&!r,returned=s.process==='rework';
    c.fillStyle='#192e34';c.fillRect(0,0,1536,576);
    c.fillStyle='#e1c991';c.font='700 27px system-ui';c.fillText('КОНТУР / ЗАДАЧИ И ПРОЦЕССЫ',63,61);
-   c.font='700 56px system-ui';c.fillStyle='#fff0d5';c.fillText('№ 001   Замена насоса',64,145);
+   c.font='700 56px system-ui';c.fillStyle='#fff0d5';c.fillText('№ 001   Работы по заявке',64,145);
    const stage=[
     ['01','Назначение',s.assignment?.owner??'Не назначено',!!s.assignment],
     ['02','Исполнение',returned?'На доработке':s.process==='started'?'В работе':s.process==='done'?'Передано':'Ожидает',s.process==='done'],
@@ -81,7 +81,7 @@
   b('Монитор задач · стойка',monitor.x,1.101,Z+.32,.06,.39,.065,matte);
   pick(soft('Монитор задач · корпус',monitor.x,1.41,Z+.275,1.03,.563,.061,matte,.025),monitor);
   const mt=new B.DynamicTexture('Монитор · дело № 001',{width:1024,height:576},scene,true);
-  const mc=mt.getContext();mc.fillStyle='#183138';mc.fillRect(0,0,1024,576);mc.fillStyle='#d6ba8b';mc.font='700 36px system-ui';mc.fillText('КОНТУР · ДЕЛО № 001',65,104);mc.fillStyle='#fff3dc';mc.font='700 72px system-ui';mc.fillText('Замена насоса',60,265);
+  const mc=mt.getContext();mc.fillStyle='#183138';mc.fillRect(0,0,1024,576);mc.fillStyle='#d6ba8b';mc.font='700 36px system-ui';mc.fillText('КОНТУР · ДЕЛО № 001',65,104);mc.fillStyle='#fff3dc';mc.font='700 72px system-ui';mc.fillText('Работы по заявке',60,265);
   mc.fillStyle='#c1d7d2';mc.font='500 39px system-ui';mc.fillText('Исполнитель · срок · документы',65,373);
   mc.fillStyle='#dbb860';mc.font='700 30px system-ui';mc.fillText('ОТКРЫТЬ КАРТОЧКУ',65,481);mt.update();
   const mm=new B.StandardMaterial('Монитор задач · дисплей',scene);mm.disableLighting=true;mm.diffuseTexture=mt;mm.emissiveTexture=mt;mm.emissiveColor=new B.Color3(.42,.42,.40);mm.specularColor=B.Color3.Black();

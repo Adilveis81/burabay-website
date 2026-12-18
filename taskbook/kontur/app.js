@@ -10,7 +10,7 @@ const rooms=[
 ];
 const key='alsat-kontur-demo-case-1';
 let state=C.initial(), current, budgetView, reviewView, inWalk=false, sceneReady=false;
-try {let v=JSON.parse(localStorage.getItem(key)||'null'); if(v&&Array.isArray(v.history)&&typeof v.safety==='string')state={...C.initial(),...v};} catch{}
+try {let v=JSON.parse(localStorage.getItem(key)||'null'); if(v&&Array.isArray(v.history)&&typeof v.safety==='string')state=C.restore(v);} catch{}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{}};
 const modalOpen=()=>!!document.querySelector("dialog[open]");
 const notice=t=>{$('notices').textContent=t;$('notices').classList.remove('hidden')};
@@ -29,7 +29,7 @@ function render() {
  if(current==='safety'&&!(closeView&&closeTarget==='desk')){const pic=e('img',null,'dcover');pic.src='gallery/safety.webp';pic.alt='Фотореалистичный эскиз класса: оливковый диван, учебные столы и стенды.';content.append(pic,e('div','Эскиз интерьера · учебная сцена','dcaption'));}
 
  const body=e('div',null,'dcontent');
- body.append(e('p','Замена насоса · вымышленные данные','meta'));
+ body.append(e('p','Работы по заявке · вымышленные данные','meta'));
  const facts=e('div',null,'facts');
  [['Допуск',state.safety],['Исполнение',state.process],['Приёмка',state.accept]].forEach(([k,v])=>facts.append(append(e('div'),e('small',k),e('strong',names[v]))));
  body.append(facts);
@@ -55,12 +55,12 @@ $('panel').addEventListener('close',()=>{if(sceneReady&&!closeView)$('world').fo
 $('panel').addEventListener('pointerdown',ev=>{if(ev.target===$('panel'))$('panel').close()});
 $('reset').onclick=()=>{if(confirm('Сбросить все отметки учебного дела?')){state=C.initial();save();flowRoom?.update(state);budgetRoom?.update(state);inspectRoom?.update(state);if($('panel').open)render();goHall()}};
 $('hall').onclick=goHall;
-$('designView').onclick=()=>{leaveClose(false);leaveInspect(false);if($('panel').open)$('panel').close();inWalk=false;document.body.classList.remove('walking','walk-safety','walk-flow','walk-budget','walk-inspect','sections-open');$('walkingSections').hidden=true;$('walkingSections').setAttribute('aria-expanded','false');$('intro').classList.remove('hidden');$('crosshair').classList.add('hidden');$('touch').classList.add('hidden');$('prompt').classList.add('hidden');pressed.clear();};
+$('designView').onclick=()=>{leaveClose(false);if($('panel').open)$('panel').close();inWalk=false;document.body.classList.remove('walking','walk-safety','walk-flow','walk-budget','walk-inspect','sections-open');$('walkingSections').hidden=true;$('walkingSections').setAttribute('aria-expanded','false');$('intro').classList.remove('hidden');$('crosshair').classList.add('hidden');$('touch').classList.add('hidden');$('prompt').classList.add('hidden');pressed.clear();};
 document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>go(b.dataset.room,true));
 $('enter').onclick=walk;
-let engine,scene,cam,safetyRoom,flowRoom,budgetRoom,inspectRoom,inspectLook=false,inspectBlend=0,closeView=false,closeTarget='cabinet',closeBlend=0;let pos={x:16,z:3.3,yaw:0,pitch:0};
+let engine,scene,cam,safetyRoom,flowRoom,budgetRoom,inspectRoom,closeView=false,closeTarget='cabinet',closeBlend=0;let pos={x:16,z:3.3,yaw:0,pitch:0};
 function walk(){inWalk=true;document.body.classList.add('walking');$('intro').classList.add('hidden');if(sceneReady)$('crosshair').classList.remove('hidden');if(sceneReady&&touchMode)$('touch').classList.remove('hidden');if(sceneReady)$('world').focus()}
-function point(x,z,yaw){leaveClose(false);leaveInspect(false);pos={x,z,yaw,pitch:0};if(cam){cam.position.x=x;cam.position.z=z;cam.rotation.y=yaw}}
+function point(x,z,yaw){leaveClose(false);pos={x,z,yaw,pitch:0};if(cam){cam.position.x=x;cam.position.z=z;cam.rotation.y=yaw}}
 function go(id,modal){if(modal&&window.KonturTour?.isActive()){if($('panel').open)$('panel').close();window.KonturTour.enter(id);return}const r=rooms.find(q=>q.id===id);if(!r)return;walk();if(sceneReady){doorState[id]=true;point(r.x,r.plane+r.into*1.6,r.into===1?0:Math.PI)}if(modal)open(id)}
 function enterFlow(){if(!flowRoom)return false;go('flow',false);point(flowRoom.entry.x,flowRoom.entry.z,0);return true}
 $('flowOpenCase').onclick=()=>open('flow');
@@ -69,30 +69,8 @@ function enterBudget(){if(!budgetRoom)return false;go('budget',false);point(budg
 $('budgetOpenSummary').onclick=()=>open('budget');
 $('budgetOpenPayment').onclick=()=>open('budget','payment');
 function enterInspect(){if(!inspectRoom)return false;go('inspect',false);point(inspectRoom.entry.x,inspectRoom.entry.z,Math.PI);return true}
-function lookInspect(force=false){
- if(inspectLook||!inspectRoom||modalOpen())return false;
- leaveClose(false);inspectLook=true;pressed.clear();document.body.classList.add('inspect-look');
- $('inspectOverlay').hidden=false;$('inspectRoomActions').hidden=true;
- if(force||reducedView.matches)inspectBlend=1;
- $('inspectBack').focus({preventScroll:true});return true;
-}
-function leaveInspect(animate=true){
- if(!inspectLook&&!inspectBlend)return;
- inspectLook=false;pressed.clear();if(!animate||reducedView.matches)inspectBlend=0;
- $('inspectOverlay').hidden=true;document.body.classList.remove('inspect-look');
- if(animate&&inWalk)$('world').focus({preventScroll:true});
-}
-function rotateInspect(dir){
- if(!inspectLook||modalOpen())return;
- const a=inspectRoom.rotate(dir);$('inspectAngle').textContent='Поворот образца: '+a+'°';
-}
-$('inspectBack').onclick=()=>leaveInspect();
-$('inspectLeft').onclick=()=>rotateInspect(-1);
-$('inspectRight').onclick=()=>rotateInspect(1);
-$('inspectOpenSample').onclick=()=>lookInspect();
+$('inspectOpenDocs').onclick=()=>open('inspect','docs');
 $('inspectOpenCase').onclick=()=>open('inspect');
-$('inspectOverlayCase').onclick=()=>open('inspect');
-$('inspectOverlayDocs').onclick=()=>open('inspect','docs');
 function goHall(){if($('panel').open)$('panel').close();point(16,3.3,0);$('prompt').classList.add('hidden')}
 const pressed=new Set(), doorState={}, hinges={}, hotspots=[], barriers=[];
 const obstacles=rooms.flatMap((r,i)=>{const a=G.sections[i],x=a.x+a.w/2,z=r.plane+r.into*5.9;return [
@@ -333,7 +311,6 @@ function activate(h){
   return;
  }
  if(h.kind==='cabinet'){safetyRoom.toggle();return}
- if(h.kind==='inspectSample'){lookInspect();return}
  if(h.kind==='inspectCase'||h.kind==='inspectDocs'){pressed.clear();open('inspect',h.kind==='inspectDocs'?'docs':'summary');return}
  if(h.kind==='flowCabinet'){flowRoom.toggle();return}
  if(h.kind==='flowCase'){pressed.clear();open('flow');return}
@@ -344,8 +321,8 @@ function activate(h){
 function interact(){if(!inWalk){walk();return}activate(nearest())}
 function tick(dt){
  rooms.forEach(r=>{const h=hinges[r.id];if(h){let to=doorState[r.id]?-r.into*1.29:0;h.rotation.y+=(to-h.rotation.y)*Math.min(1,dt*10)}});
- safetyRoom?.tick(dt);flowRoom?.tick(dt);inspectRoom?.tick(dt);
- if(inWalk&&!modalOpen()&&!closeView&&!inspectLook&&closeBlend<.01&&inspectBlend<.01){
+ safetyRoom?.tick(dt);flowRoom?.tick(dt);
+ if(inWalk&&!modalOpen()&&!closeView&&closeBlend<.01){
   let f=+(pressed.has('KeyW')||pressed.has('ArrowUp'))-+(pressed.has('KeyS')||pressed.has('ArrowDown'));
   let s=+(pressed.has('KeyD')||pressed.has('ArrowRight'))-+(pressed.has('KeyA')||pressed.has('ArrowLeft'));
   let n=Math.hypot(f,s)||1,k=2.75*dt/n;
@@ -368,28 +345,13 @@ function tick(dt){
  $('budgetRoomActions').hidden=!inBudget||modalOpen();
  const inInspect=!!inspectRoom&&inWalk&&pos.z<8.86&&pos.x>18.10;
  document.body.classList.toggle('walk-inspect',inInspect);
- $('inspectRoomActions').hidden=!inInspect||modalOpen()||inspectLook;
+ $('inspectRoomActions').hidden=!inInspect||modalOpen();
  const hasSections=inSafety||inFlow||inBudget||inInspect;
  if($('walkingSections').hidden===hasSections){
   $('walkingSections').hidden=!hasSections;
   if(!hasSections){document.body.classList.remove('sections-open');$('walkingSections').setAttribute('aria-expanded','false')}
  }
  if(cam){
-  const aim=inspectLook?1:0;
-  if(reducedView.matches)inspectBlend=aim;
-  else if(inspectBlend!==aim){
-   inspectBlend+=(aim-inspectBlend)*Math.min(1,dt*8.4);
-   if(Math.abs(aim-inspectBlend)<.009)inspectBlend=aim;
-  }
-  if(inspectBlend>0&&inspectRoom){
-   const a=inspectBlend, p=inspectRoom.close, ratio=engine.getAspectRatio(cam),dist=ratio<.8?2.21:1.69;
-   const lerp=(u,v)=>u+(v-u)*a;
-   cam.position.set(lerp(pos.x,p.x),lerp(1.63,1.56),lerp(pos.z,p.z+dist));
-   const d=Math.PI-pos.yaw;
-   cam.rotation.set(lerp(pos.pitch,.117),pos.yaw+Math.atan2(Math.sin(d),Math.cos(d))*a,0);
-   cam.fov=lerp(1.02,ratio<.8?1.25:.93);
-   return;
-  }
   const to=closeView?1:0;
   if(reducedView.matches)closeBlend=to;
   else if(closeBlend!==to){
@@ -424,11 +386,6 @@ $('walkingSections').onclick=()=>{
 const mov=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 window.addEventListener('keydown',e=>{
  if(!inWalk||modalOpen()||e.ctrlKey||e.altKey||e.metaKey)return;
- if(inspectLook){
-  if(e.code==='Escape'){e.preventDefault();leaveInspect()}
-  else if(!e.repeat&&['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();rotateInspect(e.code==='ArrowLeft'?-1:1)}
-  return;
- }
  if(closeView){
   if(e.code==='Escape'||e.code==='KeyF'&&!e.repeat){e.preventDefault();leaveClose()}
   else if(!e.repeat&&['Digit1','Digit2','Digit3'].includes(e.code)){e.preventDefault();cabinetDocument((closeTarget==='desk'?['book','journal','screen']:['shelfJournal','shelfCase','shelfRegistry'])[Number(e.code.slice(-1))-1])}
@@ -443,17 +400,12 @@ window.addEventListener('blur',()=>pressed.clear());
 let drag=null;let touchMode=matchMedia('(any-pointer:coarse)').matches;
 const v=$('world');
 v.addEventListener('pointerdown',ev=>{if(ev.pointerType==='touch'){touchMode=true;if(sceneReady)$('touch').classList.remove('hidden')}if(!inWalk)walk();drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,x0:ev.clientX,y0:ev.clientY,moved:false};v.setPointerCapture(ev.pointerId);v.focus()});
-v.addEventListener('pointermove',ev=>{if(!drag||drag.id!==ev.pointerId)return;if(!drag.moved&&Math.hypot(ev.clientX-drag.x0,ev.clientY-drag.y0)<5)return;drag.moved=true;if(closeView||closeBlend>0||inspectLook||inspectBlend>0)return;pos.yaw+=(ev.clientX-drag.x)*.0052;pos.pitch=Math.max(-1.02,Math.min(1.02,pos.pitch+(ev.clientY-drag.y)*.004));drag.x=ev.clientX;drag.y=ev.clientY});
+v.addEventListener('pointermove',ev=>{if(!drag||drag.id!==ev.pointerId)return;if(!drag.moved&&Math.hypot(ev.clientX-drag.x0,ev.clientY-drag.y0)<5)return;drag.moved=true;if(closeView||closeBlend>0)return;pos.yaw+=(ev.clientX-drag.x)*.0052;pos.pitch=Math.max(-1.02,Math.min(1.02,pos.pitch+(ev.clientY-drag.y)*.004));drag.x=ev.clientX;drag.y=ev.clientY});
 v.addEventListener('pointerup',ev=>{
  if(!drag||drag.moved||!scene||!inWalk||modalOpen())return;
  const bounds=v.getBoundingClientRect();
  const hit=scene.pick(ev.clientX-bounds.left,ev.clientY-bounds.top,m=>m.isPickable, false,cam);
  const target=hit?.pickedMesh?.metadata?.kontur;
- if(target&&inspectLook){
-  if(target.kind==='inspectSample')rotateInspect(1);
-  else if(target.kind==='inspectCase'||target.kind==='inspectDocs')open('inspect',target.kind==='inspectDocs'?'docs':'summary');
-  return;
- }
  if(target&&closeView){cabinetDocument(target.kind,target.code);return}
  if(target&&hit.distance<2.8&&Math.hypot(pos.x-target.x,pos.z-target.z)<2.65)activate(target);
 });
@@ -567,5 +519,5 @@ function software3d(){
 
 
 try{mk3d();document.body.dataset.engine='webgl'}catch(err){console.warn('WebGL scene unavailable',err);try{software3d()}catch(err2){notice('3D недоступно на этом устройстве. Откройте любой раздел из списка.');$('enter').textContent='Перейти к разделам';console.warn(err2.message)}}
-window.DemoWork={open,walk,canEnterSafety:()=>!!safetyRoom,canEnterFlow:()=>!!flowRoom,enterFlow,canEnterBudget:()=>!!budgetRoom,enterBudget,canEnterInspect:()=>!!inspectRoom,enterInspect,showInspect:()=>enterInspect()&&lookInspect(true),enterSafety:()=>{if(!safetyRoom)return false;go('safety',false);return true},showCabinet:()=>{if(!safetyRoom)return false;go('safety',false);const c=safetyRoom.anchor;point(c.x,c.face-2.28,0);return enterClose(true)},showDesk:()=>{if(!safetyRoom)return false;go('safety',false);const d=safetyRoom.desk;point(d.x,d.z-2.24,0);return enterClose(true,'desk')},closeTarget:()=>closeView?closeTarget:null,isWalking:()=>inWalk,history:()=>state.history.map(x=>x.label)};
+window.DemoWork={open,walk,canEnterSafety:()=>!!safetyRoom,canEnterFlow:()=>!!flowRoom,enterFlow,canEnterBudget:()=>!!budgetRoom,enterBudget,canEnterInspect:()=>!!inspectRoom,enterInspect,enterSafety:()=>{if(!safetyRoom)return false;go('safety',false);return true},showCabinet:()=>{if(!safetyRoom)return false;go('safety',false);const c=safetyRoom.anchor;point(c.x,c.face-2.28,0);return enterClose(true)},showDesk:()=>{if(!safetyRoom)return false;go('safety',false);const d=safetyRoom.desk;point(d.x,d.z-2.24,0);return enterClose(true,'desk')},closeTarget:()=>closeView?closeTarget:null,isWalking:()=>inWalk,history:()=>state.history.map(x=>x.label)};
 })();

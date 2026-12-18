@@ -57,7 +57,7 @@
     }
    },nearCabinet||!desk.canEnterSafety()?'Открыть БТ‑02':'Подойти к шкафу');
   }else if(step===3){
-   paint('Проверьте допуск по делу № 001','На мониторе открывается «Замена насоса». Посмотрите статус и подтвердите учебный допуск, если он ещё не отмечен.',()=>{
+   paint('Проверьте допуск по делу № 001','На мониторе открывается «Работы по заявке». Посмотрите статус и подтвердите учебный допуск, если он ещё не отмечен.',()=>{
     if(!nearDesk&&desk.canEnterSafety()){nearDesk=desk.showDesk();render();next.focus({preventScroll:true});return}
     tour.useObject('safety','screen');
    },nearDesk||!desk.canEnterSafety()?'Открыть дело на мониторе':'Подойти к столу');

@@ -51,7 +51,7 @@
   const e=s.evidence;
   if(!Array.isArray(e)&&!force)return;
   const group=section('Переданные документы');group.id='inspectEvidence';
-  if(!Array.isArray(e)){group.append(ce('p','В деле пока нет переданных документов. Образец можно осмотреть без решения о приёмке.','flow-help'));body.append(group);return;}
+  if(!Array.isArray(e)){group.append(ce('p','В деле пока нет переданных документов. Решение о приёмке откроется после передачи результата.','flow-help'));body.append(group);return;}
   const list=ce('ul',null,'flow-evidence');
   for(const [id,label] of Object.entries(C.docLabels)){
    const li=ce('li',null,e.includes(id)?'present':'missing');
@@ -60,8 +60,8 @@
    if(present){
     const detail=ce('details',null,'flow-document');
     detail.append(ce('summary','Посмотреть: '+label),ce('p',id==='act'
-     ?'Учебный акт № 001‑А. Насос заменён. Результат передан службе контроля. Насос К‑01 — 1 шт., монтажный комплект — 1 шт.'
-     :'Учебный паспорт № 001‑П. Модель: К‑01. Комплект: насос и монтажный комплект. Пример не относится к реальному изделию.'));
+     ?'Учебный акт № 001‑А. Работы по заявке выполнены. Результат передан службе контроля вместе с комплектом документов.'
+     :'Учебный паспорт № 001‑П. Условное изделие соответствует заявке № 001. Приведён только пример документа, не паспорт реального изделия.'));
     group.append(detail);
    }
   }
@@ -72,7 +72,7 @@
   if(s.accept==='rejected'){body.append(ce('p','Результат возвращён. Повторная проверка откроется после доработки.','callout warning'));return}
   if(s.process!=='done'){body.append(ce('p','Ожидается результат из кабинета задач.','callout'));return}
   const form=section('Проверка результата');
-  form.append(ce('p','Учебная спецификация: насос К‑01, 1 шт.; монтажный комплект, 1 шт.; акт и паспорт.','flow-help'));
+  form.append(ce('p','Сверьте исполнение с учебной заявкой, проверьте комплектность и наличие акта и паспорта.','flow-help'));
   const rows=[['spec','Соответствует спецификации',true],['quantity','Комплектность подтверждена',true],['docs','Паспорт и акт проверены',C.hasPassport(s)]]
    .map(([k,v,enabled])=>[k,...check(v,false,enabled)]);
   const value=()=>({checks:rows.filter(x=>x[2].checked).map(x=>x[0])});
