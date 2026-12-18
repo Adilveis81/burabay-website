@@ -143,16 +143,47 @@ window.buildSafetyRoom=({B,scene,box,m,surface,label,wood,walnut,trim,bronze,pap
  for(const xx of [px-width/2+.052,px+width/2-.052])boards.push(b('Шкаф · боковина',xx,1.19,pz,.104,2.30,.87,walnutFine));
  for(const yy of [.11,.74,1.35,1.91,mid+.05])boards.push(b('Шкаф · полка',px,yy,pz,width-.12,.075,.88,darkw));
  boards.push(b('Шкаф · цоколь',px,.055,pz,width-.15,.11,.75,edge));
- for(const [s,h,yy,c,tag] of [[0,binderA,.756,red,'ЖУРНАЛ'],[1,binderB,.756,forest,'ДЕЛО'],[2,binderC,.756,linen,'РЕГИСТРЫ']]){
+ // Catalogue spines: cloth cover, recessed paper block, pocket label and finger ring.
+ const shelves=[
+  {h:binderA,tag:'ЖУРНАЛ',name:'Журнал проверок',code:['I','II','III'],mat:red,color:'#6e392e'},
+  {h:binderB,tag:'ДЕЛО',name:'Учебное дело',code:['I','II','III'],mat:forest,color:'#273d33'},
+  {h:binderC,tag:'РЕГИСТРЫ',name:'Рабочие регистры',code:['БТ-01','БТ-02','БТ-03'],mat:linen,color:'#745b3c'}
+ ];
+ const coverPageMat=F.tint('Бумага в папках','#e9ddc7',13,.043);
+ const mountMat=F.tint('Латунь · потемневший кант','#876944',74,.25);
+ for(const {h,tag,name,code,mat,color} of shelves){
   for(let i=0;i<3;i++){
-   const xx=h.x+(i-1)*.16;
-   pick(bevel(tag+' · папка',xx,yy+.24,pz-.064,.14,.414,.36,c,.013),h);
-   pick(bevel(tag+' · этикетка',xx,yy+.265,pz-.249,.086,.13,.008,paper,.003),h);
-   for(let line=0;line<4;line++)pick(b(tag+' · строка этикетки',xx,yy+.302-line*.017,pz-.254,.060-line*.004,.0025,.0015,edge),h);
-   const eye=B.MeshBuilder.CreateTorus(tag+' · латунное кольцо',{diameter:.041,thickness:.006,tessellation:12},scene);eye.rotation.x=Math.PI/2;eye.position.set(xx,yy+.133,pz-.25);eye.material=brass;pick(eye,h);
+   const target=h.kind==='shelfRegistry'?{...h,code:code[i]}:h;
+   const xx=h.x+(i-1)*.165, yy=.762, z0=pz-.065+(i%2===0?0:.008), thick=.136;
+   pick(bevel(tag+' · папка',xx,yy+.237,z0,thick,.410,.367,mat,.010),target);
+   pick(bevel(tag+' · бумажный блок',xx+.006,yy+.240,z0+.020,thick*.76,.365,.319,coverPageMat,.006),target);
+   pick(bevel(tag+' · корешок',xx,yy+.241,z0-.184,thick,.405,.028,mat,.013),target);
+   pick(bevel(tag+' · металлическая рамка',xx,yy+.279,z0-.201,.112,.152,.012,mountMat,.005),target);
+   const codeTex=F.tx(tag+' '+code[i]+' · этикетка',256,(q,n)=>{
+    q.fillStyle='#ede4d1';q.fillRect(0,0,n,n);
+    q.fillStyle=color;q.fillRect(0,0,n,53);q.textAlign='center';
+    q.fillStyle='#fff3dc';q.font='700 23px system-ui';q.fillText(tag==='ДЕЛО'?'ДЕЛО № 001':tag,128,35,231);
+    q.fillStyle='#292622';q.font='700 57px Georgia';q.fillText(code[i],128,139,218);
+    q.fillStyle='#5d5140';q.font='600 18px system-ui';q.fillText(tag==='РЕГИСТРЫ'?'КОНТУР / 01':'РАЗДЕЛ',128,199);
+    q.fillStyle='#987f56';q.fillRect(27,216,202,3);
+   });
+   const labelMat=F.tint(tag+' · печатная этикетка '+code[i],'#e4dac4',22,.05);
+   labelMat.diffuseTexture=codeTex;labelMat.emissiveTexture=codeTex;labelMat.emissiveColor=new B.Color3(.16,.154,.131);
+   const index=B.MeshBuilder.CreatePlane(tag+' · этикетка '+code[i],{width:.103,height:.141},scene);
+   index.position.set(xx,yy+.279,z0-.209);index.material=labelMat;pick(index,target);
+   const eye=B.MeshBuilder.CreateTorus(tag+' · латунное кольцо',{diameter:.039,thickness:.006,tessellation:16},scene);
+   eye.rotation.x=Math.PI/2;eye.position.set(xx,yy+.13,z0-.207);eye.material=brass;pick(eye,target);
+   const hole=B.MeshBuilder.CreateDisc(tag+' · отверстие',{radius:.013,tessellation:16},scene);
+   hole.position.set(xx,yy+.13,z0-.211);hole.material=edge;pick(hole,target);
   }
-  pick(label(tag,'УЧЕБНЫЕ ДАННЫЕ','#243d33',h.x,1.32,pz-.455,.53,.105,1),h);
+  pick(bevel(tag+' · основание таблички',h.x,1.318,pz-.438,.59,.108,.030,mountMat,.009),h);
+  pick(label(tag,name.toUpperCase(),'#263831',h.x,1.318,pz-.457,.568,.092,1),h);
  }
+ for(const y of [.152,.792,1.405,1.966]){
+  bevel('Шкаф · край полки',px,y,pz-.43,width-.20,.016,.028,walnutFine,.005);
+ }
+ const led=F.tint('Шкаф · рассеиватель подсветки','#dcc8a8',10,.05);led.emissiveColor=new B.Color3(.56,.42,.27);
+ bevel('Шкаф · световая линия',px,1.296,pz-.295,width-.23,.017,.031,led,.004);
  for(let row=0;row<2;row++)for(let i=0;i<12;i++){
   const xx=px-1.22+.205*i, zz=pz-.055+(i%3)*.016, height=.27+(i%4)*.014, yy=(row===0?1.39:1.95)+height/2;
   bevel('Архивная папка',xx,yy,zz,.182,height,.30,i%4===0?red:i%4===1?leather:i%4===2?linen:forest,.014);
@@ -168,6 +199,11 @@ window.buildSafetyRoom=({B,scene,box,m,surface,label,wood,walnut,trim,bronze,pap
   panel('Дверца шкафа',center,1.19,0,1.302,2.17,.069,forest);
   panel('Филёнка дверцы',center,1.19,-.039,1.14,1.97,.027,edge);
   panel('Вставка дверцы',center,1.19,-.057,1.08,1.91,.026,forest);
+  for(const y of [.37,1.19,2.00]){
+   panel('Петля · монтажная пластина',-sign*.053,y,.042,.077,.094,.013,mountMat);
+   panel('Петля · головка винта',-sign*.070,y+.027,.051,.011,.016,.007,brass);
+   panel('Петля · головка винта',-sign*.070,y-.027,.051,.011,.016,.007,brass);
+  }
   for(const y of [1.045,1.235])panel('Крепление ручки',-sign*1.15,y,-.093,.044,.048,.095,brass);
   panel('Ручка шкафа',-sign*1.15,1.14,-.149,.036,.24,.042,brass);
   return [pivot,sign];
@@ -234,8 +270,10 @@ window.buildSafetyRoom=({B,scene,box,m,surface,label,wood,walnut,trim,bronze,pap
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  let opened=false;
  return {
+  anchor:{x:px,face},
   obstacles:[[x,z,3.95,1.24],[cx,cz,.72,.76],[px,pz,width,.96],[2.87,20.54,3.23,1.09],[3.1,18.85,1.53,.76],[4.8,21.34,.47,.47],[14.2,21.42,.47,.47]],
   isVisible:h=>h.room.id!=='safety'||(!h.kind.startsWith('shelf')||opened),
+  open(){opened=true;cab.caption='Закрыть дверцы шкафа'},
   toggle(){opened=!opened;cab.caption=opened?'Закрыть дверцы шкафа':'Открыть дверцы шкафа'},
   collide(cx,cz,R){
    if(!opened&&doors.every(([d])=>Math.abs(d.rotation.y)<.04))return false;

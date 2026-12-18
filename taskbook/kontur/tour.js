@@ -313,9 +313,10 @@ function drawRegistry(){
  }
  E('registryCount').textContent='Записей: '+kept;
 }
-function openRegistry(){
+function openRegistry(code){
  E('registryTitle').textContent='Регистры · '+rooms[location].name;
- E('filterRegistry').value='';drawRegistry();
+ E('filterRegistry').value=typeof code==='string'?code:'';drawRegistry();
+ if(typeof code==='string')E('registryRows').querySelector('details')?.setAttribute('open','');
  E('registryDialog').showModal();
 }
 E('filterRegistry').oninput=drawRegistry;
@@ -329,15 +330,17 @@ E('deskActions').querySelectorAll('[data-object]').forEach(b=>b.onclick=()=>rout
 E('roomObjectMarkers').querySelectorAll('[data-object]').forEach(b=>b.onclick=()=>route(b.dataset.object));
 
 
-window.KonturTour={isActive:()=>active,enter,hall,useObject:(id,kind)=>{
+window.KonturTour={isActive:()=>active,enter,hall,useObject:(id,kind,code)=>{
  if(!rooms[id])return;
  location=id;
  if(kind==='shelfJournal')openJournal('cab');
- else if(kind==='shelfRegistry')openRegistry();
+ else if(kind==='shelfRegistry')openRegistry(code);
  else if(kind==='shelfCase')window.DemoWork.open(id);
  else route(kind);
 }};
-if(new URLSearchParams(window.location.search).get('view')==='safety3d'){
+const viewParams=new URLSearchParams(window.location.search);
+if(viewParams.get('view')==='safety3d'){
+ if(viewParams.get('detail')==='cabinet'&&window.DemoWork.showCabinet())return;
  if(!window.DemoWork.enterSafety())enter('safety');
 }
 })();

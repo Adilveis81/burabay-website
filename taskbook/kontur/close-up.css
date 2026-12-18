@@ -1,0 +1,32 @@
+/* A separate, accessible overlay for the same live camera and its document actions. */
+#lookClose[hidden],#act[hidden],#closeUp[hidden]{display:none!important}
+#lookClose:not([hidden]){background:#f1e1b7;color:#24392e;border-color:#e4c895}
+#lookClose kbd{border-color:#8d7751;color:#34453d}
+#closeUp{pointer-events:none;position:fixed;inset:0;z-index:7;color:#f5ead4}
+#closeUp button{pointer-events:auto;font:inherit;cursor:pointer}
+#closeUp button:focus-visible,#lookClose:focus-visible{outline:2px solid #e9be75;outline-offset:3px}
+.close-up-head{position:absolute;left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));top:clamp(70px,10vh,100px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.close-up-head div,#closeUpBack{background:#12221ded;border:1px solid #92794d88;border-radius:12px;box-shadow:0 8px 20px #0005}
+.close-up-head div{padding:10px 15px;display:grid;gap:3px}
+.close-up-head div strong{font:600 clamp(16px,3vw,23px)/1.08 Georgia,serif;letter-spacing:.025em}
+.close-up-head div small{color:#e7c88e;letter-spacing:.12em;font-size:9px;font-weight:700}
+#closeUpBack{color:#f8edd7;padding:10px 12px;white-space:nowrap}
+#closeUpBack kbd{border:1px solid #857352;border-radius:4px;padding:1px 3px;color:#ead29e;margin-left:3px;font-size:10px}
+.close-up-shelf{width:min(650px,calc(100vw - 24px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:absolute;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));padding:8px;background:#13241ddd;border:1px solid #a48857a6;border-radius:14px;box-shadow:0 12px 42px #0009;box-sizing:border-box}
+.close-up-shelf button{min-width:0;display:grid;text-align:left;grid-template-columns:auto 1fr;gap:1px 8px;align-items:center;color:#f8eddb;background:#263b32e8;border:1px solid #b196605c;border-radius:9px;padding:8px 10px}
+.close-up-shelf button:hover,#closeUpBack:hover{background:#334c40}
+.close-up-shelf button span{color:#d7b475;font:600 10px/1 Georgia,serif;grid-row:span 2}
+.close-up-shelf button strong{font:600 clamp(12px,2.6vw,17px)/1.2 Georgia,serif}
+.close-up-shelf button small{color:#e3d7bd;font-size:10px;line-height:1.15}
+body.cabinet-close-up>footer,body.cabinet-close-up #crosshair,body.cabinet-close-up #touch,body.cabinet-close-up #nav{display:none!important}
+@media(max-width:560px){.close-up-shelf{gap:5px;padding:5px}.close-up-shelf button{padding:7px 5px;display:block;text-align:center;min-height:45px}.close-up-shelf button strong{display:block}.close-up-shelf button small,.close-up-shelf button span,#closeUpBack kbd{display:none}.close-up-head div{padding:8px 9px}#closeUpBack{padding:8px 9px;font-size:11px}.prompt button:has(kbd){padding-inline:10px}}
+body.walk-safety :is(#journalDialog,#registryDialog,#deskBook)[open]{border-color:#806a48;box-shadow:0 22px 90px #000a;background:#e0d5bc}
+body.walk-safety :is(#journalDialog,#registryDialog,#deskBook) .tour-dialog-head{background:linear-gradient(105deg,#293f34,#192b24);border-bottom:3px solid #b1925e}
+body.walk-safety :is(.journal-page,.registry-page,.reading-page){padding:clamp(15px,3.5vw,30px);background:#f8efdd;color:#26352d}
+body.walk-safety :is(.journal-page,.registry-page,.reading-page) :is(h3,strong){font-family:Georgia,'Times New Roman',serif;color:#272f26}
+body.walk-safety .reading-page{box-shadow:inset 8px 0 16px #9e7d471f;padding-left:clamp(21px,5vw,41px)}
+body.walk-safety .reading-page p{font-family:Georgia,'Times New Roman',serif;line-height:1.63}
+body.walk-safety #noteList>li{background:#fff8eab3;border:1px solid #b6a48277;border-left:3px solid #a98449;border-radius:4px}
+body.walk-safety #registryRows details{background:#fef7e8;border:1px solid #cbb996;border-radius:4px}
+body.walk-safety :is(#filterRegistry,#noteText){background:#fffaf0;border-color:#a89777;color:#262e25}
+body.walk-safety #noteText{line-height:1.65}
