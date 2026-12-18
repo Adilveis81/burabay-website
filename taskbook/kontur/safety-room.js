@@ -66,10 +66,24 @@ window.buildSafetyRoom=({B,scene,box,m,surface,label,wood,walnut,trim,bronze,pap
  const book=hot(x-1.16,z-.33,'Книга · меры безопасности','book');
  const journal=hot(x-.18,z-.39,'Журнал на столе','journal');
  const screen=hot(x+1.11,z+.09,'Монитор · открыть дело','screen');
+ const volumes=[];let deskSelected=null;
  function volume(name,xx,zz,c,h){
   pick(bevel(name,xx,.923,zz,.55,.083,.40,c,.016),h);
   pick(bevel(name+' · страницы',xx,.925,zz-.01,.506,.057,.387,white,.013),h);
-  const cover=pick(bevel(name+' · обложка',xx,.969,zz,.55,.014,.401,c,.006),h);
+  const pivot=new B.TransformNode(name+' · переплёт',scene);pivot.position.set(xx-.273,.970,zz);
+  const cover=pick(bevel(name+' · обложка',0,0,0,.55,.014,.401,c,.006),h);
+  cover.parent=pivot;cover.position.set(.273,0,0);
+  volumes.push([pivot,h.kind]);
+  const pageTex=F.tx(name+' · печатная страница',512,(q,n)=>{
+   q.fillStyle='#f2e6cb';q.fillRect(0,0,n,n);
+   q.fillStyle='#3b5044';q.font='700 34px Georgia';q.fillText(name==='Книга'?'Меры безопасности':'Журнал проверок',37,75,438);
+   q.fillStyle='#958261';q.fillRect(37,104,435,3);
+   if(name==='Журнал'){for(let i=0;i<4;i++)q.fillRect(37+i*143,132,2,294);}
+   for(let i=0;i<10;i++){q.fillStyle=i%3===0?'#9a8a71':'#c2af8a';q.fillRect(38,135+i*29,name==='Журнал'?433:410-(i*33)%124,2);}
+   q.font='600 17px system-ui';q.fillText('КОНТУР  ·  01',37,474);
+  });
+  const pg=B.MeshBuilder.CreateGround(name+' · разворот',{width:.492,height:.373},scene);
+  pg.position.set(xx,.956,zz);const pgMat=F.tint(name+' · лист','#f4ead7',8,.02);pgMat.diffuseTexture=pageTex;pg.material=pgMat;pick(pg,h);
   const ink=F.tx(name+' · обложка',512,(ctx,n)=>{
    ctx.fillStyle=c===forest?'#293b33':'#713e33';ctx.fillRect(0,0,n,n);
    ctx.lineWidth=4;ctx.strokeStyle='#b79a65';ctx.strokeRect(26,25,460,462);
@@ -79,7 +93,7 @@ window.buildSafetyRoom=({B,scene,box,m,surface,label,wood,walnut,trim,bronze,pap
    ctx.fillStyle='#b99d6d';ctx.fillRect(212,333,88,3);ctx.font='500 18px sans-serif';ctx.fillText('КОНТУР · 01',256,403);
   });
   const top=B.MeshBuilder.CreateGround(name+' · тиснение',{width:.50,height:.36},scene);
-  top.position.set(xx,.978,zz);const coverM=F.tint(name+' · фольга','#ede0ce',28,.08);coverM.diffuseTexture=ink;top.material=coverM;pick(top,h);
+  top.parent=pivot;top.position.set(.273,.009,0);const coverM=F.tint(name+' · фольга','#ede0ce',28,.08);coverM.diffuseTexture=ink;top.material=coverM;pick(top,h);
   return cover;
  }
  volume('Книга',book.x,book.z,forest,book);
@@ -111,9 +125,25 @@ window.buildSafetyRoom=({B,scene,box,m,surface,label,wood,walnut,trim,bronze,pap
   c.fillStyle='#c9b28b';c.font='500 27px system-ui';c.fillText('НАЖМИТЕ, ЧТОБЫ ОТКРЫТЬ ДЕЛО',58,928);
  });
  const screenMat=new B.StandardMaterial('Дисплей · антибликовое стекло',scene);
- screenMat.diffuseTexture=screenTex;screenMat.emissiveTexture=screenTex;screenMat.emissiveColor=new B.Color3(.09,.10,.09);screenMat.specularColor=B.Color3.Black();screenMat.disableLighting=true;
+ screenMat.diffuseTexture=screenTex;screenMat.emissiveTexture=screenTex;screenMat.emissiveColor=new B.Color3(.36,.37,.32);screenMat.specularColor=B.Color3.Black();screenMat.disableLighting=true;
  const displayLabel=B.MeshBuilder.CreatePlane('Интерфейс монитора',{width:.89,height:.489},scene);
  displayLabel.position.set(screen.x,1.44,z+.277);displayLabel.material=screenMat;pick(displayLabel,screen);
+ // Objects close to the eye have independent geometry rather than a painted backdrop.
+ const mouse=bevel('Мышь · корпус',screen.x+.485,.915,z-.184,.109,.065,.175,black,.032);
+ mouse.rotation.y=.06;
+ bevel('Мышь · колесо',screen.x+.485,.948,z-.146,.016,.009,.039,trim,.003);
+ bevel('Стопка бумаги · кромка',x+.448,.893,z-.35,.285,.012,.35,white,.004).rotation.y=-.13;
+ bevel('Стопка бумаги · верхний лист',x+.448,.902,z-.35,.287,.005,.354,white,.002).rotation.y=-.085;
+ const pencil=bevel('Карандаш с латунным кольцом',x+.58,.913,z-.344,.013,.016,.22,forest,.006);pencil.rotation.y=.38;
+ bevel('Основание лампы',x-1.58,.895,z+.40,.26,.032,.21,brass,.023);
+ const saucer=B.MeshBuilder.CreateCylinder('Кружка · блюдце',{diameter:.188,height:.012,tessellation:28},scene);
+ const cup=B.MeshBuilder.CreateCylinder('Кружка · керамика',{diameterTop:.106,diameterBottom:.084,height:.101,tessellation:28},scene);
+ const coffee=B.MeshBuilder.CreateDisc('Кружка · напиток',{radius:.043,tessellation:28},scene);
+ const handle=B.MeshBuilder.CreateTorus('Кружка · ручка',{diameter:.055,thickness:.012,tessellation:18},scene);
+ for(const [mesh,xx,y,zz,mat] of [[saucer,x-1.57,.877,z-.124,white],[cup,x-1.57,.933,z-.124,white],[coffee,x-1.57,.984,z-.124,darkw],[handle,x-1.508,.934,z-.124,white]]){
+  mesh.position.set(xx,y,zz);mesh.material=mat;mesh.isPickable=false;
+ }
+ coffee.rotation.x=Math.PI/2;handle.rotation.x=Math.PI/2;
  // Desk chair occupies the rear edge of the workstation, clear of the front aisle.
  const chrome=F.tint('Сталь · антрацит','#3b403f',73,.22),chairFabric=F.tint('Рабочее кресло · тёмный текстиль','#555f58',23,.12);
  const cx=8.40,cz=19.31;
@@ -271,6 +301,8 @@ window.buildSafetyRoom=({B,scene,box,m,surface,label,wood,walnut,trim,bronze,pap
  let opened=false;
  return {
   anchor:{x:px,face},
+  desk:{x:x+.055,z},
+  selectDesk(kind){deskSelected=kind},
   obstacles:[[x,z,3.95,1.24],[cx,cz,.72,.76],[px,pz,width,.96],[2.87,20.54,3.23,1.09],[3.1,18.85,1.53,.76],[4.8,21.34,.47,.47],[14.2,21.42,.47,.47]],
   isVisible:h=>h.room.id!=='safety'||(!h.kind.startsWith('shelf')||opened),
   open(){opened=true;cab.caption='Закрыть дверцы шкафа'},
@@ -285,6 +317,13 @@ window.buildSafetyRoom=({B,scene,box,m,surface,label,wood,walnut,trim,bronze,pap
   },
   tick(dt){
    let moved=false;for(const [d,sign] of doors){const next=opened?-sign*1.61:0;if(Math.abs(next-d.rotation.y)>.002){d.rotation.y+=(next-d.rotation.y)*(reduce?1:Math.min(1,dt*8));moved=true}}
+   for(const [pivot,kind] of volumes){
+    const next=deskSelected===kind?2.68:0;
+    if(Math.abs(next-pivot.rotation.z)>.002){
+     pivot.rotation.z+=(next-pivot.rotation.z)*(reduce?1:Math.min(1,dt*11));
+     moved=true;
+    }
+   }
    if(moved)refreshShadows();
   }
  };

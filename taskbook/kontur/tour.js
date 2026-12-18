@@ -340,6 +340,7 @@ window.KonturTour={isActive:()=>active,enter,hall,useObject:(id,kind,code)=>{
 }};
 const viewParams=new URLSearchParams(window.location.search);
 if(viewParams.get('view')==='safety3d'){
+ if(viewParams.get('detail')==='desk'&&window.DemoWork.showDesk())return;
  if(viewParams.get('detail')==='cabinet'&&window.DemoWork.showCabinet())return;
  if(!window.DemoWork.enterSafety())enter('safety');
 }

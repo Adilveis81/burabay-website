@@ -24,7 +24,7 @@ function render() {
  const content=$('panelInside');content.replaceChildren();
  const hd=e('div',null,'dhead');hd.append(append(e('div'),e('small','КОНТУР · УЧЕБНОЕ ДЕЛО № 001'),e('h2',room.name)));
  hd.lastChild.lastChild.id='panelTitle';hd.append(button('Закрыть',()=>$('panel').close()));content.append(hd);
- if(current==='safety'){const pic=e('img',null,'dcover');pic.src='gallery/safety.webp';pic.alt='Фотореалистичный эскиз класса: оливковый диван, учебные столы и стенды.';content.append(pic,e('div','Эскиз интерьера · учебная сцена','dcaption'));}
+ if(current==='safety'&&!(closeView&&closeTarget==='desk')){const pic=e('img',null,'dcover');pic.src='gallery/safety.webp';pic.alt='Фотореалистичный эскиз класса: оливковый диван, учебные столы и стенды.';content.append(pic,e('div','Эскиз интерьера · учебная сцена','dcaption'));}
 
  const body=e('div',null,'dcontent');
  body.append(e('p','Замена насоса · вымышленные данные','meta'));
@@ -86,7 +86,7 @@ $('hall').onclick=goHall;
 $('designView').onclick=()=>{leaveClose(false);if($('panel').open)$('panel').close();inWalk=false;document.body.classList.remove('walking','walk-safety','sections-open');$('walkingSections').hidden=true;$('walkingSections').setAttribute('aria-expanded','false');$('intro').classList.remove('hidden');$('crosshair').classList.add('hidden');$('touch').classList.add('hidden');$('prompt').classList.add('hidden');pressed.clear();};
 document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>go(b.dataset.room,true));
 $('enter').onclick=walk;
-let engine,scene,cam,safetyRoom,closeView=false,closeBlend=0;let pos={x:16,z:3.3,yaw:0,pitch:0};
+let engine,scene,cam,safetyRoom,closeView=false,closeTarget='cabinet',closeBlend=0;let pos={x:16,z:3.3,yaw:0,pitch:0};
 function walk(){inWalk=true;document.body.classList.add('walking');$('intro').classList.add('hidden');if(sceneReady)$('crosshair').classList.remove('hidden');if(sceneReady&&touchMode)$('touch').classList.remove('hidden');if(sceneReady)$('world').focus()}
 function point(x,z,yaw){leaveClose(false);pos={x,z,yaw,pitch:0};if(cam){cam.position.x=x;cam.position.z=z;cam.rotation.y=yaw}}
 function go(id,modal){if(modal&&window.KonturTour?.isActive()){if($('panel').open)$('panel').close();window.KonturTour.enter(id);return}const r=rooms.find(q=>q.id===id);if(!r)return;walk();if(sceneReady){doorState[id]=true;point(r.x,r.plane+r.into*1.6,r.into===1?0:Math.PI)}if(modal)open(id)}
@@ -238,33 +238,60 @@ function nearCabinet(){
  const x=c.x-pos.x,z=c.face-pos.z;
  return z>.55&&z<2.85&&Math.abs(x)<1.7&&Math.sin(pos.yaw)*x+Math.cos(pos.yaw)*z>.30;
 }
-function enterClose(force=false){
- if(closeView||!safetyRoom||modalOpen()||(!force&&!nearCabinet()))return false;
- safetyRoom.open();pressed.clear();closeView=true;
+function nearDesk(){
+ const d=safetyRoom?.desk;
+ if(!d||!inWalk||!cam)return false;
+ const x=d.x-pos.x,z=d.z-pos.z;
+ return z>.81&&z<3.05&&Math.abs(x)<2.15&&Math.sin(pos.yaw)*x+Math.cos(pos.yaw)*z>.30;
+}
+function enterClose(force=false,target='cabinet'){
+ if(closeView||!safetyRoom||modalOpen()||(!force&&!(target==='desk'?nearDesk():nearCabinet())))return false;
+ closeTarget=target;
+ if(target==='cabinet')safetyRoom.open();
+ pressed.clear();closeView=true;
  document.body.classList.add('cabinet-close-up');
- $('closeUp').hidden=false;$('lookClose').hidden=true;
+ document.body.classList.toggle('desk-close-up',target==='desk');
+ $(target==='desk'?'deskCloseUp':'closeUp').hidden=false;$('lookClose').hidden=true;
  if(force||reducedView.matches)closeBlend=1;
- const section=$('closeUp').querySelector('button');
+ const section=$(target==='desk'?'deskCloseUp':'closeUp').querySelector('button');
  requestAnimationFrame(()=>{if(closeView&&!modalOpen())section.focus({preventScroll:true})});
  return true;
 }
 function leaveClose(animate=true){
  if(!closeView&&!closeBlend)return;
- const focused=$('closeUp').contains(document.activeElement);
+ const focusRoot=$(closeTarget==='desk'?'deskCloseUp':'closeUp');
+ const focused=focusRoot.contains(document.activeElement);
  closeView=false;if(!animate||reducedView.matches)closeBlend=0;
- $('closeUp').hidden=true;document.body.classList.remove('cabinet-close-up');
+ focusRoot.hidden=true;document.body.classList.remove('cabinet-close-up','desk-close-up');
+ clearTimeout(deskTimer);safetyRoom?.selectDesk(null);
  pressed.clear();
  if(focused&&animate&&inWalk)$('world').focus({preventScroll:true});
 }
+let deskTimer;
 function cabinetDocument(kind,code){
- if(!closeView||modalOpen()||!['shelfJournal','shelfCase','shelfRegistry'].includes(kind))return;
+ if(!closeView||modalOpen())return;
+ const desk=closeTarget==='desk';
+ if(!(desk?['book','journal','screen']:['shelfJournal','shelfCase','shelfRegistry']).includes(kind))return;
+ if(desk){
+  clearTimeout(deskTimer);safetyRoom.selectDesk(kind);
+  if(kind!=='screen'&&!reducedView.matches){
+   deskTimer=setTimeout(()=>{if(closeView&&closeTarget==='desk'&&!modalOpen())window.KonturTour?.useObject('safety',kind,code)},240);
+   return;
+  }
+ }
  window.KonturTour?.useObject('safety',kind,code);
 }
-$('lookClose').onclick=()=>enterClose();
+$('lookClose').onclick=()=>enterClose(false,nearCabinet()?'cabinet':'desk');
+const closeLabel=$('closeLabel');
+$('deskCloseUpBack').onclick=()=>leaveClose();
+document.querySelectorAll('[data-desk-document]').forEach(btn=>btn.onclick=()=>cabinetDocument(btn.dataset.deskDocument));
 $('closeUpBack').onclick=()=>leaveClose();
 document.querySelectorAll('[data-close-document]').forEach(btn=>btn.onclick=()=>cabinetDocument(btn.dataset.closeDocument));
 // A search box can otherwise consume Escape before the dialog closes.
-for(const id of ['panel','journalDialog','registryDialog']){
+for(const id of ['panel','journalDialog','registryDialog','deskBook']){
+ $(id).addEventListener('close',()=>{
+  if(closeView&&closeTarget==='desk'){safetyRoom?.selectDesk(null);$('world').focus({preventScroll:true})}
+ });
  $(id).addEventListener('keydown',event=>{
   if(!closeView||event.code!=='Escape')return;
   event.preventDefault();event.stopPropagation();event.currentTarget.close();
@@ -294,7 +321,9 @@ function tick(dt){
   let x=pos.x+k*(Math.sin(pos.yaw)*f+Math.cos(pos.yaw)*s),z=pos.z+k*(Math.cos(pos.yaw)*f-Math.sin(pos.yaw)*s);
   if(!hitWall(x,pos.z))pos.x=x;if(!hitWall(pos.x,z))pos.z=z;
   let p=nearest();
-  const closeNear=nearCabinet();$('lookClose').hidden=!closeNear;$('act').hidden=!p;
+  const cabNear=nearCabinet(), closeNear=cabNear||nearDesk();$('lookClose').hidden=!closeNear;
+  closeLabel.textContent=cabNear?'Рассмотреть шкаф':'Рассмотреть стол';
+  $('lookClose').setAttribute('aria-controls',cabNear?'closeUp':'deskCloseUp');$('act').hidden=!p;
   if(p){$('promptLabel').textContent=p.caption||(p.kind==='desk'?'Открыть дело № 001':doorState[p.room.id]?'Войти · '+p.room.name:'Открыть · '+p.room.name);$('prompt').classList.remove('hidden');}
   else $('prompt').classList.toggle('hidden',!closeNear);
  }else $('prompt').classList.add('hidden');
@@ -312,12 +341,22 @@ function tick(dt){
    if(Math.abs(to-closeBlend)<.009)closeBlend=to;
   }
   if(closeBlend>0&&safetyRoom){
-   const c=safetyRoom.anchor, a=closeBlend,lerp=(u,v)=>u+(v-u)*a;
+   const a=closeBlend,lerp=(u,v)=>u+(v-u)*a;
+   if(closeTarget==='desk'){
+    const d=safetyRoom.desk, ratio=engine.getAspectRatio(cam);
+    const lens=ratio<1?1.16+Math.min(.38,(1-ratio)*.71):1.16;
+    const dist=Math.max(2.10,Math.min(4.72,2.02/(Math.max(.43,ratio)*Math.tan(lens/2))+.12));
+    cam.position.set(lerp(pos.x,d.x),lerp(1.63,1.72),lerp(pos.z,d.z-dist));
+    cam.rotation.set(lerp(pos.pitch,Math.atan2(.57,dist)),pos.yaw+Math.atan2(-Math.sin(pos.yaw),Math.cos(pos.yaw))*a,0);
+    cam.fov=lerp(1.02,lens);
+   }else{
+   const c=safetyRoom.anchor;
    const ratio=engine.getAspectRatio(cam);
    const d=Math.max(1.65,Math.min(3.0,1.37/(Math.max(.54,ratio)*Math.tan(.54))));
    cam.position.set(lerp(pos.x,c.x),lerp(1.63,1.43),lerp(pos.z,c.face-d));
    cam.rotation.set(lerp(pos.pitch,.055),pos.yaw+Math.atan2(-Math.sin(pos.yaw),Math.cos(pos.yaw))*a,0);
    cam.fov=lerp(1.02,1.08);
+   }
   }else{cam.position.set(pos.x,1.63,pos.z);cam.rotation.set(pos.pitch,pos.yaw,0);cam.fov=1.02;}
  }
 }
@@ -331,12 +370,12 @@ window.addEventListener('keydown',e=>{
  if(!inWalk||modalOpen()||e.ctrlKey||e.altKey||e.metaKey)return;
  if(closeView){
   if(e.code==='Escape'||e.code==='KeyF'&&!e.repeat){e.preventDefault();leaveClose()}
-  else if(!e.repeat&&['Digit1','Digit2','Digit3'].includes(e.code)){e.preventDefault();cabinetDocument(['shelfJournal','shelfCase','shelfRegistry'][Number(e.code.slice(-1))-1])}
+  else if(!e.repeat&&['Digit1','Digit2','Digit3'].includes(e.code)){e.preventDefault();cabinetDocument((closeTarget==='desk'?['book','journal','screen']:['shelfJournal','shelfCase','shelfRegistry'])[Number(e.code.slice(-1))-1])}
   return;
  }
  if(mov.has(e.code)){e.preventDefault();pressed.add(e.code)}
  if(e.code==='KeyE'&&!e.repeat){e.preventDefault();interact()}
- if(e.code==='KeyF'&&!e.repeat&&nearCabinet()){e.preventDefault();enterClose()}
+ if(e.code==='KeyF'&&!e.repeat&&(nearCabinet()||nearDesk())){e.preventDefault();enterClose(false,nearCabinet()?'cabinet':'desk')}
 });
 window.addEventListener('keyup',e=>pressed.delete(e.code));
 window.addEventListener('blur',()=>pressed.clear());
@@ -462,5 +501,5 @@ function software3d(){
 
 
 try{mk3d();document.body.dataset.engine='webgl'}catch(err){console.warn('WebGL scene unavailable',err);try{software3d()}catch(err2){notice('3D недоступно на этом устройстве. Откройте любой раздел из списка.');$('enter').textContent='Перейти к разделам';console.warn(err2.message)}}
-window.DemoWork={open,walk,canEnterSafety:()=>!!safetyRoom,enterSafety:()=>{if(!safetyRoom)return false;go('safety',false);return true},showCabinet:()=>{if(!safetyRoom)return false;go('safety',false);const c=safetyRoom.anchor;point(c.x,c.face-2.28,0);return enterClose(true)},isWalking:()=>inWalk,history:()=>state.history.map(x=>x.label)};
+window.DemoWork={open,walk,canEnterSafety:()=>!!safetyRoom,enterSafety:()=>{if(!safetyRoom)return false;go('safety',false);return true},showCabinet:()=>{if(!safetyRoom)return false;go('safety',false);const c=safetyRoom.anchor;point(c.x,c.face-2.28,0);return enterClose(true)},showDesk:()=>{if(!safetyRoom)return false;go('safety',false);const d=safetyRoom.desk;point(d.x,d.z-2.24,0);return enterClose(true,'desk')},isWalking:()=>inWalk,history:()=>state.history.map(x=>x.label)};
 })();

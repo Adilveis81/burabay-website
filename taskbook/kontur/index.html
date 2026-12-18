@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Контур · интерактивный шаблон ALSAT</title>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tour.css?v=walk1"><link rel="stylesheet" href="close-up.css?v=1">
-<script defer src="vendor/babylon.js"></script><script defer src="cases.js"></script><script defer src="building.js"></script><script defer src="safety-finish.js?v=2"></script><script defer src="safety-room.js?v=close1"></script><script defer src="app.js?v=close1"></script><script defer src="cabinet-scene.js"></script><script defer src="tour.js?v=close1"></script>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tour.css?v=walk1"><link rel="stylesheet" href="close-up.css?v=desk1">
+<script defer src="vendor/babylon.js"></script><script defer src="cases.js"></script><script defer src="building.js"></script><script defer src="safety-finish.js?v=2"></script><script defer src="safety-room.js?v=desk1"></script><script defer src="app.js?v=desk1"></script><script defer src="cabinet-scene.js"></script><script defer src="tour.js?v=desk1"></script>
 </head>
 <body>
 <canvas id="world" tabindex="0" aria-label="Трёхмерное здание с четырьмя рабочими ветками"></canvas>
@@ -24,7 +24,7 @@
  <button data-room="budget"><strong>03</strong> Экономика</button>
  <button data-room="inspect"><strong>04</strong> Контроль и приёмка</button>
 </aside>
-<div class="prompt hidden" id="prompt"><button id="act"><kbd>E</kbd><span id="promptLabel">Открыть</span></button><button id="lookClose" type="button" aria-controls="closeUp" hidden><kbd>F</kbd>Рассмотреть шкаф</button></div>
+<div class="prompt hidden" id="prompt"><button id="act"><kbd>E</kbd><span id="promptLabel">Открыть</span></button><button id="lookClose" type="button" aria-controls="closeUp" hidden><kbd>F</kbd><span id="closeLabel">Рассмотреть шкаф</span></button></div>
 <section id="closeUp" aria-label="Шкаф документов крупным планом" hidden>
  <div class="close-up-head">
   <div><small>ОХРАНА ТРУДА · 01</small><strong>Шкаф документов</strong></div>
@@ -34,6 +34,17 @@
   <button type="button" aria-keyshortcuts="1" data-close-document="shelfJournal"><span>01</span><strong>Журнал</strong><small>Записи по проверкам</small></button>
   <button type="button" aria-keyshortcuts="2" data-close-document="shelfCase"><span>02</span><strong>Дело № 001</strong><small>Карточка учебной работы</small></button>
   <button type="button" aria-keyshortcuts="3" data-close-document="shelfRegistry"><span>03</span><strong>Регистры</strong><small>Риски, допуски, замечания</small></button>
+ </div>
+</section>
+<section id="deskCloseUp" aria-label="Рабочий стол крупным планом" hidden>
+ <div class="close-up-head">
+  <div><small>ОХРАНА ТРУДА · 02</small><strong>Рабочий стол</strong></div>
+  <button id="deskCloseUpBack" type="button">Назад в кабинет <kbd>Esc</kbd></button>
+ </div>
+ <div class="close-up-shelf" aria-label="Предметы на рабочем столе">
+  <button type="button" aria-keyshortcuts="1" data-desk-document="book"><span>01</span><strong>Справочник</strong><small>Меры безопасности</small></button>
+  <button type="button" aria-keyshortcuts="2" data-desk-document="journal"><span>02</span><strong>Журнал</strong><small>Записи по проверкам</small></button>
+  <button type="button" aria-keyshortcuts="3" data-desk-document="screen"><span>03</span><strong>Монитор</strong><small>Дело № 001 · допуск и риски</small></button>
  </div>
 </section>
 <div class="mobile hidden" id="touch"><button data-key="KeyW" aria-label="Вперёд">↑</button><button data-key="KeyA" aria-label="Влево">←</button><button data-key="KeyS" aria-label="Назад">↓</button><button data-key="KeyD" aria-label="Вправо">→</button></div>
