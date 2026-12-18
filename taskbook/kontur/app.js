@@ -18,7 +18,8 @@ const names={todo:'Ожидает',approved:'Подтверждён',started:'В
 const e=(name,txt,cls)=>{const n=document.createElement(name);if(txt)n.textContent=txt;if(cls)n.className=cls;return n;};
 function append(p,...items){items.forEach(n=>p.append(n));return p}
 function button(text,fn,cls){const btn=e('button',text,cls);btn.type='button';btn.onclick=fn;return btn}
-function open(room) {current=room;checklist=[];render();if(!$('panel').open)$('panel').showModal()}
+function open(room) {current=room;checklist=[];render();if(!$('panel').open)$('panel').showModal();caseChanged()}
+function caseChanged(){window.dispatchEvent(new CustomEvent('kontur:case',{detail:{room:current,safety:state.safety}}))}
 function render() {
  const room=rooms.find(r=>r.id===current);if(!room)return;
  const content=$('panelInside');content.replaceChildren();
@@ -35,7 +36,7 @@ function render() {
  function step(a,label,secondary=false){
   const b=button(label,()=>{
    const next=C.action(state,a,checklist);
-   if(next){state=next;checklist=[];save();render()}
+   if(next){state=next;checklist=[];save();render();caseChanged()}
   },secondary?'secondary':null);
   b.dataset.action=a;
   b.disabled=!C.can(state,a,checklist);
@@ -501,5 +502,5 @@ function software3d(){
 
 
 try{mk3d();document.body.dataset.engine='webgl'}catch(err){console.warn('WebGL scene unavailable',err);try{software3d()}catch(err2){notice('3D недоступно на этом устройстве. Откройте любой раздел из списка.');$('enter').textContent='Перейти к разделам';console.warn(err2.message)}}
-window.DemoWork={open,walk,canEnterSafety:()=>!!safetyRoom,enterSafety:()=>{if(!safetyRoom)return false;go('safety',false);return true},showCabinet:()=>{if(!safetyRoom)return false;go('safety',false);const c=safetyRoom.anchor;point(c.x,c.face-2.28,0);return enterClose(true)},showDesk:()=>{if(!safetyRoom)return false;go('safety',false);const d=safetyRoom.desk;point(d.x,d.z-2.24,0);return enterClose(true,'desk')},isWalking:()=>inWalk,history:()=>state.history.map(x=>x.label)};
+window.DemoWork={open,walk,canEnterSafety:()=>!!safetyRoom,enterSafety:()=>{if(!safetyRoom)return false;go('safety',false);return true},showCabinet:()=>{if(!safetyRoom)return false;go('safety',false);const c=safetyRoom.anchor;point(c.x,c.face-2.28,0);return enterClose(true)},showDesk:()=>{if(!safetyRoom)return false;go('safety',false);const d=safetyRoom.desk;point(d.x,d.z-2.24,0);return enterClose(true,'desk')},closeTarget:()=>closeView?closeTarget:null,isWalking:()=>inWalk,history:()=>state.history.map(x=>x.label)};
 })();

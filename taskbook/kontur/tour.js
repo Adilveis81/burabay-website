@@ -318,6 +318,7 @@ function openRegistry(code){
  E('filterRegistry').value=typeof code==='string'?code:'';drawRegistry();
  if(typeof code==='string')E('registryRows').querySelector('details')?.setAttribute('open','');
  E('registryDialog').showModal();
+ window.dispatchEvent(new CustomEvent('kontur:registry',{detail:{room:location,code}}));
 }
 E('filterRegistry').oninput=drawRegistry;
 E('registryBack').onclick=()=>{close('registryDialog');returnToCabinet()};
@@ -330,7 +331,7 @@ E('deskActions').querySelectorAll('[data-object]').forEach(b=>b.onclick=()=>rout
 E('roomObjectMarkers').querySelectorAll('[data-object]').forEach(b=>b.onclick=()=>route(b.dataset.object));
 
 
-window.KonturTour={isActive:()=>active,enter,hall,useObject:(id,kind,code)=>{
+window.KonturTour={isActive:()=>active,enter,hall,hide,useObject:(id,kind,code)=>{
  if(!rooms[id])return;
  location=id;
  if(kind==='shelfJournal')openJournal('cab');

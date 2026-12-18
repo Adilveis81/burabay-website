@@ -1,0 +1,26 @@
+#buyerGuide[hidden],#guideCatalog[hidden]{display:none!important}
+#buyerGuide{position:fixed;z-index:40;top:max(86px,calc(env(safe-area-inset-top) + 58px));right:max(16px,env(safe-area-inset-right));width:min(325px,calc(100vw - 32px));padding:13px 15px 15px;border-radius:13px;border:1px solid #a99161;background:#152821f5;color:#f8f0df;box-shadow:0 15px 42px #0007;}
+body:not(.walking):not(.on-tour) #buyerGuide{z-index:50}
+body.cabinet-close-up #buyerGuide{top:clamp(145px,18vh,180px)}
+.guide-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+#guideProgress{font-size:10px;letter-spacing:.13em;color:#e8d1a5;font-weight:750}
+#guideQuit{border:1px solid #91a59676;border-radius:7px;background:transparent;color:#fff4df;width:32px;height:32px;font-size:21px;line-height:1}
+#guideTitle{font:600 21px/1.12 Georgia,serif}
+#guideCopy{margin:7px 0 11px;font-size:13px;line-height:1.4;color:#e5e0d2}
+.guide-actions{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+#guideNext,.guide-in-document button{background:#eddbb0;color:#1b2d25;border:1px solid #c8ac74;border-radius:7px;padding:8px 11px;font-weight:720;font-size:13px;text-align:left;min-height:40px}
+#guideNext:hover,.guide-in-document button:hover{background:#fff0d0}
+#guideCatalog{color:#e8d1a5;font-size:12px}
+.guide-in-document{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px clamp(14px,4vw,26px);background:#203b31;color:#fff4e1;border-top:1px solid #a68c5d}
+.guide-in-document p{margin:0;font-size:13px;line-height:1.35}
+.intro #guideStart{display:block;margin:12px 0 7px}
+@media(max-width:680px){
+ #buyerGuide,body.cabinet-close-up #buyerGuide{top:auto;bottom:max(115px,calc(env(safe-area-inset-bottom) + 92px));padding:9px 11px;width:min(355px,calc(100vw - 24px));right:12px}
+ body:not(.walking):not(.on-tour) #buyerGuide{bottom:max(14px,env(safe-area-inset-bottom))}
+ .guide-top{margin-bottom:3px}
+ #guideTitle{font-size:17px}
+ #guideCopy{font-size:12px;margin:4px 0 6px}
+ #guideNext,.guide-in-document button{min-height:36px}
+ #guideQuit{width:28px;height:28px}
+}
+@media(max-height:520px) and (min-width:681px){#buyerGuide,body.cabinet-close-up #buyerGuide{top:auto;bottom:89px;width:265px}}
