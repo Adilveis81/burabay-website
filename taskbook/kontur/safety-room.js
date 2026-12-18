@@ -111,7 +111,7 @@ window.buildSafetyRoom=({B,scene,box,m,surface,label,wood,walnut,trim,bronze,pap
   c.fillStyle='#c9b28b';c.font='500 27px system-ui';c.fillText('НАЖМИТЕ, ЧТОБЫ ОТКРЫТЬ ДЕЛО',58,928);
  });
  const screenMat=new B.StandardMaterial('Дисплей · антибликовое стекло',scene);
- screenMat.emissiveTexture=screenTex;screenMat.emissiveColor=new B.Color3(.86,.89,.86);screenMat.diffuseColor=B.Color3.Black();screenMat.specularColor=B.Color3.Black();screenMat.disableLighting=true;
+ screenMat.diffuseTexture=screenTex;screenMat.emissiveTexture=screenTex;screenMat.emissiveColor=new B.Color3(.09,.10,.09);screenMat.specularColor=B.Color3.Black();screenMat.disableLighting=true;
  const displayLabel=B.MeshBuilder.CreatePlane('Интерфейс монитора',{width:.89,height:.489},scene);
  displayLabel.position.set(screen.x,1.44,z+.277);displayLabel.material=screenMat;pick(displayLabel,screen);
  // Desk chair occupies the rear edge of the workstation, clear of the front aisle.
