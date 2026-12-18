@@ -24,3 +24,7 @@ body.cabinet-close-up #buyerGuide{top:clamp(145px,18vh,180px)}
  #guideQuit{width:28px;height:28px}
 }
 @media(max-height:520px) and (min-width:681px){#buyerGuide,body.cabinet-close-up #buyerGuide{top:auto;bottom:89px;width:265px}}
+#guideRooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;list-style:none;margin:0 0 9px;padding:0}
+#guideRooms li{min-width:0;text-align:center;font-size:9px;line-height:1.15;color:#c3cfc4;border-top:3px solid #587166;padding-top:4px}
+#guideRooms li.guide-done{border-color:#8cbe9b;color:#def1e3}
+#guideRooms li[aria-current=step]{border-color:#f0ca83;color:#fff1cf;font-weight:750}

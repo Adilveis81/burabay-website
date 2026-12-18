@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Контур · интерактивный шаблон ALSAT</title>
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tour.css?v=walk1"><link rel="stylesheet" href="close-up.css?v=desk1">
-<script defer src="vendor/babylon.js"></script><script defer src="cases.js?v=office1"></script><script defer src="building.js"></script><script defer src="safety-finish.js?v=2"></script><script defer src="safety-room.js?v=office1"></script><script defer src="flow-room.js?v=office1"></script><script defer src="flow-ui.js?v=office1"></script><script defer src="economy.js?v=office1"></script><script defer src="budget-room.js?v=office1"></script><script defer src="inspect-room.js?v=office1"></script><script defer src="app.js?v=office1"></script><script defer src="cabinet-scene.js"></script><script defer src="tour.js?v=office1"></script>
-<link rel="stylesheet" href="flow.css?v=2"><link rel="stylesheet" href="economy.css?v=1"><link rel="stylesheet" href="inspection.css?v=office1"><link rel="stylesheet" href="guide.css?v=1"><script defer src="guide.js?v=office1"></script>
+<script defer src="vendor/babylon.js"></script><script defer src="cases.js?v=office1"></script><script defer src="building.js"></script><script defer src="safety-finish.js?v=2"></script><script defer src="safety-room.js?v=office1"></script><script defer src="flow-room.js?v=office1"></script><script defer src="flow-ui.js?v=office1"></script><script defer src="economy.js?v=office1"></script><script defer src="budget-room.js?v=office1"></script><script defer src="inspect-room.js?v=office1"></script><script defer src="app.js?v=route1"></script><script defer src="cabinet-scene.js"></script><script defer src="tour.js?v=office1"></script>
+<link rel="stylesheet" href="flow.css?v=2"><link rel="stylesheet" href="economy.css?v=1"><link rel="stylesheet" href="inspection.css?v=office1"><link rel="stylesheet" href="guide.css?v=route1"><script defer src="guide.js?v=route1"></script>
 </head>
 <body>
 <canvas id="world" tabindex="0" aria-label="Трёхмерное здание с четырьмя рабочими ветками"></canvas>
@@ -65,8 +65,9 @@
 </main>
 <aside id="buyerGuide" aria-labelledby="guideTitle" hidden>
  <div class="guide-top"><span id="guideProgress"></span><button type="button" id="guideQuit" aria-label="Закрыть маршрут" title="Закрыть маршрут">×</button></div>
+ <ol id="guideRooms" aria-label="Этапы маршрута"></ol>
  <div class="guide-body" aria-live="polite"><strong id="guideTitle"></strong><p id="guideCopy"></p></div>
- <div class="guide-actions"><button type="button" id="guideNext"></button><a id="guideFlow" href="?view=flow3d&amp;detail=case" hidden>Перейти к делу в кабинете задач</a><a id="guideCatalog" href="/#templates" hidden>К шаблонам ALSAT</a></div>
+ <div class="guide-actions"><button type="button" id="guideNext"></button><a id="guideCatalog" href="/#templates" hidden>К шаблонам ALSAT</a></div>
 </aside>
 <footer><span id="controls">WASD / стрелки · поворот перетаскиванием · E открыть</span><button id="walkingSections" aria-expanded="false" aria-controls="nav" hidden>Разделы</button><button id="designView">Эскиз холла</button><button id="touchToggle" aria-pressed="false">Стрелки</button><button id="hall">В холл</button><button id="reset">Сбросить демо</button></footer>
 <dialog id="panel" aria-labelledby="panelTitle"><div id="panelInside"></div></dialog>
