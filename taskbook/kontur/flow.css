@@ -26,10 +26,9 @@
 #flowRoomActions button{pointer-events:auto;background:#e9d6a8;color:#1c3029;border:1px solid #b79c64;border-radius:7px;padding:9px 13px;font-weight:700;box-shadow:0 8px 30px #0005;margin:0 4px}
 body.walking.walk-flow:not(.sections-open) #nav{display:none}
 @media(max-width:550px){.flow-chips,.flow-fields{grid-template-columns:1fr}.flow-chip{padding:5px 8px}.flow-chip span{display:inline-block;margin-right:5px}.flow-fields{gap:6px}#flowRoomActions{bottom:64px}}
-body.walking.walk-flow:has(#prompt:not(.hidden)) #flowRoomActions{bottom:129px}
+body.walking.walk-flow #prompt{top:78px;bottom:auto;left:max(14px,env(safe-area-inset-left));transform:none;max-width:82vw}
 #guideFlow[hidden]{display:none!important}
 #guideFlow{color:#f4d49c;font-weight:700;font-size:13px}
-body.walking.walk-flow #flowRoomActions:not([hidden])~#prompt{z-index:5}
 .flow-document{border:0!important;border-radius:7px;background:#e8eee6;padding:8px 10px!important;color:#213c33}
 .flow-document summary{cursor:pointer;font-weight:650}
 .flow-document p{margin:7px 0 0}

@@ -100,7 +100,7 @@
   soft('Архив задач · основание',kx,.79,kz,kw,1.38,.74,slate,.03);
   soft('Архив задач · крышка',kx,1.51,kz,kw+.052,.10,.78,wood,.035);
   const tray=new B.TransformNode('Ящик задач · на направляющих',scene);tray.position.set(kx,1.15,kz-.40);
-  const front=pick(soft('Ящик задач · фасад',0,0,0,kw-.065,.365,.08,slate,.029),cab);front.parent=tray;
+  const front=pick(soft('Ящик задач · фасад',0,-.022,0,kw-.065,.276,.08,slate,.029),cab);front.parent=tray;
   for(const y of [.648,.269]){
    soft('Закрытая секция архива',kx,y,kz-.399,kw-.064,.35,.077,slate,.025);
    soft('Ручка нижней секции',kx,y,kz-.465,.33,.047,.085,brass,.018);
@@ -108,8 +108,11 @@
   const handle=pick(soft('Ручка ящика задач',0,.0,-.073,.33,.048,.09,brass,.020),cab);handle.parent=tray;
   const inner=pick(b('Ящик задач · основание',0,-.147,.31,kw-.12,.096,.62,wood),regs);inner.parent=tray;
   for(let i=0;i<6;i++){
-   const file=pick(soft('Регистры процессов · папка',-.89+i*.35,-.062,.239,.285,.057,.35,i%2?finish.linen:finish.leather,.009),regs);
-   file.parent=tray;
+   const target={...regs,code:'ПР-0'+(i%3+1)};
+   const file=pick(soft('Регистры процессов · папка',-.89+i*.35,.096,.238,.285,.081,.35,i%2?finish.linen:finish.leather,.009),target);
+   file.parent=tray;file.rotation.x=-.18;
+   const marker=label('ПР-0'+(i%3+1),'РЕГИСТР','#284751',0,0,0,.235,.122,1);
+   marker.parent=tray;marker.position.set(-.89+i*.35,.148,.150);marker.rotation.x=Math.PI/2-.18;pick(marker,target);
   }
   const card=label('РЕГИСТРЫ','ПОРУЧЕНИЯ · ЭТАПЫ · ИСТОРИЯ','#254148',kx,1.73,kz-.365,2.42,.25,1);pick(card,cab);
   // Conversation area, a lower blue sofa on a cream woven rug.
