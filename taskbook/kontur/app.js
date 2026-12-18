@@ -173,7 +173,7 @@ function mk3d(){
    label(r.name,r.short,r.color,r.x,2.79,r.plane-r.into*.12,2.88,.47,r.into);
    hotspots.push({x:r.x,z:r.plane,room:r,kind:'door'});
    if(i===0&&window.buildSafetyRoom){
-    safetyRoom=window.buildSafetyRoom({B,scene,box,m,surface,label,wood,walnut,trim,bronze,paper,stone,olive,wool,light,room:r,spots:hotspots});
+    safetyRoom=window.buildSafetyRoom({B,scene,box,m,surface,label,wood,walnut,trim,bronze,paper,stone,olive,wool,light,sun,hemi,room:r,spots:hotspots});
     obstacles.splice(0,3,...safetyRoom.obstacles);
     return;
    }
@@ -205,7 +205,7 @@ function mk3d(){
  });
  // Exterior is a neutral training landscape and contains no real workplace data.
  const ground=m('Дальний участок','#6b7658'),fac=m('Павильон','#a0a69a');
- for(let i=0;i<6;i++)box('Внешний павильон',-7+i*8,1.8,30+(i%2)*4,5.7,4,4,fac);
+ for(let i=0;i<6;i++)if(!safetyRoom||i<1||i>2)box('Внешний павильон',-7+i*8,1.8,30+(i%2)*4,5.7,4,4,fac);
  for(let i=0;i<7;i++)box('Зелёный островок',-5+i*7,.02,25,4,.14,1.9,ground);
  sceneReady=true;point(16,3.3,0);
  engine.runRenderLoop(()=>{try{if(window.KonturTour?.isActive())return;tick(Math.min(engine.getDeltaTime()/1000,.045));scene.render()}catch(e){engine.stopRenderLoop();sceneReady=false;notice('3D недоступно. Все четыре раздела можно открыть из списка.');console.error(e)}});
