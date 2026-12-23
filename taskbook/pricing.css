@@ -63,3 +63,27 @@
 .order #offer-items{margin-bottom:.62rem}
 .order #offer-items dt,.order #offer-items dd{font-size:.84rem}
 .order #order-custom-reason:empty{display:none}
+
+/* Four packages for unified enterprise workspace, separate from the historical custom quote. */
+.alsat-packages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.1rem 0}
+.alsat-package{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:.55rem;padding:clamp(1.15rem,3vw,2rem);background:linear-gradient(150deg,#192a3c,#111c2b);border:1px solid #58718890;border-radius:20px}
+.alsat-package h3{font-size:clamp(1.3rem,2.6vw,1.9rem);color:#fff;margin:0;letter-spacing:-.025em}
+.alsat-package p{margin:0;color:#d6e0ea;line-height:1.45;font-size:1rem}
+.alsat-package p.price-kicker{color:#f8d09c;font-size:.76rem}
+.alsat-package-prices{width:100%;margin:.6rem 0;padding:.7rem 0;display:grid;grid-template-columns:1fr 1fr;gap:.6rem;border-block:1px solid #7189a644}
+.alsat-package-prices dt{font-size:.82rem;color:#dce6ee;font-weight:600;line-height:1.4}
+.alsat-package-prices dd{margin:.25rem 0 0;line-height:1.15;color:#f9d69b;font-weight:850;font-size:clamp(1.2rem,2.55vw,1.65rem);letter-spacing:-.035em;overflow-wrap:anywhere}
+.alsat-package ul{display:grid;gap:.48rem;padding:0 0 0 1.15rem;margin:.2rem 0 .8rem;list-style:"✓  ";color:#e7f1f8;font-size:.96rem;line-height:1.43}
+.alsat-package li::marker{color:#9ee6ce;font-weight:800}
+.alsat-package .price-btn{margin-top:auto;line-height:1.45;text-align:center}
+.alsat-package-premium{background:radial-gradient(ellipse at top right,#654829 0,transparent 65%),linear-gradient(150deg,#332c24,#1c2630);border:1.5px solid #dfa860}
+.alsat-package-demo,.alsat-package-demo:hover{display:block;width:100%;box-sizing:border-box;color:#1d1407;text-decoration:none;font-weight:850;line-height:1.3;background:#ffe3b0;border:1px solid #ffdd9f;border-radius:.66rem;padding:.8rem 1rem;text-align:center}
+.alsat-package-support{display:grid;grid-template-columns:1fr 1fr;gap:1rem;border:1px solid #58718890;border-radius:18px;background:#122335;padding:clamp(1rem,3vw,1.8rem)}
+.alsat-package-support h3{font-size:1.18rem;margin:.3rem 0 .6rem;color:#fff}
+.alsat-package-support p{line-height:1.5;color:#d6e0ea;margin:.25rem 0;font-size:.96rem}
+.alsat-package-support .price-kicker{color:#f4c57a;font-size:.74rem}
+.alsat-bespoke{border:1px solid #58718890;margin-top:1rem;border-radius:14px;padding:1rem;background:#142334;color:#e1ebf4}
+.alsat-bespoke>summary{font-weight:750;cursor:pointer;line-height:1.5}
+.alsat-bespoke[open]>.price-heading{margin-top:1.4rem}
+@media(max-width:680px){.alsat-packages,.alsat-package-support{grid-template-columns:1fr}.alsat-package-prices dd{font-size:clamp(1.2rem,5vw,1.55rem)}}
+@media(max-width:355px){.alsat-package-prices{grid-template-columns:1fr}}

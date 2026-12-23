@@ -956,6 +956,7 @@ export default {
     const contentType = assetResponse.headers.get('content-type') || '';
     const excluded = new Set(['/', '/index.html', '/order', '/order.html', '/legacy-home', '/legacy-home.html', '/amir', '/amir.html', '/404.html', '/notice.html']);
     const isKontur = url.pathname === '/taskbook/kontur' || url.pathname.startsWith('/taskbook/kontur/');
+    const isPremiumOffice = url.pathname === '/taskbook/premium' || url.pathname.startsWith('/taskbook/premium/');
     if (contentType.includes('text/html')) {
       const rewriter = new HTMLRewriter().on('head', {
         element(element) {
@@ -975,7 +976,7 @@ export default {
           },
         });
       }
-      if (!isKontur && !excluded.has(url.pathname)) {
+      if (!isKontur && !isPremiumOffice && !excluded.has(url.pathname)) {
         rewriter.on('body', {
           element(element) {
             element.append('<script src="/demo-assistant.js?v=7190d93" defer></script>', { html: true });
