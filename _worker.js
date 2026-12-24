@@ -902,6 +902,8 @@ export default {
     const url = new URL(request.url);
     const host = url.hostname;
 
+    if ((host === 'alsat.asia' || host === 'www.alsat.asia') && url.pathname === '/api/alsat-telegram') return handleAlsatTelegram(request, env);
+
     if (host === 'safety.alsat.asia') {
       if (url.pathname === '/api/lead') return handleSafetyLead(request, env);
       return serveSafetyAsset(request, env);
@@ -989,3 +991,76 @@ export default {
     return assetResponse;
   },
 };
+
+
+/* ALSAT Telegram consultant: deterministic five-language site navigation, authenticated webhook. */
+const ALSAT_TG_VERSION = 'consultant-text-20261224';
+const TG_PLAN_ROWS = [
+ ['150 000 ₸','—','landing'],['650 000 ₸','150 000 ₸','basic'],['1 200 000 ₸','300 000 ₸','sales'],['2 000 000 ₸','550 000 ₸','full'],['5 500 000 ₸','750 000 ₸','premium']
+];
+const ALSAT_TG_LANG = {
+ ru:{locale:'ru-RU',voice:'ru-RU-DmitryNeural',hello:'Здравствуйте! Я консультант ALSAT DIGITAL. Выберите раздел или задайте вопрос.',plans:['Сайт-визитка','Сайт-каталог','Сайт для продаж','CRM и цифровая платформа','Премиум — цифровой офис'],menu:['Тарифы','Сайты и услуги','Юридический шаблон','Цифровой офис','Связь'],price:'Разработка / месяц',ask:'Опишите вашу задачу: какой бизнес, сколько сотрудников, какие функции нужны?',voiceOn:'Голосовой режим включён. Ответы также остаются текстом.',voiceOff:'Голосовой режим выключен.',voiceUnavailable:'Голосовой сервис пока не подключён; текстовый режим доступен.',legal:'Юридический демошаблон: недвижимость, восстановление документов, представительство и аутсорсинг. Это демонстрация, не юридическая консультация.',office:'Премиум: интерактивные кабинеты, CRM, задачи, склад, СИЗ, сотрудники и отчётность. Интеграции согласовываются отдельно.',contact:'Связь с разработчиком: WhatsApp и Telegram.',services:'Разрабатываем сайты, каталоги, CRM, цифровые офисы и отраслевые демонстрации.'},
+ kk:{locale:'kk-KZ',voice:'kk-KZ-DauletNeural',hello:'Сәлеметсіз бе! Мен ALSAT DIGITAL кеңесшісімін. Бөлімді таңдаңыз немесе сұрақ қойыңыз.',plans:['Таныстыру сайты','Каталог сайты','Сату сайты','CRM және цифрлық платформа','Премиум — цифрлық кеңсе'],menu:['Тарифтер','Сайттар мен қызметтер','Заң қызметтері үлгісі','Цифрлық кеңсе','Байланыс'],price:'Әзірлеу / айына',ask:'Мақсатыңызды жазыңыз: бизнес түрі, қызметкерлер саны, қажетті функциялар.',voiceOn:'Дауыс режимі қосылды. Мәтіндік жауап та сақталады.',voiceOff:'Дауыс режимі өшірілді.',voiceUnavailable:'Дауыс қызметі әлі қосылмаған; мәтіндік режим қолжетімді.',legal:'Заң қызметтерінің демоүлгісі: жылжымайтын мүлік, құжаттарды қалпына келтіру, өкілдік және аутсорсинг. Бұл заңгерлік кеңес емес.',office:'Премиум: интерактивті кабинеттер, CRM, тапсырмалар, қойма, жеке қорғаныс құралдары, қызметкерлер және есептер.',contact:'Әзірлеушімен WhatsApp немесе Telegram арқылы хабарласыңыз.',services:'Сайттар, каталогтар, CRM, цифрлық кеңселер және салалық демоүлгілер әзірлейміз.'},
+ tr:{locale:'tr-TR',voice:'tr-TR-AhmetNeural',hello:'Merhaba! Ben ALSAT DIGITAL danışmanıyım. Bir bölüm seçin veya sorunuzu yazın.',plans:['Tanıtım sitesi','Katalog sitesi','Satış sitesi','CRM ve dijital platform','Premium — dijital ofis'],menu:['Paketler','Siteler ve hizmetler','Hukuk şablonu','Dijital ofis','İletişim'],price:'Kurulum / ay',ask:'İşinizi, çalışan sayısını ve istediğiniz özellikleri anlatın.',voiceOn:'Sesli yanıt modu açıldı. Metin yanıtı da gönderilecektir.',voiceOff:'Sesli yanıt modu kapatıldı.',voiceUnavailable:'Ses hizmeti henüz bağlı değil; metin modu kullanılabilir.',legal:'Hukuk hizmetleri demosu: gayrimenkul, belge yenileme, temsil ve dış kaynak hizmetleri. Hukuki danışmanlık değildir.',office:'Premium: etkileşimli ofisler, CRM, görevler, stok, çalışanlar ve raporlar. Entegrasyonlar ayrıca belirlenir.',contact:'Geliştiriciyle WhatsApp veya Telegram üzerinden iletişim kurun.',services:'Web siteleri, kataloglar, CRM, dijital ofisler ve sektörel demolar geliştiriyoruz.'},
+ en:{locale:'en-US',voice:'en-US-GuyNeural',hello:'Hello! I am the ALSAT DIGITAL consultant. Select a section or ask a question.',plans:['Landing page','Catalog website','Sales website','CRM and digital platform','Premium — digital office'],menu:['Packages','Websites and services','Legal template','Digital office','Contact'],price:'Setup / month',ask:'Tell me your business type, team size and required features.',voiceOn:'Voice replies are on. A text answer will also be sent.',voiceOff:'Voice replies are off.',voiceUnavailable:'Voice service is not connected yet; text mode is available.',legal:'Legal-services demo: real estate, missing documents, representation and outsourcing. This is not legal advice.',office:'Premium: interactive rooms, CRM, tasks, stock, PPE, staff and reports. Integrations are agreed separately.',contact:'Contact the developer via WhatsApp or Telegram.',services:'We develop websites, catalogs, CRM, digital offices and industry demos.'},
+ uz:{locale:'uz-UZ',voice:'uz-UZ-SardorNeural',hello:'Assalomu alaykum! Men ALSAT DIGITAL maslahatchisiman. Bo‘limni tanlang yoki savolingizni yozing.',plans:['Tanishuv sayti','Katalog sayti','Savdo sayti','CRM va raqamli platforma','Premium — raqamli ofis'],menu:['Tariflar','Saytlar va xizmatlar','Yuridik shablon','Raqamli ofis','Aloqa'],price:'Yaratish / oyiga',ask:'Biznesingiz, xodimlar soni va kerakli funksiyalarni yozing.',voiceOn:'Ovozli javob rejimi yoqildi. Matnli javob ham yuboriladi.',voiceOff:'Ovozli javob rejimi o‘chirildi.',voiceUnavailable:'Ovoz xizmati hali ulanmagan; matnli rejim ishlaydi.',legal:'Yuridik xizmatlar demosida ko‘chmas mulk, hujjatlarni tiklash, vakillik va autsorsing bor. Bu yuridik maslahat emas.',office:'Premium: interaktiv xonalar, CRM, vazifalar, ombor, xodimlar va hisobotlar. Integratsiyalar alohida kelishiladi.',contact:'WhatsApp yoki Telegram orqali ishlab chiquvchi bilan bog‘laning.',services:'Saytlar, kataloglar, CRM, raqamli ofislar va soha demolarini yaratamiz.'}
+};
+const TG_LINKS={home:'https://alsat.asia/?nogeo=1',pricing:'https://alsat.asia/?nogeo=1#pricing',services:'https://alsat.asia/solutions.html',showrooms:'https://alsat.asia/showrooms.html',legal:'https://alsat.asia/legal/',office:'https://alsat.asia/taskbook/premium/',safety:'https://alsat.asia/taskbook/kontur/?guide=1',contact:'https://alsat.asia/?nogeo=1#contact',whatsapp:'https://wa.me/77064244277',telegram:'https://t.me/alsat_kz'};
+const tgState = new Map(), tgSeen=new Map();
+function tgLang(text,fallback='ru'){
+  const p=String(text).trim().toLowerCase();
+  const aliases={'/ru':'ru','/kk':'kk','/tr':'tr','/en':'en','/uz':'uz','русский':'ru','қазақша':'kk','türkçe':'tr','english':'en',"o‘zbekcha":'uz',"o'zbekcha":'uz'};
+  if(aliases[p])return aliases[p]; if(/[әіңғүұқөһ]/i.test(p)) return 'kk';
+  if(/\b(salom|assalomu|narx|qancha|xizmat|sayt|mulk|bo.lim|qanday|kerak)\b/i.test(p))return 'uz';
+  if(/[ğışçöü]/i.test(p)||/\b(merhaba|fiyat|nasıl|site|paketler|hizmetler)\b/i.test(p))return 'tr';
+  if(/[а-яё]/i.test(p))return 'ru';
+  if(/\b(hello|how|what|price|website|legal|office|cost|services|contact)\b/i.test(p))return 'en';
+  return ALSAT_TG_LANG[fallback]?fallback:'ru';
+}
+function tgPlans(lang){
+  const l=ALSAT_TG_LANG[lang];
+  return l.price+'\n'+TG_PLAN_ROWS.map((r,i)=>l.plans[i]+': '+r[0]+(r[1]==='—'?'':' / '+r[1])+'\n'+(r[2]==='premium'?TG_LINKS.office:'https://alsat.asia/package-demo.html?plan='+r[2])).join('\n\n');
+}
+function tgMenu(lang){
+ const l=ALSAT_TG_LANG[lang];return {keyboard:[[{text:'Русский /ru'},{text:'Қазақша /kk'}],[{text:'Türkçe /tr'},{text:'English /en'},{text:'Oʻzbekcha /uz'}],[{text:l.menu[0]},{text:l.menu[1]}],[{text:l.menu[2]},{text:l.menu[3]}],[{text:l.menu[4]},{text:'/voice'},{text:'/text'}]],resize_keyboard:true};
+}
+function tgFixed(text,lang){
+ const l=ALSAT_TG_LANG[lang], p=text.toLowerCase().trim();
+ if(p==='/start'||p.startsWith('/start ')||p==='/help'||p==='/menu')return l.hello+'\n'+TG_LINKS.home+'\n'+l.ask+'\n/voice — 🎙 /text — ✍️';
+ if(p==='/price'||l.menu[0].toLowerCase()===p||/цены|тариф|стоимость|сколько стоит|баға|қанша|tarif|fiyat|price|pricing|narx|qancha/i.test(p))return tgPlans(lang)+'\n\n'+TG_LINKS.pricing;
+ if(p==='/legal'||l.menu[2].toLowerCase()===p||/юрид|недвижим|наследств|құжат|жылжымайтын|hukuk|gayrimenkul|legal|real estate|yuridik|ko.chmas/i.test(p))return l.legal+'\n'+TG_LINKS.legal;
+ if(p==='/office'||l.menu[3].toLowerCase()===p||/премиум|задачник|цифровой офис|digital office|dijital ofis|raqamli ofis|цифрлық кеңсе/i.test(p))return l.office+'\n'+TG_LINKS.office+'\n'+TG_LINKS.safety;
+ if(p==='/contact'||l.menu[4].toLowerCase()===p||/контакт|ватсап|whatsapp|байланыс|iletişim|contact|aloqa/i.test(p))return l.contact+'\n'+TG_LINKS.whatsapp+'\n'+TG_LINKS.telegram;
+ if(p==='/sites'||l.menu[1].toLowerCase()===p||/шаблон|демо|template|showroom|şablon|үлгі|shablon/i.test(p))return l.services+'\n'+TG_LINKS.services+'\n'+TG_LINKS.showrooms;
+ return null;
+}
+function tgAI(env,text,lang){const l=ALSAT_TG_LANG[lang];return l.ask+'\n'+TG_LINKS.services+'\n'+TG_LINKS.pricing;}
+function tgVoiceConfigured(){return false;}
+function tgEqual(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0;}
+let tgVerifiedToken=null;
+async function tgCorrectBot(token){if(tgVerifiedToken===token)return true;try{const r=await fetch('https://api.telegram.org/bot'+token+'/getMe',{signal:AbortSignal.timeout(8000)});const d=await r.json();if(r.ok&&d.result?.username?.toLowerCase()==='alsat_asia_bot'){tgVerifiedToken=token;return true;}}catch{}return false;}
+async function handleAlsatTelegram(request,env){
+ if(request.method==='GET')return json({ok:true,version:ALSAT_TG_VERSION,telegramConfigured:!!env.ALSAT_TELEGRAM_BOT_TOKEN,webhookProtected:!!env.ALSAT_TELEGRAM_WEBHOOK_SECRET,voiceConfigured:tgVoiceConfigured(env),languages:['ru','kk','tr','en','uz']});
+ if(request.method!=='POST')return json({error:'Method not allowed'},405);
+ const token=env.ALSAT_TELEGRAM_BOT_TOKEN,secret=env.ALSAT_TELEGRAM_WEBHOOK_SECRET;
+ if(!token||!secret)return json({error:'configuration required'},503);
+ if(!tgEqual(request.headers.get('X-Telegram-Bot-Api-Secret-Token')||'',secret))return json({error:'forbidden'},403);
+ const update=await request.json().catch(()=>null),msg=update?.message;
+ if(!msg?.text||msg.chat?.type!=='private'||!msg.chat.id)return json({ok:true});
+ if(!await tgCorrectBot(token))return json({error:'bot mismatch'},503);
+ const id=String(msg.chat.id),now=Date.now(),text=String(msg.text).trim().slice(0,1200),u=String(update.update_id||'');
+ if(tgSeen.has(u))return json({ok:true});if(tgSeen.size>2000)tgSeen.clear();tgSeen.set(u,now);
+ const st=tgState.get(id)||{lang:tgLang('',msg.from?.language_code?.split('-')[0]||'ru'),voice:false,times:[]};st.times=st.times.filter(x=>now-x<3600000);
+ if(tgState.size>3000){for(const [k,v] of tgState)if(!v.times.some(t=>now-t<3600000))tgState.delete(k);if(tgState.size>3000)tgState.delete(tgState.keys().next().value);}
+ const chosen=text.match(/\/(ru|kk|tr|en|uz)$/i)?.[1]?.toLowerCase();
+ if(chosen)st.lang=chosen;else st.lang=tgLang(text,st.lang);
+ let reply=null,isControl=false;
+ if(chosen){reply=ALSAT_TG_LANG[st.lang].hello;isControl=true;}
+ else if(text==='/voice'){st.voice=tgVoiceConfigured(env);reply=st.voice?ALSAT_TG_LANG[st.lang].voiceOn:ALSAT_TG_LANG[st.lang].voiceUnavailable;isControl=true;}
+ else if(text==='/text'){st.voice=false;reply=ALSAT_TG_LANG[st.lang].voiceOff;isControl=true;}
+ else reply=tgFixed(text,st.lang);
+ if(!reply){if(st.times.length>=5)reply=tgPlans(st.lang);else{st.times.push(now);reply=await tgAI(env,text,st.lang);}}
+ tgState.set(id,st);
+ try {const sent=await fetch('https://api.telegram.org/bot'+token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:id,text:reply,disable_web_page_preview:true,reply_markup:tgMenu(st.lang)}),signal:AbortSignal.timeout(12000)});if(!sent.ok)return json({error:'reply failed'},502);}catch{return json({error:'reply failed'},502);}
+ return json({ok:true});
+}
