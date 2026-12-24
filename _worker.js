@@ -957,6 +957,7 @@ export default {
     const excluded = new Set(['/', '/index.html', '/order', '/order.html', '/legacy-home', '/legacy-home.html', '/amir', '/amir.html', '/404.html', '/notice.html']);
     const isKontur = url.pathname === '/taskbook/kontur' || url.pathname.startsWith('/taskbook/kontur/');
     const isPremiumOffice = url.pathname === '/taskbook/premium' || url.pathname.startsWith('/taskbook/premium/');
+    const isLegalDemo = url.pathname === '/legal' || url.pathname.startsWith('/legal/');
     if (contentType.includes('text/html')) {
       const rewriter = new HTMLRewriter().on('head', {
         element(element) {
@@ -976,7 +977,7 @@ export default {
           },
         });
       }
-      if (!isKontur && !isPremiumOffice && !excluded.has(url.pathname)) {
+      if (!isKontur && !isPremiumOffice && !isLegalDemo && !excluded.has(url.pathname)) {
         rewriter.on('body', {
           element(element) {
             element.append('<script src="/demo-assistant.js?v=7190d93" defer></script>', { html: true });
