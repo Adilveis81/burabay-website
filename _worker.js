@@ -903,7 +903,6 @@ export default {
     const host = url.hostname;
 
     if ((host === 'alsat.asia' || host === 'www.alsat.asia') && url.pathname === '/api/alsat-telegram') return handleAlsatTelegram(request, env);
-    if (host === 'alsat.asia' && url.pathname === '/api/alsat-telegram/activate') return activateAlsatTelegram(request, env);
 
     if (host === 'safety.alsat.asia') {
       if (url.pathname === '/api/lead') return handleSafetyLead(request, env);
@@ -1123,26 +1122,3 @@ async function handleAlsatTelegram(request,env){
 
 async function alsatHash(v){const b=new TextEncoder().encode(v);const a=new Uint8Array(await crypto.subtle.digest('SHA-256',b));return Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');}
 async function alsatWebhookSecret(env){const token=tgNormalizeToken(env.ALSAT_TELEGRAM_BOT_TOKEN);return env.ALSAT_TELEGRAM_WEBHOOK_SECRET || (token?await alsatHash('ALSAT telegram webhook v1:'+token):'');}
-// Temporary fixed-destination activation; only a short-lived one-time authorization hash is public.
-async function activateAlsatTelegram(request,env){
- if(request.method==='GET')return new Response(`<!doctype html><html lang="ru"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ALSAT · активация Telegram</title><style>body{background:#101a27;color:#f5f8fb;font:16px system-ui,sans-serif;margin:0;padding:24px}main{max-width:540px;margin:12vh auto;background:#1c2a3d;border-radius:20px;padding:28px}button{background:#62d5c6;color:#102331;border:0;border-radius:10px;padding:14px 20px;font:700 16px system-ui;cursor:pointer}p{line-height:1.6}a{color:#81e6d9}#result{white-space:pre-wrap}</style><main><h1>Подключить Telegram-бот ALSAT</h1><p>Активация <strong>@Alsat_Asia_bot</strong> на ALSAT.asia. Никакие другие боты и тарифы не изменятся. Ключ уже находится в защищённом хранилище Cloudflare.</p><button id="go">Подключить бота</button><p id="result" role="status"></p><script>const code=location.hash.slice(1);history.replaceState(null,'',location.pathname);const button=document.querySelector('#go');const status=document.querySelector('#result');if(!code){button.disabled=true;status.textContent='Отсутствует одноразовый код активации.'}button.addEventListener('click',async()=>{button.disabled=true;status.textContent='Подключение…';try{const r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});const d=await r.json();if(d.ok){status.textContent='Готово! Telegram подключён. Проверка GLM: '+(d.glmTest?'пройдена':'не подтверждена')+'. Теперь напишите боту /start.';const a=document.createElement('a');a.href='https://t.me/Alsat_Asia_bot';a.textContent='Открыть бота';status.append(document.createElement('br'),a)}else{status.textContent='Ошибка активации: '+(d.error||'не подтверждена')}}catch{status.textContent='Подключение не подтверждено. Сообщите разработчику.'}});</script></main></html>`,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff','x-frame-options':'DENY'}});
- if(request.method!=='POST')return json({error:'Method not allowed'},405);
- if(Date.now()>1798141935288)return json({error:'Activation expired'},410);
- const data=await request.json().catch(()=>null);
- if(typeof data?.code!=='string'||data.code.length>100||!tgEqual(await alsatHash(data.code),'27ae39dae4b3dfc4fbb9d6706c27827ceedbf7f4136b37e0b600740886c559c1'))return json({error:'forbidden'},403);
- const token=tgNormalizeToken(env.ALSAT_TELEGRAM_BOT_TOKEN);
- const check=await tgCheckBot(token);if(!check.ok)return json({error:check.error},503);
- const url='https://alsat.asia/api/alsat-telegram';
- const secret=await alsatWebhookSecret(env);
- try{
-  const base='https://api.telegram.org/bot'+token;
-  const settings={url,secret_token:secret,allowed_updates:['message'],drop_pending_updates:false,max_connections:8};
-  const set=await fetch(base+'/setWebhook',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(settings),signal:AbortSignal.timeout(12000)});
-  const result=await set.json();if(!set.ok||!result.ok)return json({error:'Telegram rejected webhook'},502);
-  const w=await fetch(base+'/getWebhookInfo',{signal:AbortSignal.timeout(10000)});const info=await w.json();
-  const verified=w.ok&&info.ok&&info.result?.url===url;
-  let glm=false;
-  if(verified&&env.AI?.run){try{const t=await env.AI.run(ALSAT_GLM_MODEL,{messages:[{role:'user',content:'Reply with one word: OK'}],max_tokens:128,stream:false});glm=!!(t?.choices?.[0]?.message?.content||t?.response);}catch{}}
-  return json({ok:verified,bot:'@Alsat_Asia_bot',webhook:verified?url:null,glmTest:glm,model:ALSAT_GLM_MODEL},verified?200:502);
- }catch{return json({error:'activation not confirmed'},502);}
-}
