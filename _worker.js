@@ -903,6 +903,7 @@ export default {
     const host = url.hostname;
 
     if ((host === 'alsat.asia' || host === 'www.alsat.asia') && url.pathname === '/api/alsat-telegram') return handleAlsatTelegram(request, env);
+    if (host === 'alsat.asia' && url.pathname === '/api/alsat-telegram/activate') return activateAlsatTelegram(request, env);
 
     if (host === 'safety.alsat.asia') {
       if (url.pathname === '/api/lead') return handleSafetyLead(request, env);
@@ -1075,9 +1076,9 @@ function tgEqual(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.
 let tgVerifiedToken=null;
 async function tgCorrectBot(token){if(tgVerifiedToken===token)return true;try{const r=await fetch('https://api.telegram.org/bot'+token+'/getMe',{signal:AbortSignal.timeout(8000)});const d=await r.json();if(r.ok&&d.result?.username?.toLowerCase()==='alsat_asia_bot'){tgVerifiedToken=token;return true;}}catch{}return false;}
 async function handleAlsatTelegram(request,env){
- if(request.method==='GET')return json({ok:true,version:ALSAT_TG_VERSION,telegramConfigured:!!env.ALSAT_TELEGRAM_BOT_TOKEN,webhookProtected:!!env.ALSAT_TELEGRAM_WEBHOOK_SECRET,voiceConfigured:tgVoiceConfigured(env),glmConfigured:!!env.AI?.run,model:ALSAT_GLM_MODEL,languages:['ru','kk','tr','en','uz']});
+ if(request.method==='GET')return json({ok:true,version:ALSAT_TG_VERSION,telegramConfigured:!!env.ALSAT_TELEGRAM_BOT_TOKEN,webhookProtected:!!env.ALSAT_TELEGRAM_BOT_TOKEN,voiceConfigured:tgVoiceConfigured(env),glmConfigured:!!env.AI?.run,model:ALSAT_GLM_MODEL,languages:['ru','kk','tr','en','uz']});
  if(request.method!=='POST')return json({error:'Method not allowed'},405);
- const token=env.ALSAT_TELEGRAM_BOT_TOKEN,secret=env.ALSAT_TELEGRAM_WEBHOOK_SECRET;
+ const token=env.ALSAT_TELEGRAM_BOT_TOKEN,secret=await alsatWebhookSecret(env);
  if(!token||!secret)return json({error:'configuration required'},503);
  if(!tgEqual(request.headers.get('X-Telegram-Bot-Api-Secret-Token')||'',secret))return json({error:'forbidden'},403);
  const update=await request.json().catch(()=>null),msg=update?.message;
@@ -1097,4 +1098,30 @@ async function handleAlsatTelegram(request,env){
  tgState.set(id,st);
  try {const sent=await fetch('https://api.telegram.org/bot'+token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:id,text:reply,disable_web_page_preview:true,reply_markup:tgMenu(st.lang)}),signal:AbortSignal.timeout(12000)});if(!sent.ok)return json({error:'reply failed'},502);}catch{return json({error:'reply failed'},502);}
  return json({ok:true});
+}
+
+
+async function alsatHash(v){const b=new TextEncoder().encode(v);const a=new Uint8Array(await crypto.subtle.digest('SHA-256',b));return Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');}
+async function alsatWebhookSecret(env){return env.ALSAT_TELEGRAM_WEBHOOK_SECRET || (env.ALSAT_TELEGRAM_BOT_TOKEN?await alsatHash('ALSAT telegram webhook v1:'+env.ALSAT_TELEGRAM_BOT_TOKEN):'');}
+// Temporary fixed-destination activation; only a short-lived one-time authorization hash is public.
+async function activateAlsatTelegram(request,env){
+ if(request.method!=='POST')return json({error:'Method not allowed'},405);
+ if(Date.now()>1798140056853)return json({error:'Activation expired'},410);
+ const data=await request.json().catch(()=>null);
+ if(typeof data?.code!=='string'||data.code.length>100||!tgEqual(await alsatHash(data.code),'27ae39dae4b3dfc4fbb9d6706c27827ceedbf7f4136b37e0b600740886c559c1'))return json({error:'forbidden'},403);
+ const token=env.ALSAT_TELEGRAM_BOT_TOKEN;
+ if(!token||!await tgCorrectBot(token))return json({error:'Telegram bot token missing or mismatch'},503);
+ const url='https://alsat.asia/api/alsat-telegram';
+ const secret=await alsatWebhookSecret(env);
+ try{
+  const base='https://api.telegram.org/bot'+token;
+  const settings={url,secret_token:secret,allowed_updates:['message'],drop_pending_updates:false,max_connections:8};
+  const set=await fetch(base+'/setWebhook',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(settings),signal:AbortSignal.timeout(12000)});
+  const result=await set.json();if(!set.ok||!result.ok)return json({error:'Telegram rejected webhook'},502);
+  const w=await fetch(base+'/getWebhookInfo',{signal:AbortSignal.timeout(10000)});const info=await w.json();
+  const verified=w.ok&&info.ok&&info.result?.url===url;
+  let glm=false;
+  if(verified&&env.AI?.run){try{const t=await env.AI.run(ALSAT_GLM_MODEL,{messages:[{role:'user',content:'Reply with one word: OK'}],max_tokens:128,stream:false});glm=!!(t?.choices?.[0]?.message?.content||t?.response);}catch{}}
+  return json({ok:verified,bot:'@Alsat_Asia_bot',webhook:verified?url:null,glmTest:glm,model:ALSAT_GLM_MODEL},verified?200:502);
+ }catch{return json({error:'activation not confirmed'},502);}
 }
