@@ -1074,11 +1074,31 @@ async function tgAI(env,text,lang){
 function tgVoiceConfigured(){return false;}
 function tgEqual(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0;}
 let tgVerifiedToken=null;
-async function tgCorrectBot(token){if(tgVerifiedToken===token)return true;try{const r=await fetch('https://api.telegram.org/bot'+token+'/getMe',{signal:AbortSignal.timeout(8000)});const d=await r.json();if(r.ok&&d.result?.username?.toLowerCase()==='alsat_asia_bot'){tgVerifiedToken=token;return true;}}catch{}return false;}
+function tgNormalizeToken(value){
+ const raw=typeof value==='string'?value.trim():'';
+ if(/^[0-9]{6,16}:[A-Za-z0-9_-]{25,100}$/.test(raw))return raw;
+ const candidates=raw.match(/\b[0-9]{6,16}:[A-Za-z0-9_-]{25,100}\b/g)||[];
+ return candidates.length===1?candidates[0]:null;
+}
+async function tgCheckBot(token){
+ if(!token)return {ok:false,error:'Секрет не содержит токен в формате BotFather. Скопируйте только новый ключ без остального текста.'};
+ if(tgVerifiedToken===token)return {ok:true};
+ try{
+  const r=await fetch('https://api.telegram.org/bot'+token+'/getMe',{signal:AbortSignal.timeout(15000)});
+  if(r.status===401)return {ok:false,error:'Telegram отклонил токен (401). Проверьте, что скопирован последний ключ BotFather, а не старый.'};
+  if(!r.ok)return {ok:false,error:'Telegram API вернул HTTP '+r.status+'. Ключ пока не проверен.'};
+  const d=await r.json().catch(()=>null);
+  if(!d?.ok||!d.result?.username)return {ok:false,error:'Telegram API не подтвердил токен.'};
+  if(d.result.username.toLowerCase()!=='alsat_asia_bot')return {ok:false,error:'Токен действителен, но принадлежит другому боту. Нужен токен именно @Alsat_Asia_bot.'};
+  tgVerifiedToken=token;return {ok:true};
+ }catch{return {ok:false,error:'Cloudflare не смог получить ответ Telegram API. Ключ не признан недействительным.'};}
+}
+async function tgCorrectBot(token){return (await tgCheckBot(token)).ok;}
+
 async function handleAlsatTelegram(request,env){
  if(request.method==='GET')return json({ok:true,version:ALSAT_TG_VERSION,telegramConfigured:!!env.ALSAT_TELEGRAM_BOT_TOKEN,webhookProtected:!!env.ALSAT_TELEGRAM_BOT_TOKEN,voiceConfigured:tgVoiceConfigured(env),glmConfigured:!!env.AI?.run,model:ALSAT_GLM_MODEL,languages:['ru','kk','tr','en','uz']});
  if(request.method!=='POST')return json({error:'Method not allowed'},405);
- const token=env.ALSAT_TELEGRAM_BOT_TOKEN,secret=await alsatWebhookSecret(env);
+ const token=tgNormalizeToken(env.ALSAT_TELEGRAM_BOT_TOKEN),secret=await alsatWebhookSecret(env);
  if(!token||!secret)return json({error:'configuration required'},503);
  if(!tgEqual(request.headers.get('X-Telegram-Bot-Api-Secret-Token')||'',secret))return json({error:'forbidden'},403);
  const update=await request.json().catch(()=>null),msg=update?.message;
@@ -1102,7 +1122,7 @@ async function handleAlsatTelegram(request,env){
 
 
 async function alsatHash(v){const b=new TextEncoder().encode(v);const a=new Uint8Array(await crypto.subtle.digest('SHA-256',b));return Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');}
-async function alsatWebhookSecret(env){return env.ALSAT_TELEGRAM_WEBHOOK_SECRET || (env.ALSAT_TELEGRAM_BOT_TOKEN?await alsatHash('ALSAT telegram webhook v1:'+env.ALSAT_TELEGRAM_BOT_TOKEN):'');}
+async function alsatWebhookSecret(env){const token=tgNormalizeToken(env.ALSAT_TELEGRAM_BOT_TOKEN);return env.ALSAT_TELEGRAM_WEBHOOK_SECRET || (token?await alsatHash('ALSAT telegram webhook v1:'+token):'');}
 // Temporary fixed-destination activation; only a short-lived one-time authorization hash is public.
 async function activateAlsatTelegram(request,env){
  if(request.method==='GET')return new Response(`<!doctype html><html lang="ru"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ALSAT · активация Telegram</title><style>body{background:#101a27;color:#f5f8fb;font:16px system-ui,sans-serif;margin:0;padding:24px}main{max-width:540px;margin:12vh auto;background:#1c2a3d;border-radius:20px;padding:28px}button{background:#62d5c6;color:#102331;border:0;border-radius:10px;padding:14px 20px;font:700 16px system-ui;cursor:pointer}p{line-height:1.6}a{color:#81e6d9}#result{white-space:pre-wrap}</style><main><h1>Подключить Telegram-бот ALSAT</h1><p>Активация <strong>@Alsat_Asia_bot</strong> на ALSAT.asia. Никакие другие боты и тарифы не изменятся. Ключ уже находится в защищённом хранилище Cloudflare.</p><button id="go">Подключить бота</button><p id="result" role="status"></p><script>const code=location.hash.slice(1);history.replaceState(null,'',location.pathname);const button=document.querySelector('#go');const status=document.querySelector('#result');if(!code){button.disabled=true;status.textContent='Отсутствует одноразовый код активации.'}button.addEventListener('click',async()=>{button.disabled=true;status.textContent='Подключение…';try{const r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});const d=await r.json();if(d.ok){status.textContent='Готово! Telegram подключён. Проверка GLM: '+(d.glmTest?'пройдена':'не подтверждена')+'. Теперь напишите боту /start.';const a=document.createElement('a');a.href='https://t.me/Alsat_Asia_bot';a.textContent='Открыть бота';status.append(document.createElement('br'),a)}else{status.textContent='Ошибка активации: '+(d.error||'не подтверждена')}}catch{status.textContent='Подключение не подтверждено. Сообщите разработчику.'}});</script></main></html>`,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff','x-frame-options':'DENY'}});
@@ -1110,8 +1130,8 @@ async function activateAlsatTelegram(request,env){
  if(Date.now()>1798141935288)return json({error:'Activation expired'},410);
  const data=await request.json().catch(()=>null);
  if(typeof data?.code!=='string'||data.code.length>100||!tgEqual(await alsatHash(data.code),'27ae39dae4b3dfc4fbb9d6706c27827ceedbf7f4136b37e0b600740886c559c1'))return json({error:'forbidden'},403);
- const token=env.ALSAT_TELEGRAM_BOT_TOKEN;
- if(!token||!await tgCorrectBot(token))return json({error:'Telegram bot token missing or mismatch'},503);
+ const token=tgNormalizeToken(env.ALSAT_TELEGRAM_BOT_TOKEN);
+ const check=await tgCheckBot(token);if(!check.ok)return json({error:check.error},503);
  const url='https://alsat.asia/api/alsat-telegram';
  const secret=await alsatWebhookSecret(env);
  try{
