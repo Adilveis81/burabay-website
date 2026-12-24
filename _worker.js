@@ -1053,7 +1053,7 @@ async function handleAlsatTelegram(request,env){
  const st=tgState.get(id)||{lang:tgLang('',msg.from?.language_code?.split('-')[0]||'ru'),voice:false,times:[]};st.times=st.times.filter(x=>now-x<3600000);
  if(tgState.size>3000){for(const [k,v] of tgState)if(!v.times.some(t=>now-t<3600000))tgState.delete(k);if(tgState.size>3000)tgState.delete(tgState.keys().next().value);}
  const chosen=text.match(/\/(ru|kk|tr|en|uz)$/i)?.[1]?.toLowerCase();
- if(chosen)st.lang=chosen;else st.lang=tgLang(text,st.lang);
+ if(chosen){st.lang=chosen;st.langLocked=true;}else if(!st.langLocked&&!text.startsWith('/'))st.lang=tgLang(text,st.lang);
  let reply=null,isControl=false;
  if(chosen){reply=ALSAT_TG_LANG[st.lang].hello;isControl=true;}
  else if(text==='/voice'){st.voice=tgVoiceConfigured(env);reply=st.voice?ALSAT_TG_LANG[st.lang].voiceOn:ALSAT_TG_LANG[st.lang].voiceUnavailable;isControl=true;}
