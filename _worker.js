@@ -994,7 +994,7 @@ export default {
 
 
 /* ALSAT Telegram consultant: deterministic five-language site navigation, authenticated webhook. */
-const ALSAT_TG_VERSION = 'consultant-text-20261224';
+const ALSAT_TG_VERSION = 'consultant-glm-20261224';
 const TG_PLAN_ROWS = [
  ['150 000 ₸','—','landing'],['650 000 ₸','150 000 ₸','basic'],['1 200 000 ₸','300 000 ₸','sales'],['2 000 000 ₸','550 000 ₸','full'],['5 500 000 ₸','750 000 ₸','premium']
 ];
@@ -1034,13 +1034,48 @@ function tgFixed(text,lang){
  if(p==='/sites'||l.menu[1].toLowerCase()===p||/шаблон|демо|template|showroom|şablon|үлгі|shablon/i.test(p))return l.services+'\n'+TG_LINKS.services+'\n'+TG_LINKS.showrooms;
  return null;
 }
-function tgAI(env,text,lang){const l=ALSAT_TG_LANG[lang];return l.ask+'\n'+TG_LINKS.services+'\n'+TG_LINKS.pricing;}
+
+const ALSAT_GLM_MODEL='@cf/zai-org/glm-4.7-flash';
+const TG_GLM_TOPICS=[
+ ['legal',/юрид|недвижим|наследств|құжат|жылжымайтын|hukuk|gayrimenkul|legal|real estate|yuridik|ko.chmas/i],
+ ['price',/цен[аы]|тариф|стоимость|сколько|баға|қанша|tarif|fiyat|price|pricing|budget|narx|qancha/i],
+ ['catalog',/каталог|товар|магазин|каталог|тауар|дүкен|katalog|ürün|mağaza|catalog|product|store|do.kon|mahsulot/i],
+ ['sales',/продаж|калькулятор|расч[её]т|сату|есептеу|satış|hesaplama|sales|calculator|savdo|hisob/i],
+ ['crm',/\bcrm\b|срм|клиент|заявк|тапсырыс|müşteri|client|customer|mijoz|buyurtma/i],
+ ['office',/офис|задачник|премиум|журнал|склад|работник|сотрудник|кеңсе|қойма|қызметкер|ofis|stok|çalışan|office|warehouse|staff|ombor|xodim/i],
+ ['support',/поддержк|безопасност|обновлен|сопровожден|сервер|хостинг|қауіпсіздік|қолдау|destek|güvenlik|hosting|server|support|security|maintenance|xavfsizlik/i],
+ ['integration',/интеграц|маркетплейс|закупк|самрук|сатып алу|biriktir|entegrasyon|integration|marketplace|procurement|integratsiya/i],
+ ['landing',/сайт|визитк|лендинг|сайты|сайттар|tanıtım|web site|website|landing|sayt|tanishuv/i],
+ ['services',/услуг|шаблон|демо|қызмет|үлгі|hizmet|şablon|service|template|demo|xizmat|shablon/i]
+];
+function tgTopic(text){return TG_GLM_TOPICS.find(([,rx])=>rx.test(String(text)))?.[0]||null;}
+let tgGlmBudget={day:'',count:0};
+async function tgAI(env,text,lang){
+ const l=ALSAT_TG_LANG[lang],topic=tgTopic(text);
+ const fallback=tgFixed(text,lang)||l.ask+'\n'+TG_LINKS.services+'\n'+TG_LINKS.pricing;
+ if(!topic||!env.AI?.run)return fallback;
+ const day=new Date().toISOString().slice(0,10);if(tgGlmBudget.day!==day)tgGlmBudget={day,count:0};
+ if(tgGlmBudget.count>=200)return fallback;tgGlmBudget.count++;
+ // Privacy boundary: only a preset catalog category and selected interface language cross to the model.
+ // Never include the user message, identifiers, contact data, or conversation history in AI requests.
+ const context=topic==='legal'?l.legal:topic==='office'?l.office:topic==='services'?l.services:tgPlans(lang);
+ try{
+  const response=await env.AI.run(ALSAT_GLM_MODEL,{
+   messages:[{role:'system',content:'You are a concise ALSAT DIGITAL product guide. Use only provided public catalog details. Write 2 concise sentences in '+l.locale+'. Explain the relevant option and its limits. Do not invent prices, features, identities, promises, links or legal advice. Do not claim an integration is operational. The user receives authoritative catalog links separately.'},
+   {role:'user',content:'Public catalog topic: '+topic+'\nPublic catalog data: '+context}],
+   max_tokens:300,temperature:0.2,stream:false
+  });
+  const answer=String(response?.choices?.[0]?.message?.content||response?.response||'').replace(/https?:\/\/\S+/g,'').trim().slice(0,900);
+  return answer?answer+'\n\n'+fallback:fallback;
+ }catch{return fallback;}
+}
+
 function tgVoiceConfigured(){return false;}
 function tgEqual(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0;}
 let tgVerifiedToken=null;
 async function tgCorrectBot(token){if(tgVerifiedToken===token)return true;try{const r=await fetch('https://api.telegram.org/bot'+token+'/getMe',{signal:AbortSignal.timeout(8000)});const d=await r.json();if(r.ok&&d.result?.username?.toLowerCase()==='alsat_asia_bot'){tgVerifiedToken=token;return true;}}catch{}return false;}
 async function handleAlsatTelegram(request,env){
- if(request.method==='GET')return json({ok:true,version:ALSAT_TG_VERSION,telegramConfigured:!!env.ALSAT_TELEGRAM_BOT_TOKEN,webhookProtected:!!env.ALSAT_TELEGRAM_WEBHOOK_SECRET,voiceConfigured:tgVoiceConfigured(env),languages:['ru','kk','tr','en','uz']});
+ if(request.method==='GET')return json({ok:true,version:ALSAT_TG_VERSION,telegramConfigured:!!env.ALSAT_TELEGRAM_BOT_TOKEN,webhookProtected:!!env.ALSAT_TELEGRAM_WEBHOOK_SECRET,voiceConfigured:tgVoiceConfigured(env),glmConfigured:!!env.AI?.run,model:ALSAT_GLM_MODEL,languages:['ru','kk','tr','en','uz']});
  if(request.method!=='POST')return json({error:'Method not allowed'},405);
  const token=env.ALSAT_TELEGRAM_BOT_TOKEN,secret=env.ALSAT_TELEGRAM_WEBHOOK_SECRET;
  if(!token||!secret)return json({error:'configuration required'},503);
@@ -1058,8 +1093,7 @@ async function handleAlsatTelegram(request,env){
  if(chosen){reply=ALSAT_TG_LANG[st.lang].hello;isControl=true;}
  else if(text==='/voice'){st.voice=tgVoiceConfigured(env);reply=st.voice?ALSAT_TG_LANG[st.lang].voiceOn:ALSAT_TG_LANG[st.lang].voiceUnavailable;isControl=true;}
  else if(text==='/text'){st.voice=false;reply=ALSAT_TG_LANG[st.lang].voiceOff;isControl=true;}
- else reply=tgFixed(text,st.lang);
- if(!reply){if(st.times.length>=5)reply=tgPlans(st.lang);else{st.times.push(now);reply=await tgAI(env,text,st.lang);}}
+ else {const fixed=tgFixed(text,st.lang);const natural=!text.startsWith('/');if(natural&&tgTopic(text)&&st.times.length<5){st.times.push(now);reply=await tgAI(env,text,st.lang);}else reply=fixed||ALSAT_TG_LANG[st.lang].ask+'\n'+TG_LINKS.services+'\n'+TG_LINKS.pricing;}
  tgState.set(id,st);
  try {const sent=await fetch('https://api.telegram.org/bot'+token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:id,text:reply,disable_web_page_preview:true,reply_markup:tgMenu(st.lang)}),signal:AbortSignal.timeout(12000)});if(!sent.ok)return json({error:'reply failed'},502);}catch{return json({error:'reply failed'},502);}
  return json({ok:true});
