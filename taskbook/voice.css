@@ -1,7 +1,7 @@
 .alsat-voice-player{box-sizing:border-box;display:flex;align-items:center;gap:.55rem .75rem;flex-wrap:wrap;padding:.8rem 1rem;margin:.7rem 0;border:1px solid #668a9c88;border-radius:14px;background:#172c3d;color:#f8f9fb;font:inherit;font-size:.93rem;line-height:1.35}
 .alsat-voice-player button,.alsat-voice-player select{font:inherit;padding:.48rem .65rem;min-height:40px;border-radius:8px;border:1px solid #81a4b7;background:#233f50;color:#fff;max-width:100%;box-sizing:border-box}
 .alsat-voice-player button{cursor:pointer;font-weight:700}
-.alsat-voice-player [data-vread]{background:#f2d29c;color:#172b38;border-color:#f2d29c}
+.alsat-voice-player [data-vcloud]{background:#f2d29c;color:#172b38;border-color:#f2d29c;font-weight:800;min-height:46px}.alsat-voice-player .alsat-device-voice{flex-basis:100%;font-size:.82rem;color:#d3e5ed}.alsat-device-voice summary{cursor:pointer;margin-bottom:.35rem}.alsat-device-voice[open] label{margin-right:.5rem}.alsat-device-voice[open] button{margin:.3rem 0}
 .alsat-voice-player button:disabled,.alsat-voice-player select:disabled{opacity:.55;cursor:not-allowed}
 .alsat-voice-player label{display:inline-flex;align-items:center;gap:.4rem}
 .alsat-voice-player [data-vvoice]{width:min(18rem,100%);min-width:9rem}

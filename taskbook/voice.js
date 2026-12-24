@@ -14,7 +14,7 @@
   const msg=(i)=>strings[uiLang()][i];
   const players=[];
   let current=0,owner=null,activeUtterance=null,cloudAudio=null,cloudReady=false;
-  const cloudLabels={ru:['Microsoft · озвучить обзор','Нейронная озвучка публичного обзора, без передачи выделенного текста.','Голосовой сервис пока недоступен.'],kk:['Microsoft · шолуды тыңдау','Тек ашық шолу мәтіні оқылады.','Дауыс қызметі қолжетімсіз.'],tr:['Microsoft · özeti dinle','Yalnızca herkese açık özet okunur.','Ses hizmeti kullanılamıyor.'],en:['Microsoft · listen to overview','Only the public overview is read.','Voice service is unavailable.'],uz:['Microsoft · sharhni tinglang','Faqat ochiq sharh o‘qiladi.','Ovoz xizmati mavjud emas.']};
+  const cloudLabels={ru:['🔊 Озвучить обзор','Microsoft Speech · нейронная озвучка публичного обзора.','Голос Microsoft недоступен.','Чтение выделенного текста голосом устройства'],kk:['🔊 Шолуды тыңдау','Microsoft Speech · ашық шолуды дауыстап оқу.','Microsoft дауысы қолжетімсіз.','Таңдалған мәтінді құрылғы дауысы арқылы оқу'],tr:['🔊 Özeti dinle','Microsoft Speech · herkese açık özet.','Microsoft sesi kullanılamıyor.','Seçili metni cihaz sesiyle oku'],en:['🔊 Listen to overview','Microsoft Speech · neural narration of the public overview.','Microsoft voice is unavailable.','Read selected text with device voice'],uz:['🔊 Sharhni tinglang','Microsoft Speech · ochiq sharh ovozli o‘qiladi.','Microsoft ovozi mavjud emas.','Tanlangan matnni qurilma ovozida o‘qish']};
   function cloudSection(){const p=location.pathname,plan=new URLSearchParams(location.search).get('plan');if(p.startsWith('/legal'))return 'legal';if(p.includes('/taskbook/premium'))return 'office';if(p.includes('/taskbook/kontur'))return 'safety';if(p.includes('package-demo')&&['landing','basic','sales','full','premium'].includes(plan))return plan;if(p.includes('solutions')||p.includes('showrooms'))return 'services';return location.hash==='#pricing'?'pricing':'overview';}
   const cl=()=>cloudLabels[uiLang()]||cloudLabels.ru;
   function clearSpeech(){
@@ -50,14 +50,14 @@
   }
   function makePlayer(el){
     const p=document.createElement('div');p.className='alsat-voice-player';p.setAttribute('aria-label',msg(0));
-    p.innerHTML='<strong data-vtitle></strong><label><span data-vlanglabel></span><select data-vlang aria-label="Language"><option value="ru">Русский</option><option value="kk">Қазақша</option><option value="en">English</option><option value="tr">Türkçe</option><option value="uz">O‘zbekcha</option></select></label><label><span data-vvoicelabel></span><select data-vvoice aria-label="Voice"></select></label><button type="button" data-vcloud></button><button type="button" data-vread></button><button type="button" data-vstop disabled></button><p data-vstatus role="status" aria-live="polite"></p>';
+    p.innerHTML='<strong data-vtitle></strong><label><span data-vlanglabel></span><select data-vlang aria-label="Language"><option value="ru">Русский</option><option value="kk">Қазақша</option><option value="en">English</option><option value="tr">Türkçe</option><option value="uz">O‘zbekcha</option></select></label><button type="button" data-vcloud></button><button type="button" data-vstop disabled></button><p data-vstatus role="status" aria-live="polite"></p><details class="alsat-device-voice"><summary data-vdevice></summary><label><span data-vvoicelabel></span><select data-vvoice aria-label="Voice"></select></label><button type="button" data-vread></button></details>';
     el.appendChild(p);
     const q=(key)=>p.querySelector('[data-v'+key+']');
     const l=q('lang'),v=q('voice'),r=q('read'),cloud=q('cloud'),stop=q('stop'),status=q('status');
     let lastSelection='';
     const ctl={busy:false,voices:[],setBusy(b){this.busy=b;r.disabled=b||!this.voices.length;cloud.disabled=b||!cloudReady;stop.disabled=!b}};
     l.value=uiLang();
-    const labels=()=>{q('title').textContent=msg(0);q('langlabel').textContent=msg(1);q('voicelabel').textContent=msg(2);r.textContent=msg(3)+' · device';cloud.textContent=cl()[0];cloud.title=cl()[1];stop.textContent=msg(4);p.setAttribute('aria-label',msg(0))};
+    const labels=()=>{q('title').textContent=msg(0);q('langlabel').textContent=msg(1);q('voicelabel').textContent=msg(2);r.textContent=msg(3);q('device').textContent=cl()[3];cloud.textContent=cl()[0];cloud.title=cl()[1];stop.textContent=msg(4);p.setAttribute('aria-label',msg(0))};
     const refresh=()=>{
       labels();
       const old=v.value;ctl.voices=support?voicesFor(l.value):[];
@@ -66,7 +66,7 @@
       else for(const voice of ctl.voices){const opt=document.createElement('option');opt.value=voice.voiceURI;opt.textContent=voice.name+' ('+voice.lang+')';v.appendChild(opt)}
       if(ctl.voices.some(x=>x.voiceURI===old))v.value=old;
       l.disabled=!support&&!cloudReady;v.disabled=!ctl.voices.length;r.disabled=ctl.busy||!ctl.voices.length;cloud.disabled=ctl.busy||!cloudReady;stop.disabled=!ctl.busy;
-      if(!ctl.busy)status.textContent=cloudReady?cl()[1]:msg(!support?7:ctl.voices.length?5:6);
+      if(!ctl.busy)status.textContent=cloudReady?cl()[1]:cl()[2];
     };
     ctl.refresh=refresh;ctl.followLang=()=>{if(!ctl.busy){l.value=uiLang();refresh()}else labels()};
     l.addEventListener('change',()=>{if(owner===ctl)clearSpeech();refresh()});
