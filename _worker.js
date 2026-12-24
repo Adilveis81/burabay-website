@@ -903,6 +903,7 @@ export default {
     const host = url.hostname;
 
     if ((host === 'alsat.asia' || host === 'www.alsat.asia') && url.pathname === '/api/alsat-telegram') return handleAlsatTelegram(request, env);
+    if ((host === 'alsat.asia' || host === 'www.alsat.asia') && url.pathname === '/api/alsat-voice') return handleAlsatVoice(request, env);
 
     if (host === 'safety.alsat.asia') {
       if (url.pathname === '/api/lead') return handleSafetyLead(request, env);
@@ -994,7 +995,7 @@ export default {
 
 
 /* ALSAT Telegram consultant: deterministic five-language site navigation, authenticated webhook. */
-const ALSAT_TG_VERSION = 'consultant-glm-20261224';
+const ALSAT_TG_VERSION = 'consultant-glm-speech-f0-20261225';
 const TG_PLAN_ROWS = [
  ['150 000 ₸','—','landing'],['650 000 ₸','150 000 ₸','basic'],['1 200 000 ₸','300 000 ₸','sales'],['2 000 000 ₸','550 000 ₸','full'],['5 500 000 ₸','750 000 ₸','premium']
 ];
@@ -1070,7 +1071,59 @@ async function tgAI(env,text,lang){
  }catch{return fallback;}
 }
 
-function tgVoiceConfigured(){return false;}
+
+function tgVoiceConfigured(env){return env.ALSAT_SPEECH_F0==='true' && Boolean(env.ALSAT_SPEECH_KEY) && /^[a-z0-9-]+$/i.test(env.ALSAT_SPEECH_REGION||'');}
+function alsatPublicSpeech(text){
+ return String(text||'').replace(/https?:\/\/\S+/gi,'').replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g,'').replace(/@[A-Za-z0-9_]+/g,'').replace(/(?:\+\d[\d\s()\-]{8,}\d|\b\d{10,16}\b)/g,'').replace(/[*_#`]/g,'').replace(/\s+/g,' ').trim().slice(0,1800);
+}
+function alsatSpeechXml(v){return v.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));}
+async function alsatSynthesize(env,publicText,lang,format){
+ if(!tgVoiceConfigured(env)||!ALSAT_TG_LANG[lang])return null;
+ const l=ALSAT_TG_LANG[lang],text=alsatPublicSpeech(publicText);if(!text)return null;
+ const ssml='<speak version="1.0" xml:lang="'+l.locale+'"><voice name="'+l.voice+'"><prosody rate="0.97">'+alsatSpeechXml(text)+'</prosody></voice></speak>';
+ try{
+  const r=await fetch('https://'+env.ALSAT_SPEECH_REGION+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',headers:{'Ocp-Apim-Subscription-Key':env.ALSAT_SPEECH_KEY,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':format,'User-Agent':'ALSAT-Public-Narrator'},body:ssml,signal:AbortSignal.timeout(15000)});
+  if(!r.ok)return null;return await r.arrayBuffer();
+ }catch{return null;}
+}
+function alsatNarration(section,lang){
+ const l=ALSAT_TG_LANG[lang];
+ if(section==='legal')return l.legal;
+ if(section==='office'||section==='safety')return l.office;
+ if(section==='services')return l.services;
+ const idx=['landing','basic','sales','full','premium'].indexOf(section);
+ if(idx>=0){const r=TG_PLAN_ROWS[idx];return l.plans[idx]+'. '+l.price+': '+r[0]+(r[1]==='—'?'':', '+r[1])+'. '+(idx===4?l.office:l.services);}
+ if(section==='pricing')return tgPlans(lang);
+ return l.hello+' '+l.services+' '+tgPlans(lang);
+}
+const alsatVoiceIP=new Map();
+function alsatVoiceRate(request){
+ const now=Date.now(),ip=request.headers.get('CF-Connecting-IP')||'unknown';
+ const prev=alsatVoiceIP.get(ip)||{at:now,num:0};if(now-prev.at>60000){prev.at=now;prev.num=0;}prev.num++;alsatVoiceIP.set(ip,prev);
+ if(alsatVoiceIP.size>6000){for(const [k,v] of alsatVoiceIP)if(now-v.at>60000)alsatVoiceIP.delete(k);if(alsatVoiceIP.size>6000)alsatVoiceIP.delete(alsatVoiceIP.keys().next().value);}
+ return prev.num>10;
+}
+async function handleAlsatVoice(request,env){
+ if(request.method!=='GET')return json({error:'Method not allowed'},405);
+ const url=new URL(request.url),lang=url.searchParams.get('lang')||'ru',section=url.searchParams.get('section');
+ if(!section)return json({configured:tgVoiceConfigured(env),provider:'Microsoft Speech F0',languages:Object.keys(ALSAT_TG_LANG)});
+ if(!ALSAT_TG_LANG[lang]||!['overview','pricing','services','legal','office','safety','landing','basic','sales','full','premium'].includes(section))return json({error:'Unsupported public narration'},400);
+ if(!tgVoiceConfigured(env))return json({error:'Voice not configured'},503);
+ if(alsatVoiceRate(request))return json({error:'Rate limit'},429);
+ const cacheKey=new Request('https://alsat.asia/api/alsat-voice?lang='+lang+'&section='+section+'&version=1');
+ try{const hit=await caches.default.match(cacheKey);if(hit)return hit;}catch{}
+ // Only fixed public catalog narration is sent to Speech. No input text, user data or DOM payload.
+ const bytes=await alsatSynthesize(env,alsatNarration(section,lang),lang,'audio-24khz-48kbitrate-mono-mp3');
+ if(!bytes)return json({error:'Speech unavailable or F0 limit reached'},503);
+ const res=new Response(bytes,{headers:{'Content-Type':'audio/mpeg','Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'}});
+ try{await caches.default.put(cacheKey,res.clone());}catch{}
+ return res;
+}
+async function alsatTelegramVoice(env,token,chatId,publicText,lang){
+ const bytes=await alsatSynthesize(env,publicText,lang,'ogg-24khz-16bit-mono-opus');if(!bytes)return false;
+ try{const form=new FormData();form.append('chat_id',String(chatId));form.append('voice',new Blob([bytes],{type:'audio/ogg'}),'alsat.ogg');const r=await fetch('https://api.telegram.org/bot'+token+'/sendVoice',{method:'POST',body:form,signal:AbortSignal.timeout(15000)});return r.ok;}catch{return false;}
+}
+
 function tgEqual(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0;}
 let tgVerifiedToken=null;
 function tgNormalizeToken(value){
@@ -1105,7 +1158,7 @@ async function handleAlsatTelegram(request,env){
  if(!await tgCorrectBot(token))return json({error:'bot mismatch'},503);
  const id=String(msg.chat.id),now=Date.now(),text=String(msg.text).trim().slice(0,1200),u=String(update.update_id||'');
  if(tgSeen.has(u))return json({ok:true});if(tgSeen.size>2000)tgSeen.clear();tgSeen.set(u,now);
- const st=tgState.get(id)||{lang:tgLang('',msg.from?.language_code?.split('-')[0]||'ru'),voice:false,times:[]};st.times=st.times.filter(x=>now-x<3600000);
+ const st=tgState.get(id)||{lang:tgLang('',msg.from?.language_code?.split('-')[0]||'ru'),voice:false,times:[],voiceTimes:[]};st.times=st.times.filter(x=>now-x<3600000);st.voiceTimes=(st.voiceTimes||[]).filter(x=>now-x<3600000);
  if(tgState.size>3000){for(const [k,v] of tgState)if(!v.times.some(t=>now-t<3600000))tgState.delete(k);if(tgState.size>3000)tgState.delete(tgState.keys().next().value);}
  const chosen=text.match(/\/(ru|kk|tr|en|uz)$/i)?.[1]?.toLowerCase();
  if(chosen){st.lang=chosen;st.langLocked=true;}else if(!st.langLocked&&!text.startsWith('/'))st.lang=tgLang(text,st.lang);
@@ -1116,6 +1169,17 @@ async function handleAlsatTelegram(request,env){
  else {const fixed=tgFixed(text,st.lang);const natural=!text.startsWith('/');if(natural&&tgTopic(text)&&st.times.length<5){st.times.push(now);reply=await tgAI(env,text,st.lang);}else reply=fixed||ALSAT_TG_LANG[st.lang].ask+'\n'+TG_LINKS.services+'\n'+TG_LINKS.pricing;}
  tgState.set(id,st);
  try {const sent=await fetch('https://api.telegram.org/bot'+token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:id,text:reply,disable_web_page_preview:true,reply_markup:tgMenu(st.lang)}),signal:AbortSignal.timeout(12000)});if(!sent.ok)return json({error:'reply failed'},502);}catch{return json({error:'reply failed'},502);}
+ if(st.voice&&(!isControl||text==='/voice')&&st.voiceTimes.length<5){
+  st.voiceTimes.push(now);
+  // Speech receives only server-owned static public catalog text selected by a fixed category.
+  // The live Telegram reply and user message are NEVER passed to the speech provider.
+  const maps={legal:'legal',price:'pricing',catalog:'basic',sales:'sales',crm:'full',office:'office',support:'services',integration:'office',landing:'landing',services:'services'};
+  const commands={'/price':'pricing','/legal':'legal','/office':'office','/sites':'services','/start':'overview','/help':'overview','/menu':'overview'};
+  const section=commands[text]||maps[tgTopic(text)]||'overview';
+  const narration=text==='/voice'?ALSAT_TG_LANG[st.lang].voiceOn:alsatNarration(section,st.lang);
+  const ok=await alsatTelegramVoice(env,token,id,narration,st.lang);
+  if(!ok&&text==='/voice'){st.voice=false;try{await fetch('https://api.telegram.org/bot'+token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:id,text:ALSAT_TG_LANG[st.lang].voiceUnavailable})});}catch{}}
+ }
  return json({ok:true});
 }
 
