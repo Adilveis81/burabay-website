@@ -3,8 +3,8 @@
 const f=document.querySelector('#order-form'); if(!f)return;
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search),selectedPlan=params.get('plan');
-const offer={"id":"safety100","run":9200000,"service":1000000,"users":100,"teams":10,"rooms":10,"setup":4800000,"visual":2000000,"data":2400000,"caption":"100 пользователей · 10 подразделений · 10 комнат · сервер предприятия","serviceText":"Поддержка пользователей и администраторов, обновления ALSAT, мониторинг работы и контроль резервных копий с пробным восстановлением. График, лимиты и время реакции фиксируются в договоре; круглосуточное дежурство не входит."};
-const rates={"core":4800000,"room":200000,"migration":750000,"integration":825000,"maxUsers":100,"maxTeams":10,"maxRooms":10,"maxIntegrations":2};
+const offer={id:"safety100",users:100,teams:10,rooms:10};
+const rates={maxUsers:100,maxTeams:10,maxRooms:10,maxIntegrations:2};
 const money=value=>new Intl.NumberFormat('ru-KZ').format(value)+' ₸';
 const preset=params.get('offer')===offer.id;
 if(preset){
@@ -47,12 +47,9 @@ function update(){
  const maxes=[[users,rates.maxUsers],[teams,rates.maxTeams],...(photo?[[room,rates.maxRooms]]:[]),...(integrated?[[count,rates.maxIntegrations]]:[])];
  const validCounts=maxes.every(([x])=>Number.isInteger(x.valueAsNumber)&&x.valueAsNumber>=1&&x.validity.valid);
  const withinLimits=maxes.every(([x,cap])=>x.valueAsNumber<=cap);
- const matches=k.value==='safety'&&h.value==='existing'&&!complex.checked&&validCounts&&withinLimits;
- const lines=[['Задачник, реестр и запуск',rates.core]];
- if(photo&&Number.isInteger(selectedRooms))lines.push(['Рабочие комнаты · '+selectedRooms+' × '+money(rates.room),selectedRooms*rates.room]);
- if(migrate)lines.push(['Перенос данных из одного источника',rates.migration]);
- if(integrated&&Number.isInteger(selectedIntegrations))lines.push(['Типовые интеграции · '+selectedIntegrations+' × '+money(rates.integration),selectedIntegrations*rates.integration]);
- const upfront=lines.reduce((sum,[,amount])=>sum+amount,0);
+ const matches=false; // Each quote is individually scoped under the approved product catalog.
+ const lines=[];
+ const upfront=0;
  const once=[config[1],x[0]],monthly=[x[1]];
  if(photo)once.push('Интерактивные рабочие комнаты: '+n(room));
  if(migrate)once.push(complex.checked?'Перенос данных: объём уточнить':'Перенос данных из одного источника');
@@ -62,11 +59,11 @@ function update(){
  if(serviced){const service='Поддержка, обновления, мониторинг и контроль резервных копий';if(h.value==='existing')monthly[0]=service;else monthly.push(service);}
  $('order-offer-price').hidden=!matches;
  $('order-custom-price').hidden=matches;
- $('order-custom-reason').textContent=!validCounts?'Проверьте количество пользователей, подразделений, комнат и интеграций.':k.value!=='safety'||h.value!=='existing'?'Готовый тариф действует для охраны труда на сервере предприятия.':complex.checked?'Нужна оценка нестандартных работ.':!withinLimits?'Объём выше готового пакета: до 100 пользователей, 10 подразделений, 10 комнат и двух типовых интеграций.':'';
+ const catalog=window.ALSAT_PRICING;let target=users.valueAsNumber<=50&&teams.valueAsNumber<=3&&!photo&&!migrate&&!integrated&&!complex.checked?'work':users.valueAsNumber<=100&&teams.valueAsNumber>=4&&teams.valueAsNumber<=6&&!complex.checked?'premium':'enterprise';const plan=catalog.plans.find(x=>x.id===target),l=catalog.lang.ru,label=l.names[catalog.plans.indexOf(plan)];$('order-custom-reason').textContent='Ориентир: '+label+'. Стандарт '+(target==='enterprise'?'от ':'')+money(plan.std)+(plan.start?' · старт '+money(plan.start):'')+' · сопровождение '+money(plan.month)+(plan.maxMonth?'–'+money(plan.maxMonth):'')+' / месяц. Это не смета: объём, миграция, интеграции, размещение и доступность стартового предложения согласуются.';
  $('offer-items').replaceChildren(...(matches?lines.map(([label,amount])=>{const row=document.createElement('div'),term=document.createElement('dt'),value=document.createElement('dd');term.textContent=label;value.textContent=money(amount);row.append(term,value);return row;}):[]));
  $('offer-run').textContent=matches?money(upfront):'';
- $('offer-service').textContent=money(offer.service);
- $('offer-year').textContent=money(upfront+offer.service*12);
+ $('offer-service').textContent='';
+ $('offer-year').textContent='';
  for(const id of ['offer-service-line','offer-year-line','offer-service-note']) $(id).hidden=!serviced;
  const info=p.selectedOptions[0].text+' · '+h.selectedOptions[0].text+' · '+n(users)+' польз. / '+n(teams)+' подр.';
  $('order-config').textContent=info;$('order-fit').textContent=x[2];$('order-scenario-note').textContent=config[0];
@@ -75,7 +72,7 @@ function update(){
  if(clean(company))msg.push('Организация или подразделение: '+clean(company)+'.');
  if(clean(process))msg.push('Задача: '+clean(process));
  msg.push('Комплектация: '+info,'Разово: '+once.join('; ')+';','Регулярно: '+monthly.join('; ')+'.');
- if(matches)msg.push('Предварительная смета (до налогов): запуск '+money(upfront)+(serviced?'; обслуживание '+money(offer.service)+' в месяц; первый год '+money(upfront+offer.service*12)+'.':' без обслуживания ALSAT.'));
+ msg.push('Ориентир по продукту: '+label+'. Прошу согласовать индивидуальное ТЗ и смету.');
  draft.value=msg.join('\n');
  request.href='https://wa.me/77064244277?text='+encodeURIComponent(draft.value);
 }
