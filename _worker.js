@@ -1022,9 +1022,29 @@ function tgPlans(lang){
   const l=ALSAT_TG_LANG[lang];
   return l.price+'\n'+TG_PLAN_ROWS.map((r,i)=>l.plans[i]+': '+r[0]+(r[1]==='—'?'':' / '+r[1])+'\n'+(r[2]==='premium'?TG_LINKS.office:'https://alsat.asia/package-demo.html?plan='+r[2])).join('\n\n');
 }
-function tgMenu(lang){
- const l=ALSAT_TG_LANG[lang];return {keyboard:[[{text:'Русский /ru'},{text:'Қазақша /kk'}],[{text:'Türkçe /tr'},{text:'English /en'},{text:'Oʻzbekcha /uz'}],[{text:l.menu[0]},{text:l.menu[1]}],[{text:l.menu[2]},{text:l.menu[3]}],[{text:l.menu[4]},{text:'/voice'},{text:'/text'}]],resize_keyboard:true};
+const TG_MENU_EXTRA={
+ ru:['Язык','Голосом','Текстом','Выберите основной язык.'],
+ kk:['Тіл','Дауыспен','Мәтінмен','Негізгі тілді таңдаңыз.'],
+ tr:['Dil','Sesli yanıt','Metin yanıtı','Ana dilinizi seçin.'],
+ en:['Language','Voice replies','Text replies','Choose your primary language.'],
+ uz:['Til','Ovozli javob','Matnli javob','Asosiy tilni tanlang.']
+};
+const TG_LANGUAGE_BUTTONS=[['Русский','ru'],['Қазақша','kk'],['Türkçe','tr'],['English','en'],['O‘zbekcha','uz']];
+function tgMenu(lang,choose=false){
+ if(choose)return {keyboard:[[...TG_LANGUAGE_BUTTONS.slice(0,2).map(([name])=>({text:name}))],[...TG_LANGUAGE_BUTTONS.slice(2).map(([name])=>({text:name}))]],resize_keyboard:true,one_time_keyboard:true};
+ const l=ALSAT_TG_LANG[lang],e=TG_MENU_EXTRA[lang];
+ return {keyboard:[[{text:l.menu[0]},{text:l.menu[1]}],[{text:l.menu[2]},{text:l.menu[3]}],[{text:l.menu[4]}],[{text:e[1]},{text:e[2]},{text:e[0]}]],resize_keyboard:true,is_persistent:true};
 }
+function tgMenuCommand(text,lang){
+ const p=text.toLowerCase().trim(), l=ALSAT_TG_LANG[lang],e=TG_MENU_EXTRA[lang];
+ const menu=['/price','/sites','/legal','/office','/contact'];
+ const i=l.menu.findIndex(x=>x.toLowerCase()===p);if(i>=0)return menu[i];
+ const j=e.slice(0,3).findIndex(x=>x.toLowerCase()===p);return j>=0?['/language','/voice','/text'][j]:text;
+}
+async function tgPreferenceKey(token,id){return 'tg-pref:'+await alsatHash('ALSAT locale settings:'+token+':'+id);}
+async function tgReadPref(env,token,id){if(!env.ALSAT_BOT_PREFS)return null;try{return await env.ALSAT_BOT_PREFS.get(await tgPreferenceKey(token,id),'json');}catch{return null;}}
+async function tgSavePref(env,token,id,st){if(!env.ALSAT_BOT_PREFS)return;try{await env.ALSAT_BOT_PREFS.put(await tgPreferenceKey(token,id),JSON.stringify({lang:st.lang,langLocked:!!st.langLocked,voice:!!st.voice}),{expirationTtl:7776000});}catch{}}
+
 function tgFixed(text,lang){
  const l=ALSAT_TG_LANG[lang], p=text.toLowerCase().trim();
  if(p==='/start'||p.startsWith('/start ')||p==='/help'||p==='/menu')return l.hello+'\n'+TG_LINKS.home+'\n'+l.ask+'\n/voice — 🎙 /text — ✍️';
@@ -1158,27 +1178,29 @@ async function handleAlsatTelegram(request,env){
  if(!await tgCorrectBot(token))return json({error:'bot mismatch'},503);
  const id=String(msg.chat.id),now=Date.now(),text=String(msg.text).trim().slice(0,1200),u=String(update.update_id||'');
  if(tgSeen.has(u))return json({ok:true});if(tgSeen.size>2000)tgSeen.clear();tgSeen.set(u,now);
- const st=tgState.get(id)||{lang:tgLang('',msg.from?.language_code?.split('-')[0]||'ru'),voice:false,times:[],voiceTimes:[]};st.times=st.times.filter(x=>now-x<3600000);st.voiceTimes=(st.voiceTimes||[]).filter(x=>now-x<3600000);
+ const existing=tgState.get(id),saved=existing?null:await tgReadPref(env,token,id);
+ const st=existing||{lang:ALSAT_TG_LANG[saved?.lang]?saved.lang:tgLang('',msg.from?.language_code?.split('-')[0]||'ru'),langLocked:!!saved?.langLocked,voice:!!saved?.voice,times:[],voiceTimes:[]};st.times=st.times.filter(x=>now-x<3600000);st.voiceTimes=(st.voiceTimes||[]).filter(x=>now-x<3600000);
  if(tgState.size>3000){for(const [k,v] of tgState)if(!v.times.some(t=>now-t<3600000))tgState.delete(k);if(tgState.size>3000)tgState.delete(tgState.keys().next().value);}
- const chosen=text.match(/\/(ru|kk|tr|en|uz)$/i)?.[1]?.toLowerCase();
+ const chosen=text.match(/\/(ru|kk|tr|en|uz)$/i)?.[1]?.toLowerCase()||TG_LANGUAGE_BUTTONS.find(([name])=>name.toLowerCase()===text.toLowerCase())?.[1];
  if(chosen){st.lang=chosen;st.langLocked=true;}else if(!st.langLocked&&!text.startsWith('/'))st.lang=tgLang(text,st.lang);
- let reply=null,isControl=false;
+ const command=tgMenuCommand(text,st.lang);let reply=null,isControl=false,showLanguage=false;
  if(chosen){reply=ALSAT_TG_LANG[st.lang].hello;isControl=true;}
- else if(text==='/voice'){st.voice=tgVoiceConfigured(env);reply=st.voice?ALSAT_TG_LANG[st.lang].voiceOn:ALSAT_TG_LANG[st.lang].voiceUnavailable;isControl=true;}
- else if(text==='/text'){st.voice=false;reply=ALSAT_TG_LANG[st.lang].voiceOff;isControl=true;}
- else {const fixed=tgFixed(text,st.lang);const natural=!text.startsWith('/');if(natural&&tgTopic(text)&&st.times.length<5){st.times.push(now);reply=await tgAI(env,text,st.lang);}else reply=fixed||ALSAT_TG_LANG[st.lang].ask+'\n'+TG_LINKS.services+'\n'+TG_LINKS.pricing;}
- tgState.set(id,st);
- try {const sent=await fetch('https://api.telegram.org/bot'+token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:id,text:reply,disable_web_page_preview:true,reply_markup:tgMenu(st.lang)}),signal:AbortSignal.timeout(12000)});if(!sent.ok)return json({error:'reply failed'},502);}catch{return json({error:'reply failed'},502);}
- if(st.voice&&(!isControl||text==='/voice')&&st.voiceTimes.length<5){
+ else if(command==='/language'||((command==='/start'||command.startsWith('/start '))&&!st.langLocked)){reply=TG_MENU_EXTRA[st.lang][3];isControl=true;showLanguage=true;}
+ else if(command==='/voice'){st.voice=tgVoiceConfigured(env);reply=st.voice?ALSAT_TG_LANG[st.lang].voiceOn:ALSAT_TG_LANG[st.lang].voiceUnavailable;isControl=true;}
+ else if(command==='/text'){st.voice=false;reply=ALSAT_TG_LANG[st.lang].voiceOff;isControl=true;}
+ else {const fixed=tgFixed(command,st.lang);const natural=!command.startsWith('/');if(natural&&tgTopic(text)&&st.times.length<5){st.times.push(now);reply=await tgAI(env,text,st.lang);}else reply=fixed||ALSAT_TG_LANG[st.lang].ask+'\n'+TG_LINKS.services+'\n'+TG_LINKS.pricing;}
+ tgState.set(id,st);if(chosen||command==='/voice'||command==='/text')await tgSavePref(env,token,id,st);
+ try {const sent=await fetch('https://api.telegram.org/bot'+token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:id,text:reply,disable_web_page_preview:true,reply_markup:tgMenu(st.lang,showLanguage)}),signal:AbortSignal.timeout(12000)});if(!sent.ok)return json({error:'reply failed'},502);}catch{return json({error:'reply failed'},502);}
+ if(st.voice&&(!isControl||command==='/voice')&&st.voiceTimes.length<5){
   st.voiceTimes.push(now);
   // Speech receives only server-owned static public catalog text selected by a fixed category.
   // The live Telegram reply and user message are NEVER passed to the speech provider.
   const maps={legal:'legal',price:'pricing',catalog:'basic',sales:'sales',crm:'full',office:'office',support:'services',integration:'office',landing:'landing',services:'services'};
   const commands={'/price':'pricing','/legal':'legal','/office':'office','/sites':'services','/start':'overview','/help':'overview','/menu':'overview'};
-  const section=commands[text]||maps[tgTopic(text)]||'overview';
-  const narration=text==='/voice'?ALSAT_TG_LANG[st.lang].voiceOn:alsatNarration(section,st.lang);
+  const section=commands[command]||maps[tgTopic(text)]||'overview';
+  const narration=command==='/voice'?ALSAT_TG_LANG[st.lang].voiceOn:alsatNarration(section,st.lang);
   const ok=await alsatTelegramVoice(env,token,id,narration,st.lang);
-  if(!ok&&text==='/voice'){st.voice=false;try{await fetch('https://api.telegram.org/bot'+token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:id,text:ALSAT_TG_LANG[st.lang].voiceUnavailable})});}catch{}}
+  if(!ok&&command==='/voice'){st.voice=false;try{await fetch('https://api.telegram.org/bot'+token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:id,text:ALSAT_TG_LANG[st.lang].voiceUnavailable})});}catch{}}
  }
  return json({ok:true});
 }
