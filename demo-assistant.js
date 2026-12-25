@@ -161,14 +161,7 @@
 
   const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 
-  async function getDiagram(question) {
-    try {
-      const authHeaders = await window.AlsatAuth?.getHeaders?.() || {};
-      const response = await fetch('/api/diagram', { method: 'POST', headers: { 'content-type': 'application/json', ...authHeaders }, body: JSON.stringify({ question: `${niche}: ${question}` }) });
-      if (!response.ok) return null;
-      return (await response.json()).spec || null;
-    } catch { return null; }
-  }
+  async function getDiagram(question){return null;}
 
   async function ask(text) {
     text = text.trim();
@@ -185,11 +178,7 @@
     const diagramPromise = getDiagram(text);
 
     try {
-      const authHeaders = await window.AlsatAuth?.getHeaders?.() || {};
-      const response = await fetch('/api/amir', {
-        method: 'POST', headers: { 'content-type': 'application/json', ...authHeaders },
-        body: JSON.stringify({ message: text, history: history.slice(-6), persona: personaKey, site: siteTitle, niche, sessionId: getSessionId(), accessCode }),
-      });
+      const response=window.AlsatLocalAnswers ? await window.AlsatLocalAnswers.stream(text) : new Response('data: '+JSON.stringify({choices:[{delta:{content:'Демонстрационный ответ. Откройте справочник ALSAT; не вводите реальные данные.'}}]})+'\n\ndata: [DONE]\n\n',{headers:{'content-type':'text/event-stream'}});
       pending.classList.remove('typing');
       if (!response.ok || !response.body) {
         const error = await response.json().catch(() => ({}));

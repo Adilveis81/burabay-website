@@ -97,47 +97,7 @@
     if (input) input.value = link.dataset.intent;
   }));
 
-  const form = document.querySelector('#lead-form');
-  const status = document.querySelector('#form-status');
-  const startedAt = document.querySelector('#started-at');
-  if (startedAt) startedAt.value = String(Date.now());
-  let started = false;
-  form?.addEventListener('input', () => {
-    if (!started) { started = true; track('lead_form_start'); }
-  }, { once: true });
-
-  function showStatus(message, type) {
-    status.textContent = message; status.className = `form-status ${type}`; status.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
-
-  form?.addEventListener('submit', async event => {
-    event.preventDefault();
-    status.className = 'form-status'; status.textContent = '';
-    const interests = form.querySelectorAll('input[name="interests"]:checked');
-    if (!form.checkValidity() || interests.length === 0) {
-      form.reportValidity();
-      if (interests.length === 0) showStatus('Выберите хотя бы одно направление обучения.', 'error');
-      track('lead_form_error', { kind: 'validation' }); return;
-    }
-    const button = form.querySelector('button[type="submit"]');
-    button.disabled = true; button.textContent = 'Отправляем…';
-    const data = Object.fromEntries(new FormData(form).entries());
-    data.interests = [...interests].map(input => input.value);
-    try {
-      const response = await fetch(form.action, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(data) });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || 'Не удалось подтвердить доставку заявки.');
-      form.reset(); startedAt.value = String(Date.now());
-      showStatus('Заявка доставлена. Мы свяжемся с вами по указанному контакту.', 'success');
-      track('lead_form_success', { intent: data.intent || 'demo', industry: data.industry, employees: data.employees });
-    } catch (error) {
-      showStatus(error.message || 'Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз.', 'error');
-      track('lead_form_error', { kind: 'network' });
-    } finally {
-      button.disabled = false; button.textContent = 'Отправить заявку';
-    }
-  });
-
+  // Form removed; no collection, request or analytics on visitor contact details.
   const year = document.querySelector('#year');
   if (year) year.textContent = String(new Date().getFullYear());
 })();

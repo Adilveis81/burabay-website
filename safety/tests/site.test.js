@@ -18,13 +18,12 @@ test('all local page assets and links exist', () => {
   }
 });
 
-test('lead forms contain required fields and consent', () => {
-  for (const page of ['index.html', 'kk.html']) {
-    const html = readFileSync(join(root, page), 'utf8');
-    for (const name of ['name', 'company', 'phone', 'contact', 'employees', 'industry', 'interests', 'consent', 'startedAt', 'website']) {
-      assert.match(html, new RegExp(`name="${name}"`), `${page}: missing ${name}`);
-    }
-  }
+test('safety pages do not display a personal-data intake form', () => {
+ for (const page of ['index.html','kk.html']){
+  const html=readFileSync(join(root,page),'utf8');
+  assert.doesNotMatch(html,/id="lead-form"|action="api\/lead"|name="phone"|name="contact"/);
+  assert.match(html,/mailto:info@alsat\.asia/);
+ }
 });
 
 test('project files contain no common secret formats', () => {

@@ -140,7 +140,7 @@ body.mode-chat #app{display:block}
 body.mode-chat #canvas-panel{display:none}
 body.mode-chat #chat-panel{display:flex;width:100%;height:100%}
 </style>
-</head>
+<script src="/local-answers.js?v=20261225v7"></script></head>
 <body>
 <script>{const p=new URLSearchParams(location.search);if(p.has('embed'))document.body.classList.add('embed');if(p.get('mode'))document.body.classList.add('mode-'+p.get('mode'))}</script>
 <div id="app">
@@ -678,20 +678,7 @@ function showTyping(){
 function removeTyping(){const t=document.getElementById('typing-ind');if(t)t.remove();}
 
 // Fetch a customer-facing visual diagram in parallel.
-async function fetchDiagram(question, answer) {
-  try {
-    const authHeaders = await window.AlsatAuth?.getHeaders?.() || {};
-    const resp = await fetch('/api/diagram', {
-      method: 'POST',
-      headers: {'content-type': 'application/json', ...authHeaders},
-      body: JSON.stringify({ question, answer, state: projectState })
-    });
-    if (!resp.ok) return null;
-    const data = await resp.json();
-    if (!data.patch) return null;
-    return { patch: data.patch };
-  } catch { return null; }
-}
+async function fetchDiagram(question,answer){return null;}
 
 async function streamAmir(userText,explicitKind=null){
   if(!accessCode&&getUsed()>=DEMO_LIMIT){showPurchaseGate();return}
@@ -703,12 +690,7 @@ async function streamAmir(userText,explicitKind=null){
 
   let fullText='',bubble=null,cursorEl=null,inner=null;
   try{
-    const authHeaders=await window.AlsatAuth?.getHeaders?.()||{};
-    const resp=await fetch('/api/amir',{
-      method:'POST',
-      headers:{'content-type':'application/json',...authHeaders},
-      body:JSON.stringify({message:userText,history:chatHistory.slice(-8),sessionId:getSessionId(),accessCode})
-    });
+    const resp=await window.AlsatLocalAnswers.stream(userText);
     removeTyping();
     if(!resp.ok||!resp.body){
       const e=await resp.json().catch(()=>({}));

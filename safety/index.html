@@ -164,29 +164,7 @@
 
     <section class="lead-section" id="lead">
       <div class="lead-copy"><p class="eyebrow">Следующий шаг</p><h2>Посмотрите, как Alsat Safety будет работать в структуре вашей компании</h2><p>Покажем демо-кабинет, уточним контур первой версии и подготовим расчёт. Без заявлений о неподтверждённых допусках и без навязывания лишних модулей.</p><div class="contact-note"><strong>Что будет после заявки</strong><span>Уточнение задачи → демонстрация → коммерческое предложение</span></div></div>
-      <form id="lead-form" action="api/lead" method="post" novalidate>
-        <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
-        <div class="field-row">
-          <label>Имя*<input name="name" autocomplete="name" required maxlength="80"></label>
-          <label>Компания*<input name="company" autocomplete="organization" required maxlength="120"></label>
-        </div>
-        <div class="field-row">
-          <label>Телефон*<input name="phone" type="tel" autocomplete="tel" required maxlength="30" placeholder="+7 700 000 00 00"></label>
-          <label>Email или Telegram*<input name="contact" required maxlength="120" placeholder="name@company.kz или @username"></label>
-        </div>
-        <div class="field-row">
-          <label>Количество сотрудников*<select name="employees" required><option value="">Выберите</option><option>до 50</option><option>51–200</option><option>201–500</option><option>501–1000</option><option>более 1000</option></select></label>
-          <label>Отрасль*<select name="industry" required><option value="">Выберите</option><option>Промышленность</option><option>Строительство</option><option>Нефтегазовая</option><option>Горнодобывающая</option><option>Логистика</option><option>Подрядная организация</option><option>Другое</option></select></label>
-        </div>
-        <fieldset><legend>Интересующие направления*</legend><div class="checks"><label><input type="checkbox" name="interests" value="Охрана труда"> Охрана труда</label><label><input type="checkbox" name="interests" value="Промышленная безопасность"> Промышленная безопасность</label><label><input type="checkbox" name="interests" value="Пожарная безопасность"> Пожарная безопасность</label><label><input type="checkbox" name="interests" value="Другие программы"> Другие программы</label></div></fieldset>
-        <label>Комментарий<textarea name="comment" rows="4" maxlength="1500" placeholder="Какая задача сейчас требует решения?"></textarea></label>
-        <label class="consent"><input type="checkbox" name="consent" value="yes" required> <span>Согласен на обработку указанных данных для ответа на заявку. Данные не должны использоваться для иных целей без отдельного согласия.</span></label>
-        <label class="honeypot" aria-hidden="true">Ваш сайт<input name="website" tabindex="-1" autocomplete="off"></label>
-        <input type="hidden" name="intent" value="demo">
-        <input type="hidden" name="startedAt" id="started-at">
-        <button class="button submit-button" type="submit">Отправить заявку</button>
-        <p class="form-footnote">Отправляя форму, вы запрашиваете обратную связь, а не заключаете договор.</p>
-      </form>
+      <div class="contact-note"><h3>Безопасная связь</h3><p>Эта страница не собирает и не пересылает персональные данные. Выберите официальный канал самостоятельно; не передавайте конфиденциальные документы и данные работников.</p><p><a class="button" href="mailto:info@alsat.asia">Электронная почта</a> <a class="button secondary" href="https://alsat.asia/#contact">Каналы связи</a></p></div>
     </section>
   </main>
 
