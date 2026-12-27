@@ -20,7 +20,7 @@
  function unlock(){try{const C=window.AudioContext||window.webkitAudioContext;if(C){if(!output||output.state==='closed')output=new C();if(output.state==='suspended')output.resume().catch(()=>{});}}catch{}}
  function stopAudio(){playToken++;if(playing){try{playing.stop?.();playing.pause?.();}catch{}playing=null}}
  async function speak(l,id,onError){const token=++playToken;try{
-  const url='/api/alsat-voice?lang='+encodeURIComponent(l)+'&section=faq-'+encodeURIComponent(id);
+  const url='/api/alsat-voice?lang='+encodeURIComponent(l)+'&section=faq-'+encodeURIComponent(id)+'&v=7';
   if(output&&output.state==='running'){const r=await fetch(url);if(!r.ok)throw Error('speech');const decoded=await output.decodeAudioData(await r.arrayBuffer());if(token!==playToken)return;const src=output.createBufferSource();src.buffer=decoded;src.connect(output.destination);playing=src;src.start();src.onended=()=>{if(token===playToken)playing=null};}
   else{const a=new Audio(url);playing=a;await a.play();a.onended=()=>{if(token===playToken)playing=null};}
  }catch{if(token===playToken)onError()}}
