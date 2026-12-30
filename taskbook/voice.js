@@ -66,5 +66,7 @@
   new MutationObserver(()=>{if(!cap&&!recognizing){lang.value=langOf();loadLang()}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   lang.value=langOf();loadLang();
  }
+ /* Та же база и тот же подбор ответа для других видов консультанта (например, часов с кукушкой) */
+ window.AlsatFAQ={labels,get:getFAQ,match:askMatch,speak,stop:stopAudio,unlock};
  if(location.hostname==='alsat.asia'||location.hostname==='www.alsat.asia')document.querySelectorAll('[data-alsat-voice]').forEach(mount);
 })();

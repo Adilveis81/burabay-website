@@ -1,0 +1,38 @@
+.ck{position:relative;display:block;width:100%;aspect-ratio:900/1520;perspective:900px}
+.ck img{position:absolute;inset:0;width:100%;height:100%;max-width:none!important;pointer-events:none;user-select:none}
+.ck-pend{transform-origin:50% 40%;animation:ck-swing 2s cubic-bezier(.37,0,.63,1) infinite alternate}@keyframes ck-swing{from{transform:rotate(5.2deg)}to{transform:rotate(-5.2deg)}}
+.ck-doors{position:absolute;inset:0;transform-style:preserve-3d;z-index:2;pointer-events:none}.ck-doors img{transition:transform .75s cubic-bezier(.3,.7,.2,1),filter .75s;backface-visibility:visible}
+.ck-doors img:first-child{transform-origin:39.2% 50%}.ck-doors img:last-child{transform-origin:60.8% 50%}
+.doors .ck-doors img:first-child{transform:rotateY(-130deg);filter:brightness(1.32)}.doors .ck-doors img:last-child{transform:rotateY(130deg);filter:brightness(1.12)}
+.ck-bird{position:absolute;z-index:1;left:32.2%;top:8.6%;width:35.600%;aspect-ratio:1;transform:translateY(5%) scale(.42);transform-origin:50% 74%;filter:brightness(.35);visibility:hidden;transition:transform .7s cubic-bezier(.3,1.35,.45,1),filter .4s,visibility 0s .75s}
+.ck-bird img{opacity:0}.ck-bird:not([data-p]) img:first-child,.ck-bird[data-p="0"] img:nth-child(1),.ck-bird[data-p="1"] img:nth-child(2),.ck-bird[data-p="2"] img:nth-child(3){opacity:1}
+.doors .ck-bird{visibility:visible;transition-delay:0s}.out .ck-bird{z-index:3;transform:translateY(10%) scale(1.12);filter:none}
+.ck-hands{position:absolute;left:28%;top:32.800%;width:44%;aspect-ratio:1;fill:#141a26;filter:drop-shadow(1px 3px 2px #0006);overflow:visible}.ck-hands g{transform-origin:0 0}.ck-hands circle{fill:#c69743}
+/* Маленькие часы у края экрана */
+.cw{position:fixed;z-index:40;right:max(20px,env(safe-area-inset-right));bottom:0;font:400 16px/1.5 'Alegreya Sans',system-ui,sans-serif;color:#10241d}
+.cw-call{display:block;width:92px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;transition:transform .6s cubic-bezier(.2,.9,.3,1),opacity .4s,width .5s cubic-bezier(.2,.9,.3,1)}
+.cw-call .cw-label{position:absolute;right:calc(100% + 4px);bottom:78px;width:max-content;max-width:190px;padding:10px 14px;border-radius:6px;background:#fff;font-weight:700;opacity:0;transform:translateX(8px);transition:.2s;pointer-events:none}
+.cw-call:hover .cw-label,.cw-call:focus-visible .cw-label{opacity:1;transform:none}
+.cw-call:not(.doors):hover .ck-doors img:first-child{transform:rotateY(-24deg)}.cw-call:not(.doors):hover .ck-doors img:last-child{transform:rotateY(24deg)}
+.ck-hero .cw:not(.open) .cw-call,.at-hero .cw-call{opacity:0;visibility:hidden;transform:translateY(40px)}
+.cw.open:not(.at-hero) .cw-call{width:236px}.cw.open .cw-label{display:none}
+.cd{position:absolute;right:calc(100% + 2px);bottom:24px;width:var(--w,400px);max-height:min(560px,calc(100dvh - 48px));display:flex;flex-direction:column;background:#fff;border-radius:14px;box-shadow:0 30px 60px -18px #000a;animation:cd-in .35s cubic-bezier(.2,.9,.3,1)}
+.at-hero .cd{position:fixed;right:auto;bottom:auto}
+@keyframes cd-in{from{opacity:0;transform:translateX(24px) scale(.96)}}
+.cd::after{content:"";position:absolute;right:-15px;width:16px;height:26px;background:#fff;clip-path:polygon(0 0,100% 40%,0 100%)}.at-hero .cd::after{top:var(--tail,86px);width:62px;right:-61px;clip-path:polygon(0 0,100% 42%,0 100%)}.cw:not(.at-hero) .cd::after{bottom:296px}
+.cd header{display:flex;justify-content:space-between;gap:12px;padding:16px 10px 8px 20px}.cd h2{margin:0;font:700 22px/1.2 'Alegreya',serif;outline:0}.cd header p{margin:2px 0 0;font-size:14px;line-height:1.3}
+.cd-x{flex:none;width:44px;height:44px;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;display:grid;place-items:center}.cd-x svg{width:20px}.cd-x:hover{background:#e6eee9}
+.cd-log{flex:1 1 auto;min-height:90px;overflow:auto;overscroll-behavior:contain;padding:8px 20px;position:relative}.cd-log p{margin:0 0 12px;padding:11px 15px;border-radius:12px;width:fit-content;max-width:94%;overflow-wrap:anywhere}.cd-a{background:#e6eee9;border-top-right-radius:2px!important;margin-left:auto!important}.cd-u{background:#1d4a3a;color:#fff}.cd a{color:#1d4a3a;font-weight:700;display:inline-block;padding:6px 0}
+.cd-quick{display:flex;gap:8px;overflow-x:auto;padding:8px 20px;flex:none;scrollbar-width:thin}.cd-quick button{flex:none;max-width:230px;min-height:44px;padding:6px 14px;border:1.500px solid #1d4a3a;border-radius:22px;background:#fff;color:#1d4a3a;font:500 15px/1.2 'Alegreya Sans',system-ui,sans-serif;cursor:pointer}.cd-quick button:hover{background:#1d4a3a;color:#fff}.cd-quick p{margin:0}
+.cd form{display:flex;gap:8px;padding:8px 20px 16px;flex:none}.cd form input{flex:1;min-width:0;height:48px;padding:0 14px;border:1.500px solid #1d4a3a;border-radius:8px;font:inherit;color:inherit;background:#fff}.cd form input::placeholder{color:#50645b;opacity:1}.cd form button{min-height:48px;padding:0 18px;border:0;border-radius:8px;background:#1d4a3a;color:#fff;font:700 16px 'Alegreya Sans',system-ui,sans-serif;cursor:pointer}
+.cd-voice{padding:0 20px 14px;display:flex;gap:8px;align-items:center;min-height:32px}.cd-voice[hidden]{display:none}.cw :focus-visible{outline:3px solid #b8842c;outline-offset:2px}
+@media(max-width:820px){
+ .cw{right:10px}.cw-call{width:66px}.cw-call .cw-label{display:none}
+ /* На телефоне дверцы и птица стоят над репликами, клавиатура их не перекрывает */
+ .cw.open{inset:0;right:0;display:flex;flex-direction:column;justify-content:flex-end;background:#0b1c16b0}
+ .cw.open:not(.at-hero) .cw-call{width:min(66vw,280px);height:52vw;max-height:220px;margin:0 6vw 0 auto;overflow:clip;overflow-clip-margin:0px;flex:none}
+ .cd,.at-hero .cd{position:relative;inset:auto;width:100%;max-height:none;height:min(58dvh,520px);border-radius:14px 14px 0 0;animation-name:cd-up}.cw:not(.at-hero) .cd::after{bottom:auto;top:-14px;right:calc(6vw + min(33vw,140px) - 13px);width:26px;height:15px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+ @keyframes cd-up{from{transform:translateY(60px);opacity:0}}
+}
+@media(max-height:560px) and (max-width:900px){.cw.open:not(.at-hero) .cw-call{max-height:120px}.cd{height:62dvh!important}}
+@media(prefers-reduced-motion:reduce){.ck-pend{animation:none}.ck-doors img,.ck-bird,.cw-call{transition:none!important}.cd{animation:none}}
