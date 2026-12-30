@@ -3,26 +3,24 @@
 const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
 const wide=matchMedia('(min-width:900px)'),calm=matchMedia('(prefers-reduced-motion:reduce)');
 
-/* ---- Авторская графика: четыре цвета, плоские формы ---- */
-const B='#1f35ff',G='#14161c',Y='#ffd02e',W='#fff',S='#dfe3ea',M='#8b93a3';
-const r=(x,y,w,h,f,q=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`;
-const c=(x,y,q,f)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`;
-const p=(d,f)=>`<path d="${d}" fill="${f}"/>`;
-const l=(d,s,w=6)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const win=(x,y,w,h,f=W)=>r(x+8,y+8,w,h,'#0003',10)+r(x,y,w,h,f,10)+c(x+14,y+12,3.5,M)+c(x+26,y+12,3.5,M);
-const ART={
- site:[B,win(56,28,208,190)+r(74,64,110,14,G,3)+r(74,86,84,14,G,3)+r(74,112,120,6,S,3)+r(74,124,96,6,S,3)+r(74,144,66,22,Y,5)+p('M224 78a19 19 0 0 1 19 19c0 15-19 33-19 33s-19-18-19-33a19 19 0 0 1 19-19z',B)+c(224,97,7,W)],
- corporate:[S,win(40,26,240,190)+r(190,34,24,6,S,3)+r(220,34,24,6,S,3)+l('M160 88v24M92 136v-24h136v24M160 112v24',B,4)+r(128,60,64,30,B,6)+r(64,134,56,26,G,6)+r(132,134,56,26,G,6)+r(200,134,56,26,G,6)],
- catalog:[Y,win(40,26,240,190)+r(56,50,150,16,S,8)+r(214,50,50,16,B,8)+[0,1,2].map(i=>r(56+72*i,76,64,62,'#eef0f4',6)+r(56+72*i,146,64,62,'#eef0f4',6)).join('')+p('M88 88l20 10v20l-20 10-20-10V98z',B)+c(160,107,19,G)+p('M232 86l20 40h-40z',B)+r(76,162,24,34,G,4)+p('M142 192a18 18 0 0 1 36 0z',B)+r(216,164,32,26,G,13)],
- sales:[G,p('M176 22h92v158l-11.500-9-11.500 9-11.500-9-11.500 9-11.500-9-11.500 9-11.500-9-11.500 9z',W)+r(190,42,40,7,G,3)+[62,78,94].map(y=>r(190,y,34,6,S,3)+r(240,y,16,6,M,3)).join('')+r(190,118,64,20,Y,4)+l('M40 66h20l16 74h70l14-52H66',W,8)+c(86,164,10,Y)+c(136,164,10,Y)+r(84,58,28,26,B,4)+r(116,48,28,36,'#6f7dff',4)],
- board:[B,win(30,26,260,190)+[0,1,2].map(i=>r(44+80*i,50,72,150,'#eef0f4',6)+r(52+80*i,58,36,6,G,3)).join('')+r(50,72,60,30,W,4)+r(50,108,60,30,W,4)+r(50,144,60,30,W,4)+r(130,72,60,30,W,4)+r(130,108,60,30,W,4)+r(210,72,60,30,Y,4)+[80,116,152].map(y=>r(56,y,32,5,M,2)).join('')+r(136,80,32,5,M,2)+r(136,116,32,5,M,2)+r(216,80,40,5,G,2)],
-
-
-
-
-
-};
-const art=k=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${r(0,0,320,200,ART[k][0])}${ART[k][1]}</svg>`;
+const previews=[
+'Проверить макет|Собрать каталог|Запустить сайт|Защита на работе|Промышленное снабжение|Экипировка|Огнетушитель|Аптечка|Ваш расчёт|Дизайн|Контент|Разработка',
+'Макетті тексеру|Каталог құру|Сайтты іске қосу|Еңбекті қорғау|Өнеркәсіпті жабдықтау|Жабдық|Өрт сөндіргіш|Дәрі қобдишасы|Есебіңіз|Дизайн|Мазмұн|Әзірлеу',
+'Review layout|Build catalogue|Launch website|Safety at work|Industrial supply|Safety gear|Extinguisher|First aid kit|Your quote|Design|Content|Development',
+'Tasarımı incele|Katalog oluştur|Siteyi yayınla|İş güvenliği|Endüstriyel tedarik|Ekipman|Yangın tüpü|İlk yardım seti|Teklifiniz|Tasarım|İçerik|Geliştirme',
+'Maketni tekshirish|Katalog tuzish|Saytni ishga tushirish|Mehnat muhofazasi|Sanoat ta’minoti|Jihozlar|O‘t o‘chirgich|Dori qutisi|Hisobingiz|Dizayn|Kontent|Dasturlash'
+];
+function art(key,idx){
+ const a=previews[idx].split('|'),photo=i=>`<img src="./${['ppe','extinguisher','medkit'][i]}_object.jpg" alt="">`;
+ const views={
+ work:`<strong>WorkHub <small> / 03</small></strong>${[0,1,2].map(i=>`<span class="row"><b>${['✓','◐','○'][i]}</b>${a[i]}<small>${a[9+i]}</small><time>${['10:30','14:00','17:30'][i]}</time></span>`).join('')}`,
+ site:`<small>01 / DEMO</small><strong>${a[3]}</strong><b>↗</b>${photo(0)}`,
+ corporate:`<small>02 / DEMO</small><strong>${a[4]}</strong><span class="tower"></span><span class="tower twin"></span><b>01 — 03</b>`,
+ catalog:`<small>03 / DEMO　　⌕</small><span class="goods">${[0,1,2].map(i=>`<span>${photo(i)}${a[i+5]}</span>`).join('')}</span>`,
+ sales:`${photo(1)}<span class="bill"><small>04 / DEMO</small><strong>${a[8]}</strong>${a[6]}<hr>−　 2　 ＋<hr><b>36 000 ₸　↗</b></span>`
+ };
+ return `<span class="stage" aria-hidden="true"><span class="print ${key}-view">${views[key]}</span></span>`;
+}
 /* Қошқар мүйіз: линия маршрута, закрученная в рога */
 const horn='M0 400V210C0 60 190 40 190 160C190 250 70 245 80 165C84 132 126 134 128 162';
 const orn=cls=>`<svg class="orn ${cls}" viewBox="-240 0 480 400" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round"><path d="${horn}"/><path d="${horn}" transform="scale(-1 1)"/></g></svg>`;
@@ -59,7 +57,7 @@ function build(){
  <section class="content" id="services"><div class="section-head"><h2>${t.offer}</h2></div><div class="service-grid">
  ${[[t.task,t.td,'#work'],[t.site,t.sd,'#sites']].map(([title,text,href])=>`<article class="service-card"><h3>${title}</h3><p>${text}</p><a class="service-demo" href="${href}">${t.examples} →</a></article>`).join('')}</div></section>
  <section class="content" id="demos"><div class="section-head"><h2>${t.examples}</h2></div><div class="grid">
- ${EXAMPLES.map(([key,path,title,desc],i)=>`<article id="${i===1?'sites':key}" class="demo-card" data-k="${key}"><a class="demo-card-link" href="${url(path)}">${art(i?key:'board')}<div><h3>${title[idx]}</h3><p>${desc[idx]}</p><span class="open-link">${t.open} →</span></div></a></article>`).join('')}</div></section>
+ ${EXAMPLES.map(([key,path,title,desc],i)=>`<article id="${i===1?'sites':key}" class="demo-card" data-k="${key}"><a class="demo-card-link" href="${url(path)}">${art(key,idx)}<div><h3>${title[idx]}</h3><p>${desc[idx]}</p><span class="open-link">${t.open} →</span></div></a></article>`).join('')}</div></section>
  <section id="contact" class="content contact">${orn('orn-end')}<h2>${t.talk}</h2><div class="buttons">${wa.replace('</a>',' · WhatsApp</a>')}</div></section>`;
  $('.hero').append(machine(t));$('#home-footer').textContent='ALSAT DIGITAL · '+t.h;
 }
