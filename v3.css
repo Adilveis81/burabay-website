@@ -33,7 +33,26 @@ header :focus-visible,.hero :focus-visible,#contact :focus-visible{outline-color
 .foot button{min-height:46px;padding:8px 18px;font-size:15px}.foot button:disabled{opacity:.55;cursor:default;background:#fff;color:var(--g)}
 
 .content{padding:clamp(48px,5vw,84px) var(--x)}
-.show{background:radial-gradient(ellipse 60% 26% at 18% 6%,#fff,transparent),linear-gradient(#eceef2,#dfe1e8)}
+/* Известковая штукатурка, боковые рифлёные простенки и откосы */
+.show,.hero .wall{
+ --edge:calc(var(--x) * .68);
+ --ribs:repeating-linear-gradient(90deg,#0e091444,#100c1645 1px,#fff5 3px,#fff1 5px,#1d132000 7px,#160f2038 11px,#0e091444 12px);
+ --reveal:linear-gradient(90deg,#130b1b99,#140d1b52 3px,#23172a20 12px,transparent 100%);
+ background:
+ var(--ribs) left top / var(--edge) 100% no-repeat,
+ var(--ribs) right top / var(--edge) 100% no-repeat,
+ var(--reveal) left var(--edge) top 0 / var(--x) 100% no-repeat,
+ linear-gradient(270deg,#120c1c99,#140d1b44 4px,transparent) right var(--edge) top 0 / var(--x) 100% no-repeat,
+ linear-gradient(155deg,transparent,#fff7 12%,transparent 28%,#49334318 32%,#49334312 38%,#fff5 43%,transparent 68%) 0 0 / 100% max(760px,75vw),
+ url(assets/lime.webp) center top / 680px,
+ linear-gradient(116deg,#f2eae0,#ded6d1 53%,#c7bec0);
+ background-blend-mode:normal,normal,normal,normal,normal,overlay,normal;
+ box-shadow:inset 0 18px 32px -17px #180e22ad,inset 0 3px 5px -2px #130b1e80
+}
+.hero .wall{background-color:#30263d;background-image:var(--ribs),var(--ribs),var(--reveal),linear-gradient(270deg,#120c1c99,transparent),linear-gradient(155deg,#ffe4cc35,transparent 28%,#12061944 33%,transparent 48%),url(assets/lime.webp),linear-gradient(115deg,#493750,#201731)}
+.hero .wall>img{opacity:.38;mix-blend-mode:overlay;filter:contrast(1.6)}
+.hero .bays,.show .cab{box-shadow:1px 3px 4px #180f1b66,5px 12px 17px -6px #1e13245e,10px 24px 34px -16px #24152b55;border-radius:7px}
+.show{--sub:#41404a}
 .show>h2{font-size:clamp(32px,4.2vw,60px);margin-bottom:clamp(24px,2.6vw,40px)}
 .group{scroll-margin-top:90px}.group+.group{margin-top:clamp(44px,4.6vw,72px)}
 .group-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;margin-bottom:20px}.group-head h3{font-size:clamp(24px,2.3vw,34px)}.group-head p{color:var(--sub)}
