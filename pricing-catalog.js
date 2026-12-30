@@ -4,7 +4,7 @@ function price(value,l,prefix=''){if(value==null)return l.estimate;const n=Strin
 function pricelist(lang='ru',mode='cards'){
 const d=window.ALSAT_PRICING,l=d.lang[lang]||d.lang.ru,t=d.detail.lang[lang]||d.detail.lang.ru,dd=d.detail,open=mode==='proposal'?' open':'';
 const p=(n,pre='')=>price(n,l,pre);
-const wa=(name,detail)=>'https://wa.me/77064244277?text='+encodeURIComponent(name+' | '+detail+' | ALSAT DIGITAL. '+l.quote+'.');
+const wa=(name,detail)=>'https://wa.me/77080802588?text='+encodeURIComponent(name+' | '+detail+' | ALSAT DIGITAL. '+l.quote+'.');
 const money=(x)=>p(x.std,['enterprise','twin'].includes(x.id)?l.from:'');
 const month=x=>x.id==='twin'?t.twinMonth:p(x.month)+(x.maxMonth?' – '+p(x.maxMonth):'')+(x.id==='landing'?l.optional:'');
 const start=x=>x.start===null?t.noLaunch:p(x.start);

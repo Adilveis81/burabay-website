@@ -119,7 +119,7 @@ function build(){
  document.documentElement.lang=lang;document.title=t.h+' — ALSAT DIGITAL';
  $('meta[name=description]').content=t.desc;selector.setAttribute('aria-label',t.language);
  $('#home-menu').textContent=t.menu;
- const wa=`<a class="primary" href="https://wa.me/77064244277">${t.ask}</a>`,waLong=wa.replace('</a>',' · WhatsApp</a>');
+ const wa=`<a class="primary" href="https://wa.me/77080802588">${t.ask}</a>`,waLong=wa.replace('</a>',' · WhatsApp</a>');
  const url=path=>{const u=new URL(path,'https://alsat.asia');u.searchParams.set('lang',lang);return u.href};
  const card=([key,path,title,desc])=>`<article class="demo-card" id="card-${key}" data-k="${key}"><a class="demo-card-link" href="${url(path)}"><span class="cab" data-light aria-hidden="true"><span class="tilt"><span class="box">${lights(key)}${ink(key,n,lang)}</span><span class="door"></span></span></span><h4>${title[n]}</h4><p>${desc[n]}</p><span class="open-link">${t.open} →</span></a></article>`;
  const calc=window.AlsatSiteCalc;

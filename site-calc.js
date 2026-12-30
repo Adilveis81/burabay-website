@@ -4,7 +4,7 @@ window.AlsatSiteCalc=(()=>{
 "use strict";
 const D=window.ALSAT_PRICING;
 if(!D)return null;
-const PHONE='77064244277',WEB=['landing','corporate','basic','sales'],R=D.detail.rates,RATE_IDS=Object.keys(R);
+const PHONE='77080802588',WEB=['landing','corporate','basic','sales'],R=D.detail.rates,RATE_IDS=Object.keys(R);
 /* тариф: [что уже входит (ключ specs), сколько единиц добавляет одна доплата, предел выбора] */
 const UNITS={page:['pages',1,40],block:['blocks',1,30],cardBatch:['cards',100,30],manualCard:[null,1,999],form:['forms',1,10],languageSmall:['languages',1,4],languageCatalog:['languages',1,4],category:['categories',1,30],filter:['filters',1,20],calculator:['calculator',1,5],showcase:['showcase',1,5],read:['connectors',1,5],write:[null,1,5],revision:['rounds',1,10],storage20:['storage',20,10],storage50:['storage',50,10]};
 const VOLUME=['page','block','cardBatch','manualCard','form'],LANGS=['languageSmall','languageCatalog'],EXTRA=['category','filter','calculator','showcase','read','write','revision','storage20','storage50'];

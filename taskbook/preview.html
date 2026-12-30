@@ -633,7 +633,7 @@ function alsatUpdateDisplay(){
 function alsatDisplay(root,isRoom){
  const header=el('div',undefined,'alsat-display'), clock=el('time'), rate=el('a',undefined,'alsat-rate'), date=el('span',undefined,'alsat-date');
  clock.setAttribute('aria-label','Время Казахстана');rate.href='https://nationalbank.kz/ru/exchangerates/ezhednevnye-oficialnye-rynochnye-kursy-valyut';rate.target='_blank';rate.rel='noopener';
- const msg=el('a','Сообщение');msg.href='https://wa.me/77064244277';msg.target='_blank';msg.rel='noopener';msg.setAttribute('aria-label','Написать ALSAT в WhatsApp');
+ const msg=el('a','Сообщение');msg.href='https://wa.me/77080802588';msg.target='_blank';msg.rel='noopener';msg.setAttribute('aria-label','Написать ALSAT в WhatsApp');
  const ai=button('ИИ',()=>{const d=$('alsatAssistant');if(!d.open)d.showModal()});ai.setAttribute('aria-label','Открыть помощника ALSAT');
  header.append(clock,date,rate,msg,ai);root.append(header);
  if(!isRoom){

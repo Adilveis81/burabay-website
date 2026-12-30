@@ -74,7 +74,7 @@ function update(){
  msg.push('Комплектация: '+info,'Разово: '+once.join('; ')+';','Регулярно: '+monthly.join('; ')+'.');
  msg.push('Ориентир по продукту: '+label+'. Прошу согласовать индивидуальное ТЗ и смету.');
  draft.value=msg.join('\n');
- request.href='https://wa.me/77064244277?text='+encodeURIComponent(draft.value);
+ request.href='https://wa.me/77080802588?text='+encodeURIComponent(draft.value);
 }
 function valid(){update();return f.reportValidity();}
 f.addEventListener('input',()=>{status.textContent='';update()});

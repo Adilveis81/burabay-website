@@ -103,7 +103,7 @@
       const city=escape((params.get('city')||'Казахстан').slice(0,40));
       const title=escape(p.headline),copy=escape(p.copy),image=escape(p.image);
       const items=p.items.map(escape),features=p.features.map(escape);
-      const contact=`https://wa.me/77064244277?text=${encodeURIComponent(`Здравствуйте! Хочу адаптировать демо «${raw(brand)}» (${p.id}) под мой бизнес.`)}`;
+      const contact=`https://wa.me/77080802588?text=${encodeURIComponent(`Здравствуйте! Хочу адаптировать демо «${raw(brand)}» (${p.id}) под мой бизнес.`)}`;
       const A=(text=p.cta)=>`<a class="cta arrow" href="${contact}" target="_blank" rel="noopener">${escape(text)}</a>`;
       const I=(cls='')=>`<img class="${cls}" src="${image}" alt="${brand} — демонстрационный образ">`;
       const Iu=(url,alt,cls='')=>`<img class="${cls}" src="${url}" alt="${escape(alt)}">`;

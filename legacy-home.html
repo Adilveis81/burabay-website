@@ -31,13 +31,13 @@
     "logo": "https://alsat.asia/icon-512.png",
     "image": "https://alsat.asia/og.png",
     "description": "Alsat Digital проектирует и запускает сайты, приложения, ИИ-системы и автоматизацию для бизнеса в Казахстане и СНГ.",
-    "telephone": "+77064244277",
+    "telephone": "+77080802588",
     "areaServed": {"@type": "Country", "name": "Казахстан"},
     "address": {"@type": "PostalAddress", "addressCountry": "KZ"},
     "sameAs": ["https://t.me/alsat_kz"],
     "contactPoint": {
       "@type": "ContactPoint",
-      "telephone": "+77064244277",
+      "telephone": "+77080802588",
       "contactType": "customer service",
       "availableLanguage": ["ru", "kk"]
     },
@@ -990,7 +990,7 @@
               <p>Ответим, предложим первый рабочий вариант и назовём ориентир по срокам и стоимости.</p>
               <div class="contact-links">
                 <a href="https://t.me/alsat_kz" target="_blank" rel="noopener"><span>↗</span> Telegram: @alsat_kz</a>
-                <a href="https://wa.me/77064244277" target="_blank" rel="noopener"><span>↗</span> WhatsApp: +7 706 424 42 77</a>
+                <a href="https://wa.me/77080802588" target="_blank" rel="noopener"><span>↗</span> WhatsApp: +7 708 080 25 88</a>
                 <a href="mailto:adilkurmanov9@gmail.com"><span>↗</span> adilkurmanov9@gmail.com</a>
               </div>
             </div>
@@ -1046,7 +1046,7 @@
         <input id="aiInput" name="message" maxlength="1200" autocomplete="off" placeholder="Напишите вопрос…" aria-label="Ваш вопрос" required>
         <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
         <button class="ai-send" type="submit" aria-label="Отправить">→</button>
-        <a class="ai-fallback" href="https://wa.me/77064244277" target="_blank" rel="noopener">Нужен человек? Написать в WhatsApp</a>
+        <a class="ai-fallback" href="https://wa.me/77080802588" target="_blank" rel="noopener">Нужен человек? Написать в WhatsApp</a>
       </form>
     </div>
   </section>
@@ -1106,7 +1106,7 @@
           `Услуга: ${data.get('service')}`,
           `Задача: ${data.get('message') || 'Расскажу при общении'}`
         ].join('\n');
-        window.open(`https://wa.me/77064244277?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+        window.open(`https://wa.me/77080802588?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
       });
 
       const aiLauncher = document.querySelector('#aiLauncher');
@@ -1337,7 +1337,7 @@ function speechBrowserParts(text,lang,voices,catalog=false){const base=ALSAT_SPE
           aiHistory.push({ role: 'assistant', content: data.reply });
         } catch (error) {
           typing.remove();
-          addAiMessage(`${error.message}. Напишите нам в WhatsApp: +7 706 424 42 77`);
+          addAiMessage(`${error.message}. Напишите нам в WhatsApp: +7 708 080 25 88`);
         } finally {
           aiPanel.classList.remove('thinking');
           aiSend.disabled = false;

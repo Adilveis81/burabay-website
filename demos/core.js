@@ -26,7 +26,7 @@ const ribbon=()=>`<a class="d-skip" href="#app-main">${pick(UI.skip)}</a><div cl
 function alsat(){
  const l=P?.lang?.[lang];if(!plan||!l)return`<section class="d-alsat" id="alsat"><p>${s('priceUnavailable')}</p></section>`;
  const name=l.names[i],std=`${l.standard}: ${money(plan.std)}`,start=`${l.launch}: ${money(plan.start)}`,month=`${l.monthly}: ${money(plan.month)}${mode==='landing'?l.optional:''}`;
- const wa='https://wa.me/77064244277?text='+encodeURIComponent(s('greeting').replace('{name}',name).replace('{standard}',std+'.').replace('{start}',start+'.').replace('{monthly}',month+'.'));
+ const wa='https://wa.me/77080802588?text='+encodeURIComponent(s('greeting').replace('{name}',name).replace('{standard}',std+'.').replace('{start}',start+'.').replace('{monthly}',month+'.'));
  return`<section class="d-alsat" id="alsat" aria-labelledby="d-want"><div class="d-in"><div class="d-lead"><p class="d-plan" id="plan-name">${name}</p><h2 id="d-want">${pick(UI.want)}</h2><p id="plan-scope">${l.scope[i]} ${l.limits[i]}</p><p class="d-small" id="demo-scope-note">${s('scopeNote')}</p><div class="d-btns"><button type="button" class="d-calc">${pick(UI.calc)}</button><a id="whatsapp" href="${wa}" target="_blank" rel="noopener noreferrer">${s('whatsapp')}</a></div></div>
  <dl class="d-price" id="plan-price"><div><dt>${l.launch}</dt><dd>${money(plan.start)}</dd></div><div><dt>${l.standard}</dt><dd>${money(plan.std)}</dd></div><div><dt>${l.monthly}${mode==='landing'?l.optional:''}</dt><dd>${money(plan.month)}</dd></div></dl>
  <div class="d-voice" data-alsat-voice="main"></div>
