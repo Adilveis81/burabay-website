@@ -61,6 +61,11 @@ const clock=()=>`<svg class="clock" viewBox="-50 -50 100 100">${Array.from({leng
 const person=c=>`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="${c}"/><circle cx="20" cy="15.500" r="6.500" fill="#fff"/><path d="M7.500 34a12.500 11 0 0 1 25 0A20 20 0 0 1 7.500 34" fill="#fff"/></svg>`;
 const lens='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15.500 15.500 21 21"/></svg>';
 
+/* Настоящие страницы демо: снимок, положение экрана в витрине, высота экрана к ширине, с какого места (в % высоты) показывать */
+const SHOTS={site:['landing',[14.75,23.22,61.58,39.27],.638,0],corporate:['corporate',[14.75,23.22,61.58,39.27],.638,34.5],catalog:['basic',[14.54,23.65,63.74,42.2],.662,56],sales:['sales',[18.32,22.7,32.14,61.53],1.914,15]};
+const shot=(key,lang)=>{const[plan,pos,ratio,rest]=SHOTS[key],img=`<img src="./assets/previews/${plan}-${lang}.webp" alt="" draggable="false" loading="lazy" decoding="async">`;
+ return`<span class="screen live-screen" ${at(...pos).slice(0,-1)};--sh:${ratio*100}cqw;--rest:${-rest}%"><span class="shot">${img}</span></span><span class="spill" style="left:${pos[0]}%;width:${pos[2]}%">${img}</span>`};
+
 /* Что напечатано на предметах внутри витрины. Координаты посчитаны по камере съёмки. */
 function ink(key,n,lang){
  const a=previews[n],t=COPY[lang],b=BOARD[n],photo=i=>`<img src="./${['ppe','extinguisher','medkit'][i]}_object.jpg" alt="">`;
@@ -71,10 +76,7 @@ function ink(key,n,lang){
  case'dates':return`<span class="ink band" ${at(17.39,37.8,45.3,9.06)}>${now.month}</span><span class="ink page" ${at(17.44,47.6,45.22,34)}><b>${new Date().getDate()}</b><small>${now.day}</small></span><span class="ink dial" ${at(66.4,64.93,20.55,20.55)}>${clock()}</span>`;
  case'status':return[[11.36,75.1],[38.07,58.9],[64.79,42.7]].map((p,i)=>`<span class="ink step" ${at(...p,23.85,11.45)}>${b.st[i]}</span>`).join('');
  case'people':return[13.93,39.79,65.65].map((l,i)=>`<span class="ink badge" ${at(l,43.15,20.42,29.04)}>${person(['#1c46c9','#d79200','#0b7a45'][i])}<b>${a[9+i]}</b></span>`).join('');
- case'site':return scr([14.75,23.22,61.58,39.27],'site-view',`<small>ALSAT · Demo</small><strong>${a[3]}</strong><b>→</b>${photo(0)}`);
- case'corporate':return scr([14.75,23.22,61.58,39.27],'corporate-view',`<small>ALSAT · Demo</small><strong>${a[4]}</strong><span class="tower"></span><span class="tower twin"></span><b>→</b>`);
- case'catalog':return scr([14.54,23.65,63.74,42.2],'catalog-view',`<span class="find">${lens}${EXTRA_CARDS[0][2][n]}</span><span class="goods">${[0,1,2].map(i=>`<span>${photo(i)}${a[i+5]}<i></i></span>`).join('')}</span>`);
- case'sales':return scr([18.32,22.7,32.14,61.53],'sales-view',`${photo(1)}<strong>${a[8]}</strong>${a[6]}<hr><p><b>−</b><b>2</b><b>+</b></p><hr><b class="pay">36 000 ₸</b>`);
+ case'site':case'corporate':case'catalog':case'sales':return shot(key,lang);
  case'search':return[19.16,43.09,67.03].map((l,i)=>`<span class="ink tab" ${at(l,36.92,13.81,4.24)}>${(n<2?['А–Ж','З–О','П–Я']:['A–H','I–P','Q–Z'])[i]}</span>`).join('');
  case'quote':return`<span class="ink lit sum" ${at(21.64,24.09,38.42,13.72)}>36 000 ₸</span><span class="ink lit keys" ${at(20.09,43.41,41.42,41.42)}>${[7,8,9,'÷',4,5,6,'×',1,2,3,'−',0,',','%','='].map(k=>`<b>${k}</b>`).join('')}</span>`;
  case'news':return`<span class="ink news" ${at(17.33,24.55,49.23,59.97)}><small>${now.full}</small><strong>${NEWS[n][0]}</strong><small>${NEWS[n][1]}</small><em><u></u></em></span>`;
@@ -120,12 +122,14 @@ function build(){
  const wa=`<a class="primary" href="https://wa.me/77064244277">${t.ask}</a>`,waLong=wa.replace('</a>',' · WhatsApp</a>');
  const url=path=>{const u=new URL(path,'https://alsat.asia');u.searchParams.set('lang',lang);return u.href};
  const card=([key,path,title,desc])=>`<article class="demo-card" id="card-${key}" data-k="${key}"><a class="demo-card-link" href="${url(path)}"><span class="cab" data-light aria-hidden="true"><span class="tilt"><span class="box">${lights(key)}${ink(key,n,lang)}</span><span class="door"></span></span></span><h4>${title[n]}</h4><p>${desc[n]}</p><span class="open-link">${t.open} →</span></a></article>`;
- const group=(id,title,text,cards)=>`<section class="group" id="${id}"><div class="group-head"><h3>${title}</h3><p>${text}</p></div><div class="cards">${cards.map(card).join('')}</div></section>`;
+ const calc=window.AlsatSiteCalc;
+ const siteCard=([key,path,title,desc])=>{const o=calc?.offer(SHOTS[key][0],lang);return`<article class="demo-card site-card" id="card-${key}" data-k="${key}"><a class="demo-card-link" href="${url(path)}"><span class="cab" data-light aria-hidden="true"><span class="tilt"><span class="box">${lights(key)}${ink(key,n,lang)}</span><span class="door"></span></span></span>${o?`<span class="plate">${o.start}</span>`:''}<h4>${title[n]}</h4><p>${desc[n]}</p>${o?`<p class="monthly">${o.month}</p>`:''}<span class="open-link">${t.open} →</span></a>${o?`<button type="button" class="calc-open" data-calc="${SHOTS[key][0]}" aria-haspopup="dialog" aria-label="${o.button}: ${title[n]}">${o.button}</button>`:''}</article>`};
+ const group=(id,title,text,cards,make=card)=>`<section class="group" id="${id}"><div class="group-head"><h3>${title}</h3><p>${text}</p></div><div class="cards">${cards.map(make).join('')}</div></section>`;
  $('#home-nav').innerHTML=`<a href="#system">${t.task}</a><a href="#sites">${t.site}</a><a href="#demos">${t.examples}</a>${wa}`;
  $('#home-content').innerHTML=`<section class="hero" id="system" data-light><div class="wall" aria-hidden="true">${lights('wall',0,1)}</div>
  <div class="hero-copy"><h1>${t.h}</h1><div><p class="hero-desc">${t.desc}</p><div class="buttons">${waLong}<a class="outline" href="#services">${t.offer}</a></div></div></div></section>
  <div class="content show" id="demos"><h2 id="services">${t.offer}</h2>
- ${group('work',t.task,t.td,TASK_CARDS)}${group('sites',t.site,t.sd,EXAMPLES.slice(1))}${group('more',...EXTRA_HEAD[n],EXTRA_CARDS)}</div>
+ ${group('work',t.task,t.td,TASK_CARDS)}${group('sites',t.site,t.sd,EXAMPLES.slice(1),siteCard)}${group('more',...EXTRA_HEAD[n],EXTRA_CARDS)}</div>
  <section id="contact" class="content contact" data-light><div class="wall" aria-hidden="true">${lights('end')}</div><h2>${t.talk}</h2><div class="buttons">${waLong}</div></section>`;
  $('.hero').append(board(t,n));$('#home-footer').textContent='ALSAT DIGITAL · '+t.h;
  tick();watch();
@@ -135,7 +139,7 @@ function build(){
 const seen=new Set();let near,mid,aim=null,pos=null,raf=0;
 function watch(){
  near?.disconnect();mid?.disconnect();seen.clear();
- near=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target)),{rootMargin:'80px'});
+ near=new IntersectionObserver(es=>es.forEach(e=>{e.target.classList.toggle('lit-now',e.isIntersecting);e.isIntersecting?seen.add(e.target):seen.delete(e.target)}),{rootMargin:'80px'});
  $$('[data-light]').forEach(e=>near.observe(e));
  const links=$$('.demo-card-link');
  for(const a of links){
@@ -153,6 +157,8 @@ function shine(){
  raf=Math.abs(aim-pos)>.6?requestAnimationFrame(shine):0;
 }
 addEventListener('pointermove',e=>{if(calm.matches||!e.isPrimary)return;aim=e.clientX;if(!raf)raf=requestAnimationFrame(shine)},{passive:true});
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-calc]');if(b)window.AlsatSiteCalc.open(b.dataset.calc,selector.value)});
 
 build();
 const menu=$('#home-menu'),head=$('header'),shut=()=>{head.classList.remove('open');menu.setAttribute('aria-expanded','false')};
