@@ -70,3 +70,10 @@ header :focus-visible,.hero :focus-visible,#contact :focus-visible{outline-color
 @media(max-width:359px){.logo{letter-spacing:-.04em;font-size:14px}.language{max-width:84px}.hero h1{font-size:26px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ALSAT Asia: approved digital-yurt mark, responsive brand lockup. */
+header .logo{flex:0 0 auto}
+header .logo .alsat-wordmark{width:178px!important;height:auto}
+@media(max-width:480px){header .logo .alsat-wordmark{width:150px!important}}
+@media(max-width:389px){header .logo .alsat-wordmark{width:132px!important}}
+@media(max-width:359px){header .logo .alsat-wordmark{width:118px!important}}
